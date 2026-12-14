@@ -1,0 +1,180 @@
+<!-- ================================================================= -->
+      <!-- TAB 1: SCAN & INPUT                                               -->
+      <!-- ================================================================= -->
+      <section id="tab-input" class="space-y-5">
+
+        <!-- Peringatan jika file target masih .xlsx -->
+        <div id="target-error-banner" class="hidden p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs space-y-1">
+          <p class="font-bold">Perhatian Koneksi Spreadsheet Target:</p>
+          <p id="target-error-text"></p>
+        </div>
+
+        <!-- Step 1: Foto / Upload KTP + Mode Crop Fokus -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">1</span>
+              Foto / Upload KTP &amp; Mode Crop Fokus
+            </h2>
+            <div id="ocr-mode-pill" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+              Ardinaka Digital Server: Mode Lokal
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label for="camera-input" class="cursor-pointer flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]">
+              <i data-lucide="camera" class="w-5 h-5"></i>
+              <span>Ambil Foto KTP</span>
+              <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
+            </label>
+
+            <label for="gallery-input" class="cursor-pointer flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]">
+              <i data-lucide="image-plus" class="w-5 h-5"></i>
+              <span>Pilih dari Galeri</span>
+              <input type="file" id="gallery-input" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+
+          <label class="flex items-center gap-2.5 text-xs text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="chk-save-drive" checked class="w-4 h-4 accent-red-600 rounded" />
+            <span>Simpan otomatis foto lampiran KTP ke folder <strong>Google Drive</strong> &amp; catat ke DB <strong>GARI SLIK</strong></span>
+          </label>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-slate-500">Uji cepat:</span>
+              <button type="button" id="btn-demo-1" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Simulasi 1 KTP</button>
+              <button type="button" id="btn-demo-2" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Simulasi 2 KTP</button>
+            </div>
+            <button type="button" id="btn-add-manual" class="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1 py-1">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Tambah Baris Manual</span>
+            </button>
+          </div>
+
+          <div id="preview-container" class="hidden space-y-3">
+            <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-900">
+              <img id="ktp-preview-img" src="" alt="Preview Foto KTP" class="w-full max-h-72 object-contain mx-auto" />
+              <button type="button" id="btn-clear-image" class="absolute top-2.5 right-2.5 bg-slate-900/80 hover:bg-slate-900 text-white p-1.5 rounded-lg text-xs flex items-center gap-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div id="scan-status" class="hidden items-center gap-3 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm">
+              <div class="spinner shrink-0"></div>
+              <div>
+                <p class="font-semibold" id="scan-status-title">Memproses foto KTP...</p>
+                <p class="text-xs text-blue-600" id="scan-status-desc">Mengekstrak NIK, Nama, Tempat &amp; Tanggal Lahir.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-open-crop" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="crop" class="w-3.5 h-3.5"></i>
+                <span>Crop Fokus KTP</span>
+              </button>
+              <button type="button" id="btn-reset-crop" class="hidden px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="undo-2" class="w-3.5 h-3.5"></i>
+                <span>Kembalikan Foto Asli</span>
+              </button>
+              <button type="button" id="btn-rescan" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Baca Ulang Foto</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Target Sheet & Data Pengajuan (Nama AO dll Nomor Dua) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">2</span>
+              Target Sheet &amp; Data Pengajuan (Nama AO)
+            </h2>
+            <span class="text-xs text-slate-400">Terintegrasi Register SLIK</span>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <label for="select-target-sheet" class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                <i data-lucide="table" class="w-3.5 h-3.5 text-emerald-700"></i>
+                <span>Sheet Tujuan (<span id="spreadsheet-title-label">REGISTER SLIK</span>)</span>
+              </label>
+              <button type="button" id="btn-open-new-sheet-modal" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 flex items-center gap-1">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                <span>Tambah Sheet (Template)</span>
+              </button>
+            </div>
+            <select id="select-target-sheet" class="w-full px-3 py-2 text-sm bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800">
+              <option value="">Memuat daftar sheet...</option>
+            </select>
+            <div id="sheet-row-info" class="flex items-center justify-between text-xs text-emerald-800 bg-white/80 px-3 py-1.5 rounded-lg border border-emerald-200">
+              <span>Baris terbawah saat ini: <strong id="info-last-row">-</strong></span>
+              <span>Nomor berikutnya: <strong id="info-next-nomor">-</strong></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="input-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pengisian</label>
+              <input type="date" id="input-tanggal" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+            </div>
+
+            <div>
+              <label for="input-ao" class="block text-xs font-semibold text-slate-700 mb-1">Nama AO <span class="text-red-500">*</span></label>
+              <input type="text" id="input-ao" placeholder="Pilih chip atau ketik AO baru..." list="ao-suggestions" class="w-full px-3 py-2.5 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+              <datalist id="ao-suggestions"></datalist>
+
+              <!-- Opsi Simpan / Tidak Simpan untuk AO Tambahan Sendiri -->
+              <div id="custom-ao-prompt" class="hidden mt-2 p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between flex-wrap gap-2">
+                <span class="text-[11px] font-medium text-blue-900">AO baru: <strong id="custom-ao-preview-name"></strong></span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="btn-save-custom-ao" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">Simpan Permanen</button>
+                  <button type="button" id="btn-skip-save-ao" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold">Tidak Simpan (Sekali Pakai)</button>
+                </div>
+              </div>
+
+              <div id="ao-chips-container" class="flex flex-wrap gap-1.5 mt-2"></div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="select-tujuan" class="block text-xs font-semibold text-slate-700 mb-1">Tujuan / Peruntukan Informasi Debitur <span class="text-red-500">*</span></label>
+              <select id="select-tujuan" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white">
+                <option value="PENGAJUAN KREDIT">PENGAJUAN KREDIT</option>
+                <option value="SLIK ULANG KARENA LEBIH 30 HARI">SLIK ULANG KARENA LEBIH 30 HARI</option>
+                <option value="LAINNYA">LAINNYA (Ketik Manual...)</option>
+              </select>
+              <div id="tujuan-lainnya-wrap" class="hidden mt-2.5">
+                <input type="text" id="input-tujuan-lainnya" placeholder="Masukkan tujuan lainnya (misal: PENGAJUAN KREDIT KKB / TOP UP)..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white uppercase" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Review Data KTP & Preview Eksekusi -->
+        <div id="review-section" class="hidden space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold flex items-center justify-center">3</span>
+              Review Data KTP &amp; Preview Eksekusi
+            </h2>
+            <span id="detected-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">1 KTP Terdeteksi</span>
+          </div>
+
+          <div id="ktp-cards-container" class="space-y-4"></div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <span>Klik tombol di bawah untuk melihat <strong>Preview Eksekusi</strong> (pilih <strong>Gass!</strong> untuk simpan atau <strong>Hopp!</strong> untuk edit ulang).</span>
+            </div>
+
+            <button type="button" id="btn-submit-all" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+              <span id="btn-submit-label">Preview Eksekusi &amp; Simpan</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
