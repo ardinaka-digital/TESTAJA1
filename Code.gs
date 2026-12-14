@@ -491,3 +491,6 @@ function getOrCreateMonthFolder_() {
 function getSlikRekapHtml() {
   return HtmlService.createHtmlOutputFromFile('Slikrekap').getContent();
 }
+
+
+
