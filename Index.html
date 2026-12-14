@@ -1494,11 +1494,16 @@
         if (delBtn) {
           e.stopPropagation();
           const targetAo = delBtn.dataset.delAo;
-          if (IS_APPS_SCRIPT) {
-            state.customAos = await runGas('removeCustomAo', targetAo);
-          } else {
-            state.customAos = state.customAos.filter(x => x !== targetAo);
-            saveLocalCustomAos(state.customAos);
+          try {
+            if (IS_APPS_SCRIPT) {
+              state.customAos = await runGas('removeCustomAo', targetAo);
+            } else {
+              state.customAos = state.customAos.filter(x => x !== targetAo);
+              saveLocalCustomAos(state.customAos);
+            }
+          } catch (err) {
+            showToast('Gagal menghapus AO: ' + err.message, 'error');
+            return;
           }
           renderAoChips();
           showToast(`AO "${targetAo}" dihapus dari daftar.`, 'info');
@@ -1523,11 +1528,16 @@
       if (!aoInputEl) return;
       const val = aoInputEl.value.trim().toUpperCase();
         if (!val) return;
-        if (IS_APPS_SCRIPT) {
-          state.customAos = await runGas('saveCustomAo', val);
-        } else {
-          if (!state.customAos.includes(val)) state.customAos.push(val);
-          saveLocalCustomAos(state.customAos);
+        try {
+          if (IS_APPS_SCRIPT) {
+            state.customAos = await runGas('saveCustomAo', val);
+          } else {
+            if (!state.customAos.includes(val)) state.customAos.push(val);
+            saveLocalCustomAos(state.customAos);
+          }
+        } catch (err) {
+          showToast('Gagal menyimpan AO: ' + err.message, 'error');
+          return;
         }
         renderAoChips();
         showToast(`AO "${val}" disimpan permanen ke daftar.`, 'success');

@@ -431,7 +431,7 @@ function submitSlikRows(payload) {
 // 7. HAPUS LAMPIRAN FOTO DI GOOGLE DRIVE
 function deleteDriveAttachment(fileId, rowIndex) {
   if (fileId) {
-    DriveApp.getFileById(String(fileId)).setTrashed(true);
+    try { DriveApp.getFileById(String(fileId)).setTrashed(true); } catch (e) {}
   }
   if (rowIndex) {
     const appSs = getOrCreateGariSlikAppSs_();
