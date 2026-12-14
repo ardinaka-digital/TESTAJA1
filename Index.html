@@ -88,105 +88,6 @@
   <!-- =================================================================== -->
   <div id="app-view" class="hidden">
 
-    <!-- Modal Tambah Sheet Baru -->
-    <div id="modal-new-sheet" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-5 shadow-xl space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900">Buat Sheet Baru (Template SLIK)</h3>
-          <button type="button" id="btn-close-sheet-modal" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-        <p class="text-xs text-slate-500">Sheet baru akan dibuat otomatis di spreadsheet Register SLIK dengan header 13 kolom &amp; format warna sesuai template.</p>
-        <div>
-          <label for="input-new-sheet-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Sheet Baru</label>
-          <input type="text" id="input-new-sheet-name" placeholder="Misal: JANUARI 2027" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white uppercase" />
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" id="btn-cancel-new-sheet" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Batal</button>
-          <button type="button" id="btn-confirm-new-sheet" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>Buat Sheet</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal Crop Fokus KTP -->
-    <div id="modal-crop-ktp" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
-        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-              <i data-lucide="crop" class="w-4 h-4 text-red-600"></i>
-              <span>Crop Fokus Area KTP</span>
-            </h3>
-            <p class="text-[11px] text-slate-500">Geser kotak atau tarik sudut merah agar hanya KTP yang terbaca.</p>
-          </div>
-          <button type="button" id="btn-close-crop-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <div class="bg-slate-950 p-3 flex-1 overflow-auto flex items-center justify-center">
-          <div id="crop-stage" class="relative inline-block select-none touch-none max-w-full">
-            <img id="crop-source-img" src="" alt="Area Crop" class="max-w-full max-h-[60vh] block pointer-events-none select-none" />
-            <div id="crop-box" class="absolute border-2 border-red-500 bg-red-500/10 cursor-move touch-none" style="box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.58); left: 10%; top: 15%; width: 80%; height: 70%;">
-              <div class="crop-handle -top-2 -left-2 cursor-nwse-resize" data-handle="nw"></div>
-              <div class="crop-handle -top-2 -right-2 cursor-nesw-resize" data-handle="ne"></div>
-              <div class="crop-handle -bottom-2 -left-2 cursor-nesw-resize" data-handle="sw"></div>
-              <div class="crop-handle -bottom-2 -right-2 cursor-nwse-resize" data-handle="se"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between flex-wrap gap-2">
-          <button type="button" id="btn-crop-rotate" class="px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5">
-            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
-            <span>Putar 90°</span>
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" id="btn-cancel-crop" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold">Batal</button>
-            <button type="button" id="btn-apply-crop" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i>
-              <span>Terapkan Crop &amp; Scan</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Modal Preview Eksekusi Simpan (Gass / Hopp) -->
-    <div id="modal-exec-preview" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-      <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-600"></i>
-              <span>Preview Eksekusi Simpan SLIK</span>
-            </h3>
-            <p class="text-xs text-slate-500">Periksa kembali data sebelum masuk ke Google Sheets &amp; Drive.</p>
-          </div>
-          <button type="button" id="btn-close-exec-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <div id="exec-preview-body" class="p-4 sm:p-5 overflow-y-auto space-y-4"></div>
-
-        <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between flex-wrap gap-2.5">
-          <button type="button" id="btn-exec-hopp" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
-            <i data-lucide="hand" class="w-4 h-4"></i>
-            <span>Hopp! Kembali Edit</span>
-          </button>
-          <button type="button" id="btn-exec-gass" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-1.5 transition">
-            <i data-lucide="rocket" class="w-4 h-4"></i>
-            <span>Gass! Eksekusi Simpan</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- Modal Preview Foto KTP (Riwayat) -->
     <div id="modal-ktp-preview" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full overflow-hidden shadow-2xl">
@@ -381,11 +282,10 @@
 
   <script>
     // =========================================================================
-    // 1. STATE, DEFAULT AO & EMBEDDED REKAP SLIK
+    // INDEX SHELL: LOGIN, NAVIGASI TAB, BOOTSTRAP, RIWAYAT & PENGATURAN
     // =========================================================================
     const IS_APPS_SCRIPT = typeof google !== 'undefined' && google.script && google.script.run;
-    const DEFAULT_AOS = ['DHENDY', 'ERICK', 'BINTANG', 'RANDA', 'FERMI', 'ERLIUS', 'DEDI H', 'ADE', 'INDRA'];
-    
+
     let state = {
       currentUser: null,
       activeTab: 'input',
@@ -412,11 +312,6 @@
       ktpItems: []
     };
 
-    let originalImageDataUrl = null;
-    let currentImageBase64 = null;
-    let currentImageMime = 'image/jpeg';
-    let cropWorkingDataUrl = null;
-
     function bindEl(id, evt, handler) {
       const el = document.getElementById(id);
       if (el) el.addEventListener(evt, handler);
@@ -439,32 +334,13 @@
         warning: 'bg-amber-900 text-white border-amber-700'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      el.className = 'pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ' + (colors[type] || colors.info);
       el.textContent = message;
       container.appendChild(el);
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
       }, 4000);
-    }
-
-    function formatDateForSheet(isoDate) {
-      if (!isoDate) return '';
-      const parts = isoDate.split('-');
-      if (parts.length !== 3) return isoDate;
-      return `${Number(parts[1])}/${Number(parts[2])}/${parts[0]}`;
-    }
-
-    function getTujuanValue() {
-      const sel = document.getElementById('select-tujuan').value;
-      if (sel === 'LAINNYA') {
-        return document.getElementById('input-tujuan-lainnya').value.trim().toUpperCase() || 'LAINNYA';
-      }
-      return sel;
-    }
-
-    function generateId() {
-      return 'ktp_' + Math.random().toString(36).slice(2, 10);
     }
 
     function escapeHtml(str) {
@@ -475,12 +351,11 @@
         .replace(/"/g, '&quot;');
     }
 
-
-    // =========================================================================
-    // 2. LOGIN & LOGOUT
-    // =========================================================================
+    // -------------------------------------------------------------------------
+    // LOGIN & LOGOUT
+    // -------------------------------------------------------------------------
     async function handleLogin(e) {
-      e.preventDefault();
+      if (e) e.preventDefault();
       const uname = document.getElementById('login-username').value.trim();
       const pass = document.getElementById('login-password').value.trim();
       const btn = document.getElementById('btn-login');
@@ -508,7 +383,7 @@
     function enterAppView() {
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
-      document.getElementById('user-info-subtitle').textContent = `${state.currentUser.namaUser} (${state.currentUser.role})`;
+      document.getElementById('user-info-subtitle').textContent = state.currentUser.namaUser + ' (' + state.currentUser.role + ')';
       loadFromAppsScript(true);
     }
 
@@ -520,65 +395,12 @@
       document.getElementById('login-view').classList.remove('hidden');
     }
 
-    // =========================================================================
-    // 3. BOOTSTRAP DATA & MANAJEMEN AO
-    // =========================================================================
-    function loadLocalCustomAos() {
-      try {
-        const raw = localStorage.getItem('gari_slik_custom_aos');
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveLocalCustomAos(arr) {
-      try { localStorage.setItem('gari_slik_custom_aos', JSON.stringify(arr)); } catch (e) {}
-    }
-
-    function renderAoChips() {
-      const aoInput = document.getElementById('input-ao');
-      if (!aoInput) return;
-      const currentVal = aoInput.value.trim().toUpperCase();
-      const allAos = [...DEFAULT_AOS, ...state.customAos.filter(a => !DEFAULT_AOS.includes(a))];
-
-      const datalist = document.getElementById('ao-suggestions');
-      datalist.innerHTML = allAos.map(ao => `<option value="${escapeHtml(ao)}"></option>`).join('');
-
-      const container = document.getElementById('ao-chips-container');
-      container.innerHTML = allAos.map(ao => {
-        const isSelected = currentVal === ao;
-        const isCustom = !DEFAULT_AOS.includes(ao);
-        const activeCls = isSelected
-          ? 'bg-red-600 text-white border-red-600'
-          : 'bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-700 border-slate-200';
-        const delBtn = isCustom
-          ? `<span class="btn-del-custom-ao ml-1 opacity-75 hover:opacity-100 font-bold" data-del-ao="${escapeHtml(ao)}" title="Hapus AO">&times;</span>`
-          : '';
-        return `<button type="button" class="ao-chip px-2.5 py-1 text-xs font-semibold border rounded-lg transition inline-flex items-center ${activeCls}" data-ao="${escapeHtml(ao)}">${escapeHtml(ao)}${delBtn}</button>`;
-      }).join('');
-
-      checkCustomAoPrompt();
-    }
-
-    function checkCustomAoPrompt() {
-      const aoInputEl = document.getElementById('input-ao');
-      if (!aoInputEl) return;
-      const val = aoInputEl.value.trim().toUpperCase();
-      const allAos = [...DEFAULT_AOS, ...state.customAos];
-      const promptBox = document.getElementById('custom-ao-prompt');
-      if (val && !allAos.includes(val) && state.ignoredNewAo !== val) {
-        document.getElementById('custom-ao-preview-name').textContent = val;
-        promptBox.classList.remove('hidden');
-      } else {
-        promptBox.classList.add('hidden');
-      }
-    }
-
+    // -------------------------------------------------------------------------
+    // BOOTSTRAP & NAVIGASI TAB
+    // -------------------------------------------------------------------------
     async function loadFromAppsScript(silent = false) {
       if (!IS_APPS_SCRIPT) {
-        state.customAos = loadLocalCustomAos();
+        if (typeof loadLocalCustomAos === 'function') state.customAos = loadLocalCustomAos();
         state.targetInfo = {
           connected: true,
           targetSsId: '1bvz4zzV6Bz--gX2Mfs1m8PbVX7j6XeSB',
@@ -620,97 +442,67 @@
 
     function applyBootstrapToUi() {
       const errBanner = document.getElementById('target-error-banner');
-      if (state.targetInfo.errorMsg) {
-        errBanner.classList.remove('hidden');
-        document.getElementById('target-error-text').textContent = state.targetInfo.errorMsg;
-      } else {
-        errBanner.classList.add('hidden');
+      if (errBanner) {
+        if (state.targetInfo.errorMsg) {
+          errBanner.classList.remove('hidden');
+          document.getElementById('target-error-text').textContent = state.targetInfo.errorMsg;
+        } else {
+          errBanner.classList.add('hidden');
+        }
       }
 
-      document.getElementById('input-target-ss').value = state.targetInfo.targetSsId || '';
+      const tgtInput = document.getElementById('input-target-ss');
+      if (tgtInput) tgtInput.value = state.targetInfo.targetSsId || '';
       if (state.appSsUrl) {
         const appLink = document.getElementById('open-app-ss-link');
-        appLink.href = state.appSsUrl;
-        appLink.classList.remove('hidden');
+        if (appLink) { appLink.href = state.appSsUrl; appLink.classList.remove('hidden'); }
       }
       if (state.targetInfo.targetUrl) {
         const tgtLink = document.getElementById('open-target-ss-link');
-        tgtLink.href = state.targetInfo.targetUrl;
-        tgtLink.classList.remove('hidden');
+        if (tgtLink) { tgtLink.href = state.targetInfo.targetUrl; tgtLink.classList.remove('hidden'); }
       }
 
-      renderAoChips();
-      syncSheetSelectionInfo();
-      renderSheetSelector();
+      if (typeof renderAoChips === 'function') renderAoChips();
+      if (typeof syncSheetSelectionInfo === 'function') syncSheetSelectionInfo();
+      if (typeof renderSheetSelector === 'function') renderSheetSelector();
       renderHistoryMonitor();
       updateBadges();
     }
 
-    function syncSheetSelectionInfo() {
-      const sheets = state.targetInfo.sheets || [];
-      const cur = sheets.find(s => s.name === state.selectedSheetName);
-      if (cur) {
-        state.lastRow = cur.lastRow || 3;
-        state.nextNomor = (Number(cur.lastNomor) || 0) + 1;
-      } else {
-        state.lastRow = 3;
-        state.nextNomor = 1;
-      }
-      const lr = document.getElementById('info-last-row'); if (lr) lr.textContent = `Baris ${state.lastRow}`;
-      const nn = document.getElementById('info-next-nomor'); if (nn) nn.textContent = state.nextNomor;
-    }
-
-    function renderSheetSelector() {
-      const sel = document.getElementById('select-target-sheet');
-      const lbl = document.getElementById('spreadsheet-title-label');
-      if (lbl) lbl.textContent = state.targetInfo.targetName || 'REGISTER SLIK';
-      if (!sel) return;
-      const sheets = state.targetInfo.sheets || [];
-      if (!sheets.length) {
-        sel.innerHTML = '<option value="">Sheet belum terbaca</option>';
-        return;
-      }
-      sel.innerHTML = sheets.map(s => {
-        const selected = s.name === state.selectedSheetName ? 'selected' : '';
-        return `<option value="${escapeHtml(s.name)}" ${selected}>${escapeHtml(s.name)} — Baris terbawah: ${s.lastRow} (No. ${s.lastNomor || 0})</option>`;
-      }).join('');
-    }
-
     function updateBadges() {
       const badge = document.getElementById('connection-badge');
-      if (IS_APPS_SCRIPT && state.targetInfo.connected) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>${escapeHtml(state.selectedSheetName || 'Terhubung')}</span>`;
-      } else if (IS_APPS_SCRIPT) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span><span>Cek Target</span>';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Mode Preview</span>';
+      if (badge) {
+        if (IS_APPS_SCRIPT && state.targetInfo.connected) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>' + escapeHtml(state.selectedSheetName || 'Terhubung') + '</span>';
+        } else if (IS_APPS_SCRIPT) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-red-500"></span><span>Cek Target</span>';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Mode Preview</span>';
+        }
       }
 
       const ocrPill = document.getElementById('ocr-mode-pill');
       const keyStatus = document.getElementById('server-key-status');
       if (state.hasServerKey) {
         if (ocrPill) { ocrPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200'; ocrPill.textContent = 'Ardinaka Digital Server: Aktif'; }
-        keyStatus.textContent = 'Status Server: Aktif (Tersimpan aman di Script Properties)';
-        keyStatus.className = 'text-xs font-semibold text-emerald-700';
+        if (keyStatus) { keyStatus.textContent = 'Status Server: Aktif (Tersimpan aman di Script Properties)'; keyStatus.className = 'text-xs font-semibold text-emerald-700'; }
       } else {
         if (ocrPill) { ocrPill.className = 'text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600'; ocrPill.textContent = 'Ardinaka Digital Server: Mode Lokal'; }
-        keyStatus.textContent = 'Status Server: Belum diatur (Memakai Mode Lokal)';
-        keyStatus.className = 'text-xs font-medium text-slate-500';
+        if (keyStatus) { keyStatus.textContent = 'Status Server: Belum diatur (Memakai Mode Lokal)'; keyStatus.className = 'text-xs font-medium text-slate-500'; }
       }
 
       const totalCount = IS_APPS_SCRIPT ? state.dbRecords.length : state.localHistory.length;
-      document.getElementById('history-count').textContent = totalCount;
+      const cntEl = document.getElementById('history-count');
+      if (cntEl) cntEl.textContent = totalCount;
     }
 
-    // =========================================================================
-    // 4. UI RENDERING (TABS, REVIEW, RIWAYAT & MONITOR)
-    // =========================================================================
     async function loadRekapTabFrame() {
       if (state.rekapLoaded) return;
       const frame = document.getElementById('slik-rekap-frame');
+      if (!frame) return;
       if (IS_APPS_SCRIPT) {
         try {
           const html = await runGas('getSlikRekapHtml');
@@ -728,7 +520,8 @@
     function switchTab(tabName) {
       state.activeTab = tabName;
       ['input', 'rekap', 'history', 'setup'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const isActive = btn.dataset.tab === tabName;
@@ -747,109 +540,32 @@
       }
     }
 
-    function renderKtpReviewCards() {
-      const section = document.getElementById('review-section');
-      const container = document.getElementById('ktp-cards-container');
-      const badge = document.getElementById('detected-count-badge');
-      const submitLabel = document.getElementById('btn-submit-label');
-
-      if (!state.ktpItems.length) {
-        section.classList.add('hidden');
-        container.innerHTML = '';
-        return;
-      }
-
-      section.classList.remove('hidden');
-      badge.textContent = `${state.ktpItems.length} KTP Siap Review`;
-      submitLabel.textContent = `Preview Eksekusi ${state.ktpItems.length} Baris ke "${state.selectedSheetName || 'Sheets'}" (Baris ${state.lastRow + 1})`;
-
-      const namaAo = document.getElementById('input-ao').value.trim().toUpperCase() || '(AO)';
-      const baseNomor = Number(state.nextNomor) || 1;
-
-      container.innerHTML = state.ktpItems.map((item, idx) => {
-        const previewNo = baseNomor + idx;
-        const previewReg = `065/BTM/199/KRD/${previewNo}/${namaAo}/${(item.nama || 'NAMA').toUpperCase()}`;
-        const nikLen = (item.nik || '').replace(/\D/g, '').length;
-        const nikValid = nikLen === 16;
-
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5" data-ktp-id="${item.id}">
-            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
-              <div>
-                <span class="text-xs font-bold uppercase tracking-wide text-red-600">KTP #${idx + 1}</span>
-                <p class="text-[11px] text-slate-400 font-mono mt-0.5 break-all">Rumus No. Reg: ${previewReg}</p>
-              </div>
-              <button type="button" class="btn-remove-ktp p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" data-id="${item.id}" title="Hapus KTP ini">
-                <i data-lucide="trash-2" class="w-4 h-4"></i>
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-semibold text-slate-700">NIK <span class="text-red-500">*</span></label>
-                  <span class="text-[11px] font-medium ${nikValid ? 'text-emerald-600' : 'text-amber-600'}">${nikLen}/16 digit</span>
-                </div>
-                <input type="text" inputmode="numeric" maxlength="16" data-field="nik" data-id="${item.id}" value="${escapeHtml(item.nik)}" placeholder="16 digit NIK" class="ktp-field w-full px-3 py-2 text-sm font-mono bg-slate-50 border ${nikValid ? 'border-slate-200' : 'border-amber-300'} rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
-                <input type="text" data-field="nama" data-id="${item.id}" value="${escapeHtml(item.nama)}" placeholder="NAMA SESUAI KTP" class="ktp-field w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Lahir <span class="text-red-500">*</span></label>
-                <input type="text" data-field="tempatLahir" data-id="${item.id}" value="${escapeHtml(item.tempatLahir)}" placeholder="KOTA / KABUPATEN" class="ktp-field w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Lahir (DD-MM-YYYY) <span class="text-red-500">*</span></label>
-                <input type="text" data-field="tglLahir" data-id="${item.id}" value="${escapeHtml(item.tglLahir)}" placeholder="20-10-1993" class="ktp-field w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
-                <select data-field="jenisKelamin" data-id="${item.id}" class="ktp-field w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white">
-                  <option value="LAKI-LAKI" ${item.jenisKelamin === 'LAKI-LAKI' ? 'selected' : ''}>LAKI-LAKI</option>
-                  <option value="PEREMPUAN" ${item.jenisKelamin === 'PEREMPUAN' ? 'selected' : ''}>PEREMPUAN</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Ibu Kandung (Opsional)</label>
-                <input type="text" data-field="ibuKandung" data-id="${item.id}" value="${escapeHtml(item.ibuKandung)}" placeholder="Isi jika ada" class="ktp-field w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      if (window.lucide) lucide.createIcons();
-    }
-
+    // -------------------------------------------------------------------------
+    // RIWAYAT, MONITOR DRIVE & PENGATURAN
+    // -------------------------------------------------------------------------
     function renderHistoryMonitor() {
       const quotaText = document.getElementById('drive-quota-text');
       const quotaBar = document.getElementById('drive-quota-bar');
-      if (state.driveQuota && state.driveQuota.limitMb > 0) {
-        const pct = Math.min(100, Math.round((state.driveQuota.usedMb / state.driveQuota.limitMb) * 100));
-        quotaText.textContent = `${state.driveQuota.usedMb.toLocaleString('id-ID')} MB / ${state.driveQuota.limitMb.toLocaleString('id-ID')} MB (${pct}%)`;
-        quotaBar.style.width = `${pct}%`;
-      } else {
-        quotaText.textContent = IS_APPS_SCRIPT ? 'Memuat...' : 'Mode Preview Lokal';
-        quotaBar.style.width = '0%';
+      if (quotaText && quotaBar) {
+        if (state.driveQuota && state.driveQuota.limitMb > 0) {
+          const pct = Math.min(100, Math.round((state.driveQuota.usedMb / state.driveQuota.limitMb) * 100));
+          quotaText.textContent = state.driveQuota.usedMb.toLocaleString('id-ID') + ' MB / ' + state.driveQuota.limitMb.toLocaleString('id-ID') + ' MB (' + pct + '%)';
+          quotaBar.style.width = pct + '%';
+        } else {
+          quotaText.textContent = IS_APPS_SCRIPT ? 'Memuat...' : 'Mode Preview Lokal';
+          quotaBar.style.width = '0%';
+        }
       }
 
       const listSource = IS_APPS_SCRIPT ? state.dbRecords : state.localHistory;
-      const query = (document.getElementById('db-search-input').value || '').trim().toUpperCase();
+      const searchEl = document.getElementById('db-search-input');
+      const query = (searchEl ? searchEl.value : '').trim().toUpperCase();
       const filtered = listSource.filter(r =>
-        !query ||
-        (r.nama || '').toUpperCase().includes(query) ||
-        (r.nik || '').includes(query) ||
-        (r.namaAo || '').toUpperCase().includes(query)
+        !query || (r.nama || '').toUpperCase().includes(query) || (r.nik || '').includes(query) || (r.namaAo || '').toUpperCase().includes(query)
       );
 
       const container = document.getElementById('db-list-container');
+      if (!container) return;
       if (!filtered.length) {
         container.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm">Belum ada riwayat pengisian SLIK.</div>';
         return;
@@ -857,565 +573,40 @@
 
       container.innerHTML = filtered.map(r => {
         const isDriveActive = r.status === 'AKTIF' && r.fileId;
-        const thumbUrl = isDriveActive
-          ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(r.fileId)}&sz=w400`
-          : (r.previewThumb || '');
-        const fullUrl = isDriveActive
-          ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(r.fileId)}&sz=w1200`
-          : (r.previewThumb || '');
-
+        const thumbUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w400') : (r.previewThumb || '');
+        const fullUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w1200') : (r.previewThumb || '');
         const statusBadge = r.status === 'AKTIF'
           ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Foto Aktif</span>'
-          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">${escapeHtml(r.status || 'LOKAL')}</span>`;
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">' + escapeHtml(r.status || 'LOKAL') + '</span>';
 
         const thumbBlock = thumbUrl
-          ? `<button type="button" class="btn-preview-ktp w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 shrink-0 hover:opacity-90 transition" data-img="${escapeHtml(fullUrl)}" data-title="${escapeHtml(r.nama)}" data-sub="NIK: ${escapeHtml(r.nik)} • ${escapeHtml(r.noRegister || '')}" data-drive="${escapeHtml(r.fileUrl || '')}">
-               <img src="${escapeHtml(thumbUrl)}" alt="KTP ${escapeHtml(r.nama)}" class="w-full h-full object-cover" />
-             </button>`
-          : `<div class="w-20 h-14 rounded-lg border border-dashed border-slate-300 bg-slate-100 shrink-0 flex items-center justify-center text-[10px] text-slate-400 text-center px-1">${r.status === 'DIHAPUS' ? 'Dihapus' : 'Tanpa Foto'}</div>`;
+          ? '<button type="button" class="btn-preview-ktp w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 shrink-0 hover:opacity-90 transition" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><img src="' + escapeHtml(thumbUrl) + '" alt="KTP ' + escapeHtml(r.nama) + '" class="w-full h-full object-cover" /></button>'
+          : '<div class="w-20 h-14 rounded-lg border border-dashed border-slate-300 bg-slate-100 shrink-0 flex items-center justify-center text-[10px] text-slate-400 text-center px-1">' + (r.status === 'DIHAPUS' ? 'Dihapus' : 'Tanpa Foto') + '</div>';
 
         const previewBtn = fullUrl
-          ? `<button type="button" class="btn-preview-ktp px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1" data-img="${escapeHtml(fullUrl)}" data-title="${escapeHtml(r.nama)}" data-sub="NIK: ${escapeHtml(r.nik)} • ${escapeHtml(r.noRegister || '')}" data-drive="${escapeHtml(r.fileUrl || '')}"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span></button>`
+          ? '<button type="button" class="btn-preview-ktp px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span></button>'
           : '';
 
         const delBtn = isDriveActive && IS_APPS_SCRIPT
-          ? `<button type="button" class="btn-delete-drive-file px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1" data-file-id="${escapeHtml(r.fileId)}" data-row-index="${r.rowIndex}"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Foto</span></button>`
+          ? '<button type="button" class="btn-delete-drive-file px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1" data-file-id="' + escapeHtml(r.fileId) + '" data-row-index="' + r.rowIndex + '"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Foto</span></button>'
           : '';
 
-        return `
-          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              ${thumbBlock}
-              <div class="space-y-0.5 min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold text-slate-900">${escapeHtml(r.nama)}</span>
-                  ${statusBadge}
-                  <span class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">${escapeHtml(r.sheetName || state.selectedSheetName)}</span>
-                </div>
-                <p class="text-xs text-slate-600 font-mono">NIK: ${escapeHtml(r.nik)} • AO: <strong>${escapeHtml(r.namaAo)}</strong> (${escapeHtml(r.operator || '-')})</p>
-                <p class="text-[11px] text-slate-400 font-mono truncate">${escapeHtml(r.noRegister || '')} • ${escapeHtml(r.timestamp || '')}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0 flex-wrap">
-              ${previewBtn}
-              ${delBtn}
-            </div>
-          </div>
-        `;
+        return '<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+          '<div class="flex items-center gap-3 min-w-0">' + thumbBlock +
+            '<div class="space-y-0.5 min-w-0">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="text-xs font-bold text-slate-900">' + escapeHtml(r.nama) + '</span>' +
+                statusBadge +
+                '<span class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">' + escapeHtml(r.sheetName || state.selectedSheetName) + '</span>' +
+              '</div>' +
+              '<p class="text-xs text-slate-600 font-mono">NIK: ' + escapeHtml(r.nik) + ' • AO: <strong>' + escapeHtml(r.namaAo) + '</strong> (' + escapeHtml(r.operator || '-') + ')</p>' +
+              '<p class="text-[11px] text-slate-400 font-mono truncate">' + escapeHtml(r.noRegister || '') + ' • ' + escapeHtml(r.timestamp || '') + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-2 shrink-0 flex-wrap">' + previewBtn + delBtn + '</div>' +
+        '</div>';
       }).join('');
-
       if (window.lucide) lucide.createIcons();
-    }
-
-    // =========================================================================
-    // 5. MODE CROP INTERAKTIF (DESKTOP & TOUCH HP)
-    // =========================================================================
-    function openCropModal() {
-      const src = originalImageDataUrl || document.getElementById('ktp-preview-img').src;
-      if (!src) return;
-      cropWorkingDataUrl = src;
-      const cropImg = document.getElementById('crop-source-img');
-      cropImg.src = cropWorkingDataUrl;
-      const box = document.getElementById('crop-box');
-      box.style.left = '8%';
-      box.style.top = '18%';
-      box.style.width = '84%';
-      box.style.height = '64%';
-      document.getElementById('modal-crop-ktp').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function initCropInteractions() {
-      const stage = document.getElementById('crop-stage');
-      const box = document.getElementById('crop-box');
-      let dragState = null;
-
-      box.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        const rect = stage.getBoundingClientRect();
-        const boxRect = box.getBoundingClientRect();
-        const handle = e.target.dataset.handle || 'move';
-        dragState = {
-          handle,
-          startX: e.clientX,
-          startY: e.clientY,
-          stageW: rect.width,
-          stageH: rect.height,
-          origLeft: boxRect.left - rect.left,
-          origTop: boxRect.top - rect.top,
-          origW: boxRect.width,
-          origH: boxRect.height
-        };
-        box.setPointerCapture(e.pointerId);
-      });
-
-      box.addEventListener('pointermove', (e) => {
-        if (!dragState) return;
-        const dx = e.clientX - dragState.startX;
-        const dy = e.clientY - dragState.startY;
-        const minSize = 40;
-        let { origLeft: l, origTop: t, origW: w, origH: h, stageW, stageH, handle } = dragState;
-
-        if (handle === 'move') {
-          l = Math.max(0, Math.min(stageW - w, l + dx));
-          t = Math.max(0, Math.min(stageH - h, t + dy));
-        } else {
-          if (handle.includes('e')) w = Math.max(minSize, Math.min(stageW - l, w + dx));
-          if (handle.includes('s')) h = Math.max(minSize, Math.min(stageH - t, h + dy));
-          if (handle.includes('w')) {
-            const newL = Math.max(0, Math.min(l + w - minSize, l + dx));
-            w = w + (l - newL);
-            l = newL;
-          }
-          if (handle.includes('n')) {
-            const newT = Math.max(0, Math.min(t + h - minSize, t + dy));
-            h = h + (t - newT);
-            t = newT;
-          }
-        }
-        box.style.left = `${(l / stageW) * 100}%`;
-        box.style.top = `${(t / stageH) * 100}%`;
-        box.style.width = `${(w / stageW) * 100}%`;
-        box.style.height = `${(h / stageH) * 100}%`;
-      });
-
-      const endDrag = () => { dragState = null; };
-      box.addEventListener('pointerup', endDrag);
-      box.addEventListener('pointercancel', endDrag);
-
-      document.getElementById('btn-crop-rotate').addEventListener('click', async () => {
-        if (!cropWorkingDataUrl) return;
-        const rotated = await preprocessCanvas(cropWorkingDataUrl, 90, false);
-        cropWorkingDataUrl = rotated.dataUrl;
-        document.getElementById('crop-source-img').src = cropWorkingDataUrl;
-      });
-
-      document.getElementById('btn-apply-crop').addEventListener('click', () => {
-        const cropImg = document.getElementById('crop-source-img');
-        const boxEl = document.getElementById('crop-box');
-        const stageEl = document.getElementById('crop-stage');
-        const stageRect = stageEl.getBoundingClientRect();
-        const boxRect = boxEl.getBoundingClientRect();
-
-        const relX = Math.max(0, (boxRect.left - stageRect.left) / stageRect.width);
-        const relY = Math.max(0, (boxRect.top - stageRect.top) / stageRect.height);
-        const relW = Math.min(1 - relX, boxRect.width / stageRect.width);
-        const relH = Math.min(1 - relY, boxRect.height / stageRect.height);
-
-        const img = new Image();
-        img.onload = async () => {
-          const sx = Math.round(relX * img.width);
-          const sy = Math.round(relY * img.height);
-          const sw = Math.max(20, Math.round(relW * img.width));
-          const sh = Math.max(20, Math.round(relH * img.height));
-
-          const canvas = document.createElement('canvas');
-          canvas.width = sw;
-          canvas.height = sh;
-          canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-
-          const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.94);
-          currentImageMime = 'image/jpeg';
-          currentImageBase64 = croppedDataUrl.split(',')[1];
-          document.getElementById('ktp-preview-img').src = croppedDataUrl;
-          document.getElementById('btn-reset-crop').classList.remove('hidden');
-          document.getElementById('modal-crop-ktp').classList.add('hidden');
-          await runOcrPipeline(croppedDataUrl, false);
-        };
-        img.src = cropImg.src;
-      });
-    }
-
-    // =========================================================================
-    // 6. PEMBACAAN KTP — ARDINAKA DIGITAL SERVER + MODE LOKAL
-    // =========================================================================
-    function preprocessCanvas(dataUrl, rotateDeg = 0, enhanceContrast = false) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 1800;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            const scale = maxDim / Math.max(w, h);
-            w = Math.round(w * scale);
-            h = Math.round(h * scale);
-          }
-          const swap = rotateDeg === 90 || rotateDeg === 270 || rotateDeg === -90;
-          const canvas = document.createElement('canvas');
-          canvas.width = swap ? h : w;
-          canvas.height = swap ? w : h;
-          const ctx = canvas.getContext('2d');
-          ctx.translate(canvas.width / 2, canvas.height / 2);
-          ctx.rotate((rotateDeg * Math.PI) / 180);
-          if (enhanceContrast) {
-            ctx.filter = 'grayscale(100%) contrast(155%) brightness(108%)';
-          }
-          ctx.drawImage(img, -w / 2, -h / 2, w, h);
-          resolve({
-            dataUrl: canvas.toDataURL('image/jpeg', 0.92),
-            origWidth: img.width,
-            origHeight: img.height
-          });
-        };
-        img.src = dataUrl;
-      });
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => resolve(e.target.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleFilesSelected(files) {
-      if (!files || !files.length) return;
-      const fileList = Array.from(files);
-      if (fileList.length === 1) {
-        const dataUrl = await readFileAsDataUrl(fileList[0]);
-        const processed = await preprocessCanvas(dataUrl, 0, false);
-        originalImageDataUrl = processed.dataUrl;
-        currentImageMime = 'image/jpeg';
-        currentImageBase64 = processed.dataUrl.split(',')[1];
-        document.getElementById('ktp-preview-img').src = processed.dataUrl;
-        document.getElementById('btn-reset-crop').classList.add('hidden');
-        document.getElementById('preview-container').classList.remove('hidden');
-        if (window.lucide) lucide.createIcons();
-        await runOcrPipeline(processed.dataUrl, false);
-      } else {
-        state.ktpItems = [];
-        for (let i = 0; i < fileList.length; i++) {
-          const dataUrl = await readFileAsDataUrl(fileList[i]);
-          const processed = await preprocessCanvas(dataUrl, 0, false);
-          originalImageDataUrl = processed.dataUrl;
-          currentImageMime = 'image/jpeg';
-          currentImageBase64 = processed.dataUrl.split(',')[1];
-          document.getElementById('ktp-preview-img').src = processed.dataUrl;
-          document.getElementById('btn-reset-crop').classList.add('hidden');
-          document.getElementById('preview-container').classList.remove('hidden');
-          await runOcrPipeline(processed.dataUrl, true);
-        }
-        showToast(`Selesai memproses ${fileList.length} foto (${state.ktpItems.length} KTP siap review).`, 'success');
-      }
-    }
-
-    async function runOcrPipeline(dataUrl, appendMode = false) {
-      const scanBox = document.getElementById('scan-status');
-      const scanTitle = document.getElementById('scan-status-title');
-      const scanDesc = document.getElementById('scan-status-desc');
-      scanBox.classList.remove('hidden');
-      scanBox.classList.add('flex');
-
-      try {
-        if (IS_APPS_SCRIPT && state.hasServerKey) {
-          scanTitle.textContent = 'Membaca KTP via Ardinaka Digital Server...';
-          scanDesc.textContent = 'Mendukung foto miring/vertikal, fotokopi B/W, foto layar monitor, dan 1–2 KTP sekaligus.';
-          const items = await runGas('scanKtpWithServer', currentImageBase64, currentImageMime);
-          const mapped = items.map(it => ({ id: generateId(), ...it }));
-          state.ktpItems = appendMode ? [...state.ktpItems, ...mapped] : mapped;
-          if (!appendMode) showToast(`Berhasil membaca ${mapped.length} KTP dari foto.`, 'success');
-        } else {
-          scanTitle.textContent = 'Membaca KTP dengan Mode Lokal...';
-          scanDesc.textContent = 'Menyesuaikan rotasi & kontras fotokopi/layar secara otomatis.';
-          const item = await parseWithLocalScanner(dataUrl);
-          const mapped = [{ id: generateId(), ...item }];
-          state.ktpItems = appendMode ? [...state.ktpItems, ...mapped] : mapped;
-          if (!appendMode) showToast('KTP selesai dibaca. Jika foto terlalu lebar, gunakan tombol "Crop Fokus KTP".', 'info');
-        }
-        renderKtpReviewCards();
-      } catch (err) {
-        showToast('Gagal membaca otomatis: ' + err.message, 'error');
-        if (!state.ktpItems.length) {
-          state.ktpItems = [createEmptyKtp()];
-          renderKtpReviewCards();
-        }
-      } finally {
-        scanBox.classList.add('hidden');
-        scanBox.classList.remove('flex');
-      }
-    }
-
-    async function parseWithLocalScanner(dataUrl) {
-      if (!window.Tesseract) throw new Error('Modul pembacaan lokal belum siap');
-      const raw0 = await preprocessCanvas(dataUrl, 0, false);
-      const attempts = raw0.origHeight > raw0.origWidth
-        ? [
-            { deg: -90, contrast: false },
-            { deg: 90, contrast: false },
-            { deg: -90, contrast: true },
-            { deg: 0, contrast: false }
-          ]
-        : [
-            { deg: 0, contrast: false },
-            { deg: 0, contrast: true },
-            { deg: -90, contrast: false }
-          ];
-
-      let bestParsed = null;
-      let bestScore = -1;
-
-      for (const att of attempts) {
-        const imgObj = (att.deg === 0 && !att.contrast) ? raw0 : await preprocessCanvas(dataUrl, att.deg, att.contrast);
-        const result = await Tesseract.recognize(imgObj.dataUrl, 'ind+eng');
-        const parsed = parseIndonesianKtpText(result?.data?.text || '');
-        const score = (parsed.nik.length === 16 ? 4 : 0) + (parsed.nama ? 2 : 0) + (parsed.tglLahir ? 2 : 0) + (parsed.tempatLahir ? 1 : 0);
-        if (score > bestScore) {
-          bestScore = score;
-          bestParsed = parsed;
-        }
-        if (score >= 8) break;
-      }
-      return bestParsed || createEmptyKtp();
-    }
-
-    function fixOcrDigits(str) {
-      return String(str || '')
-        .replace(/[OoQD]/g, '0')
-        .replace(/[Iil|!]/g, '1')
-        .replace(/[Zz]/g, '2')
-        .replace(/[Ss]/g, '5')
-        .replace(/[Gg]/g, '6')
-        .replace(/[Bb]/g, '8');
-    }
-
-    function parseIndonesianKtpText(rawText) {
-      const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
-      const joined = lines.join('\n').toUpperCase();
-
-      let nik = '';
-      for (const line of lines) {
-        const up = line.toUpperCase();
-        const candidate = fixOcrDigits(up).replace(/[^0-9]/g, '');
-        const m16 = candidate.match(/(\d{16})/);
-        if (m16) {
-          nik = m16[1];
-          break;
-        }
-      }
-      if (!nik) {
-        const allDigits = fixOcrDigits(joined).replace(/[^0-9\n]/g, '');
-        const mAll = allDigits.match(/(\d{16})/);
-        if (mAll) nik = mAll[1];
-      }
-
-      let nama = '';
-      const namaIdx = lines.findIndex(l => /\b(NAMA|NARNA|HAMA)\b/i.test(l));
-      if (namaIdx !== -1) {
-        let after = lines[namaIdx].replace(/.*?(NAMA|NARNA|HAMA)\s*[:;.,-]?\s*/i, '').trim();
-        if (!after && lines[namaIdx + 1]) after = lines[namaIdx + 1].trim();
-        nama = after.replace(/^[:;.,-]+\s*/, '').replace(/[^A-Z\s'.]/gi, '').trim().toUpperCase();
-      }
-
-      let tempatLahir = '';
-      let tglLahir = '';
-      for (const line of lines) {
-        const up = line.toUpperCase();
-        const dateMatch = fixOcrDigits(up).match(/(\d{2})\s*[-/.\s]\s*(\d{2})\s*[-/.\s]\s*(19\d{2}|20\d{2})/);
-        if (dateMatch && !/BERLAKU|06-12|202\d$/.test(up.includes('KOTA') ? up : '')) {
-          if (/LAHIR|TEMPAT|TGL|\d{2}[-/]\d{2}[-/]19\d{2}|\d{2}[-/]\d{2}[-/]200\d/.test(up) || lines.indexOf(line) < 8) {
-            tglLahir = `${dateMatch[1]}-${dateMatch[2]}-${dateMatch[3]}`;
-            const beforeDate = up.split(/\d{2}\s*[-/.\s]\s*\d{2}/)[0] || '';
-            tempatLahir = beforeDate
-              .replace(/.*?(LAHIR|TEMPAT|TGL)\s*[:;.,-]?\s*/i, '')
-              .replace(/[^A-Z\s]/g, '')
-              .trim();
-            break;
-          }
-        }
-      }
-
-      let jenisKelamin = 'LAKI-LAKI';
-      if (/PEREMPUAN|WANITA/i.test(joined)) {
-        jenisKelamin = 'PEREMPUAN';
-      } else if (nik.length === 16) {
-        const dd = Number(nik.slice(6, 8));
-        if (dd > 40) jenisKelamin = 'PEREMPUAN';
-      }
-
-      if (!tglLahir && nik.length === 16) {
-        let dd = Number(nik.slice(6, 8));
-        if (dd > 40) dd -= 40;
-        const mm = nik.slice(8, 10);
-        const yy = Number(nik.slice(10, 12));
-        const yyyy = yy > 30 ? `19${String(yy).padStart(2, '0')}` : `20${String(yy).padStart(2, '0')}`;
-        if (dd >= 1 && dd <= 31 && Number(mm) >= 1 && Number(mm) <= 12) {
-          tglLahir = `${String(dd).padStart(2, '0')}-${mm}-${yyyy}`;
-        }
-      }
-
-      return { nik, nama, tempatLahir, tglLahir, jenisKelamin, ibuKandung: '', npwp: '' };
-    }
-
-    function createEmptyKtp() {
-      return { id: generateId(), nik: '', nama: '', ibuKandung: '', jenisKelamin: 'LAKI-LAKI', tempatLahir: '', tglLahir: '', npwp: '' };
-    }
-
-    // =========================================================================
-    // 7. PREVIEW EKSEKUSI (GASS / HOPP) & SUBMIT
-    // =========================================================================
-    function openExecutionPreview() {
-      const namaAo = document.getElementById('input-ao').value.trim().toUpperCase();
-      const tanggalSheet = formatDateForSheet(document.getElementById('input-tanggal').value);
-      const tujuan = getTujuanValue();
-      const saveDrive = document.getElementById('chk-save-drive').checked;
-
-      if (!namaAo) {
-        showToast('Nama AO wajib diisi terlebih dahulu di Step 2.', 'warning');
-        document.getElementById('input-ao').focus();
-        return;
-      }
-      if (!state.ktpItems.length) {
-        showToast('Belum ada data KTP untuk dikirim.', 'warning');
-        return;
-      }
-      for (let i = 0; i < state.ktpItems.length; i++) {
-        if (!state.ktpItems[i].nama.trim() || !state.ktpItems[i].nik.trim()) {
-          showToast(`KTP #${i + 1}: NIK dan Nama wajib diisi.`, 'warning');
-          return;
-        }
-      }
-
-      const baseNomor = Number(state.nextNomor) || 1;
-      const baseRow = Number(state.lastRow) || 3;
-      const rowsHtml = state.ktpItems.map((it, idx) => {
-        const noUrut = baseNomor + idx;
-        const rowNum = baseRow + 1 + idx;
-        const nama = it.nama.trim().toUpperCase();
-        const noReg = `065/BTM/199/KRD/${noUrut}/${namaAo}/${nama}`;
-        return `
-          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-slate-900">Baris #${rowNum} • ${escapeHtml(nama)}</span>
-              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">No. ${noUrut}</span>
-            </div>
-            <p class="text-[11px] font-mono text-emerald-700 break-all">${escapeHtml(noReg)}</p>
-            <p class="text-xs text-slate-600">NIK: <strong class="font-mono">${escapeHtml(it.nik)}</strong> • TTL: ${escapeHtml(it.tempatLahir || '-')}, ${escapeHtml(it.tglLahir || '-')} • ${escapeHtml(it.jenisKelamin)}</p>
-            <p class="text-[11px] text-slate-500">AO: <strong>${escapeHtml(namaAo)}</strong> • Tanggal: ${escapeHtml(tanggalSheet)} • Tujuan: ${escapeHtml(tujuan)}</p>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('exec-preview-body').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
-            <p class="font-semibold">Sheet Tujuan</p>
-            <p class="font-bold text-sm mt-0.5">${escapeHtml(state.selectedSheetName || 'Sheets')} (Mulai Baris ${baseRow + 1})</p>
-          </div>
-          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
-            <p class="font-semibold">Lampiran Google Drive</p>
-            <p class="font-bold text-sm mt-0.5">${saveDrive && currentImageBase64 ? 'Simpan Otomatis ke Drive & DB' : 'Tanpa Simpan Foto'}</p>
-          </div>
-        </div>
-        <div class="space-y-2.5">${rowsHtml}</div>
-      `;
-
-      document.getElementById('modal-exec-preview').classList.remove('hidden');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    async function handleSubmitAll() {
-      const namaAo = document.getElementById('input-ao').value.trim().toUpperCase();
-      const tanggalSheet = formatDateForSheet(document.getElementById('input-tanggal').value);
-      const tujuan = getTujuanValue();
-      const saveDrive = document.getElementById('chk-save-drive').checked;
-
-      const btn = document.getElementById('btn-exec-gass');
-      btn.disabled = true;
-      btn.classList.add('opacity-70');
-
-      const payload = {
-        operator: state.currentUser ? state.currentUser.namaUser : 'User',
-        sheetName: state.selectedSheetName || '',
-        tanggal: tanggalSheet,
-        namaAo: namaAo,
-        tujuan: tujuan,
-        imageBase64: saveDrive && currentImageBase64 ? currentImageBase64 : '',
-        items: state.ktpItems.map(it => ({
-          nik: it.nik.trim(),
-          nama: it.nama.trim().toUpperCase(),
-          ibuKandung: it.ibuKandung.trim().toUpperCase(),
-          jenisKelamin: it.jenisKelamin,
-          tempatLahir: it.tempatLahir.trim().toUpperCase(),
-          tglLahir: it.tglLahir.trim(),
-          npwp: it.npwp.trim()
-        }))
-      };
-
-      try {
-        if (IS_APPS_SCRIPT) {
-          const res = await runGas('submitSlikRows', payload);
-          showToast(`Gass! ${payload.items.length} baris berhasil masuk ke "${res.sheetName}" (Baris ${res.lastRow}).`, 'success');
-          await loadFromAppsScript(true);
-        } else {
-          const previewThumb = currentImageBase64 ? `data:${currentImageMime};base64,${currentImageBase64}` : '';
-          payload.items.forEach(it => {
-            state.localHistory.unshift({
-              timestamp: new Date().toLocaleString('id-ID'),
-              operator: payload.operator,
-              sheetName: state.selectedSheetName,
-              noRegister: `065/BTM/199/KRD/${state.nextNomor}/${namaAo}/${it.nama}`,
-              namaAo,
-              ...it,
-              previewThumb,
-              status: 'SIMULASI'
-            });
-            state.nextNomor += 1;
-            state.lastRow += 1;
-          });
-          showToast(`${payload.items.length} baris disimpan ke Riwayat Preview.`, 'info');
-          syncSheetSelectionInfo();
-          renderHistoryMonitor();
-          updateBadges();
-        }
-
-        document.getElementById('modal-exec-preview').classList.add('hidden');
-        state.ktpItems = [];
-        currentImageBase64 = null;
-        originalImageDataUrl = null;
-        document.getElementById('preview-container').classList.add('hidden');
-        renderKtpReviewCards();
-      } catch (err) {
-        showToast('Gagal mengirim: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.classList.remove('opacity-70');
-      }
-    }
-
-    async function handleCreateNewSheet() {
-      const input = document.getElementById('input-new-sheet-name');
-      const sheetName = input.value.trim().toUpperCase();
-      if (!sheetName) {
-        showToast('Masukkan nama sheet baru.', 'warning');
-        return;
-      }
-
-      const btn = document.getElementById('btn-confirm-new-sheet');
-      btn.disabled = true;
-      try {
-        if (IS_APPS_SCRIPT) {
-          const newSheet = await runGas('createNewSlikSheet', sheetName);
-          state.targetInfo.sheets.push(newSheet);
-          state.selectedSheetName = newSheet.name;
-        } else {
-          state.targetInfo.sheets.push({ name: sheetName, gid: Date.now(), lastRow: 3, lastNomor: 0 });
-          state.selectedSheetName = sheetName;
-        }
-        syncSheetSelectionInfo();
-        renderSheetSelector();
-        renderKtpReviewCards();
-        updateBadges();
-        document.getElementById('modal-new-sheet').classList.add('hidden');
-        input.value = '';
-        showToast(`Sheet "${sheetName}" berhasil dibuat dengan template SLIK.`, 'success');
-      } catch (err) {
-        showToast('Gagal membuat sheet: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false;
-      }
     }
 
     async function handleDeleteDriveFile(fileId, rowIndex) {
@@ -1431,33 +622,27 @@
 
     function exportCsv() {
       const list = IS_APPS_SCRIPT ? state.dbRecords : state.localHistory;
-      if (!list.length) {
-        showToast('Belum ada data untuk diunduh.', 'warning');
-        return;
-      }
+      if (!list.length) { showToast('Belum ada data untuk diunduh.', 'warning'); return; }
       const headers = ['TIMESTAMP', 'OPERATOR', 'SHEET', 'NO REGISTER', 'NAMA AO', 'NIK', 'NAMA', 'LINK LAMPIRAN', 'STATUS'];
-      const rows = list.map(r => [r.timestamp, r.operator, r.sheetName, r.noRegister, r.namaAo, `'${r.nik}`, r.nama, r.fileUrl || '-', r.status]
-        .map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+      const rows = list.map(r => [r.timestamp, r.operator, r.sheetName, r.noRegister, r.namaAo, "'" + r.nik, r.nama, r.fileUrl || '-', r.status]
+        .map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
       const csv = [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `GARI_SLIK_Riwayat_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = 'GARI_SLIK_Riwayat_' + new Date().toISOString().slice(0, 10) + '.csv';
       a.click();
       URL.revokeObjectURL(url);
     }
 
-    // =========================================================================
-    // 8. INIT & EVENT LISTENERS
-    // =========================================================================
+    // -------------------------------------------------------------------------
+    // INIT
+    // -------------------------------------------------------------------------
     let isInitialized = false;
     function init() {
       if (isInitialized) return;
       isInitialized = true;
-      const tglEl = document.getElementById('input-tanggal'); if (tglEl) tglEl.value = new Date().toISOString().slice(0, 10);
-      renderAoChips();
-      initCropInteractions();
 
       try {
         const savedUser = sessionStorage.getItem('gari_slik_user');
@@ -1474,199 +659,7 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      bindEl('select-target-sheet', 'change', (e) => {
-        state.selectedSheetName = e.target.value;
-        syncSheetSelectionInfo();
-        updateBadges();
-        renderKtpReviewCards();
-      });
-
-      const openModal = () => {
-        document.getElementById('modal-new-sheet').classList.remove('hidden');
-        document.getElementById('input-new-sheet-name').focus();
-      };
-      const closeModal = () => document.getElementById('modal-new-sheet').classList.add('hidden');
-      bindEl('btn-open-new-sheet-modal', 'click', openModal);
-      bindEl('btn-close-sheet-modal', 'click', closeModal);
-      bindEl('btn-cancel-new-sheet', 'click', closeModal);
-      bindEl('btn-confirm-new-sheet', 'click', handleCreateNewSheet);
-
-      // Event AO Chips & Tambah AO Permanen / Tidak Simpan
-      bindEl('ao-chips-container', 'click', async (e) => {
-        const delBtn = e.target.closest('.btn-del-custom-ao');
-        if (delBtn) {
-          e.stopPropagation();
-          const targetAo = delBtn.dataset.delAo;
-          try {
-            if (IS_APPS_SCRIPT) {
-              state.customAos = await runGas('removeCustomAo', targetAo);
-            } else {
-              state.customAos = state.customAos.filter(x => x !== targetAo);
-              saveLocalCustomAos(state.customAos);
-            }
-          } catch (err) {
-            showToast('Gagal menghapus AO: ' + err.message, 'error');
-            return;
-          }
-          renderAoChips();
-          showToast(`AO "${targetAo}" dihapus dari daftar.`, 'info');
-          return;
-        }
-        const chip = e.target.closest('.ao-chip');
-        if (!chip) return;
-        document.getElementById('input-ao').value = chip.dataset.ao;
-        state.ignoredNewAo = '';
-        renderAoChips();
-        if (state.ktpItems.length) renderKtpReviewCards();
-      });
-
-      bindEl('input-ao', 'input', () => {
-        state.ignoredNewAo = '';
-        renderAoChips();
-        if (state.ktpItems.length) renderKtpReviewCards();
-      });
-
-      bindEl('btn-save-custom-ao', 'click', async () => {
-        const aoInputEl = document.getElementById('input-ao');
-      if (!aoInputEl) return;
-      const val = aoInputEl.value.trim().toUpperCase();
-        if (!val) return;
-        try {
-          if (IS_APPS_SCRIPT) {
-            state.customAos = await runGas('saveCustomAo', val);
-          } else {
-            if (!state.customAos.includes(val)) state.customAos.push(val);
-            saveLocalCustomAos(state.customAos);
-          }
-        } catch (err) {
-          showToast('Gagal menyimpan AO: ' + err.message, 'error');
-          return;
-        }
-        renderAoChips();
-        showToast(`AO "${val}" disimpan permanen ke daftar.`, 'success');
-      });
-
-      bindEl('btn-skip-save-ao', 'click', () => {
-        state.ignoredNewAo = document.getElementById('input-ao').value.trim().toUpperCase();
-        checkCustomAoPrompt();
-        showToast(`AO "${state.ignoredNewAo}" dipakai sekali ini saja (tidak disimpan).`, 'info');
-      });
-
-      bindEl('select-tujuan', 'change', (e) => {
-        document.getElementById('tujuan-lainnya-wrap').classList.toggle('hidden', e.target.value !== 'LAINNYA');
-      });
-
-      bindEl('camera-input', 'change', (e) => {
-        if (e.target.files.length) handleFilesSelected(e.target.files);
-        e.target.value = '';
-      });
-      bindEl('gallery-input', 'change', (e) => {
-        if (e.target.files.length) handleFilesSelected(e.target.files);
-        e.target.value = '';
-      });
-
-      bindEl('btn-clear-image', 'click', () => {
-        currentImageBase64 = null;
-        originalImageDataUrl = null;
-        document.getElementById('preview-container').classList.add('hidden');
-      });
-
-      bindEl('btn-open-crop', 'click', openCropModal);
-      bindEl('btn-close-crop-modal', 'click', () => document.getElementById('modal-crop-ktp').classList.add('hidden'));
-      bindEl('btn-cancel-crop', 'click', () => document.getElementById('modal-crop-ktp').classList.add('hidden'));
-
-      bindEl('btn-reset-crop', 'click', async () => {
-        if (!originalImageDataUrl) return;
-        currentImageBase64 = originalImageDataUrl.split(',')[1];
-        document.getElementById('ktp-preview-img').src = originalImageDataUrl;
-        document.getElementById('btn-reset-crop').classList.add('hidden');
-        await runOcrPipeline(originalImageDataUrl, false);
-      });
-
-      bindEl('btn-rescan', 'click', () => {
-        const imgSrc = document.getElementById('ktp-preview-img').src;
-        if (imgSrc) runOcrPipeline(imgSrc, false);
-      });
-
-      bindEl('btn-demo-1', 'click', () => {
-        state.ktpItems = [{
-          id: generateId(),
-          nik: '2171066010939007',
-          nama: 'RITA',
-          ibuKandung: 'MUI TJU',
-          jenisKelamin: 'PEREMPUAN',
-          tempatLahir: 'BATAM',
-          tglLahir: '20-10-1993',
-          npwp: ''
-        }];
-        renderKtpReviewCards();
-        showToast('Simulasi 1 KTP dimuat ke layar review.', 'info');
-      });
-
-      bindEl('btn-demo-2', 'click', () => {
-        state.ktpItems = [
-          {
-            id: generateId(),
-            nik: '2171040312940002',
-            nama: 'ARIEF MARCELINO',
-            ibuKandung: 'EMMI SAFITRI',
-            jenisKelamin: 'LAKI-LAKI',
-            tempatLahir: 'BATAM',
-            tglLahir: '03-12-1994',
-            npwp: ''
-          },
-          {
-            id: generateId(),
-            nik: '2171045010940004',
-            nama: 'WINDA NELMI OCTAVIANI HS',
-            ibuKandung: 'ASIAH',
-            jenisKelamin: 'PEREMPUAN',
-            tempatLahir: 'BATAM',
-            tglLahir: '10-10-1994',
-            npwp: ''
-          }
-        ];
-        renderKtpReviewCards();
-        showToast('Simulasi 2 KTP sekaligus dimuat ke layar review.', 'info');
-      });
-
-      bindEl('btn-add-manual', 'click', () => {
-        state.ktpItems.push(createEmptyKtp());
-        renderKtpReviewCards();
-      });
-
-      bindEl('ktp-cards-container', 'input', (e) => {
-        const target = e.target;
-        if (!target.classList.contains('ktp-field')) return;
-        const item = state.ktpItems.find(x => x.id === target.dataset.id);
-        if (!item) return;
-        const field = target.dataset.field;
-        item[field] = field === 'nik' ? target.value.replace(/\D/g, '').slice(0, 16) : target.value;
-        if (field === 'nik') target.value = item[field];
-      });
-
-      bindEl('ktp-cards-container', 'change', (e) => {
-        const target = e.target;
-        if (target.classList.contains('ktp-field')) {
-          const item = state.ktpItems.find(x => x.id === target.dataset.id);
-          if (item) {
-            item[target.dataset.field] = target.value;
-            renderKtpReviewCards();
-          }
-        }
-      });
-
-      bindEl('ktp-cards-container', 'click', (e) => {
-        const btn = e.target.closest('.btn-remove-ktp');
-        if (!btn) return;
-        state.ktpItems = state.ktpItems.filter(x => x.id !== btn.dataset.id);
-        renderKtpReviewCards();
-      });
-
-      bindEl('btn-submit-all', 'click', openExecutionPreview);
-      bindEl('btn-close-exec-modal', 'click', () => document.getElementById('modal-exec-preview').classList.add('hidden'));
-      bindEl('btn-exec-hopp', 'click', () => document.getElementById('modal-exec-preview').classList.add('hidden'));
-      bindEl('btn-exec-gass', 'click', handleSubmitAll);
+      if (typeof initSlikInput === 'function') initSlikInput();
 
       bindEl('btn-refresh-db', 'click', () => loadFromAppsScript(false));
       bindEl('db-search-input', 'input', renderHistoryMonitor);
