@@ -9,8 +9,8 @@
           <p id="target-error-text"></p>
         </div>
 
-        <!-- Step 1: Foto / Upload KTP + Mode Crop Fokus -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <!-- Step 1: Foto / Upload KTP + Review Luaran KTP di bawahnya -->
+        <div id="step-upload-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">1</span>
@@ -83,13 +83,58 @@
               </button>
             </div>
           </div>
+
+          <!-- REVIEW LUARAN KTP TEPAT DI BAWAH FOTO KTP -->
+          <div id="draft-review-section" class="hidden pt-4 border-t border-slate-200 space-y-3.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="scan-text" class="w-4 h-4 text-blue-600"></i>
+                  <span>Review Luaran KTP</span>
+                </h3>
+                <p class="text-xs text-slate-500">Periksa hasil pembacaan di bawah ini. Jika sudah sesuai, klik <strong>OKE</strong> untuk masuk ke daftar antrean.</p>
+              </div>
+              <span id="draft-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">1 KTP Terbaca</span>
+            </div>
+
+            <div id="draft-cards-container" class="space-y-3"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" id="btn-discard-draft" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                Batalkan Scan Ini
+              </button>
+              <button type="button" id="btn-oke-add-ktp" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                <span id="btn-oke-label">OKE — Masukkan ke KTP #1</span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- Step 2: Target Sheet & Data Pengajuan (Nama AO dll Nomor Dua) -->
+        <!-- Step 2: Daftar Antrean KTP Siap Simpan (KTP #1, KTP #2, dst.) -->
+        <div id="review-section" class="hidden space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold flex items-center justify-center">2</span>
+              Daftar Antrean KTP Siap Simpan
+            </h2>
+            <div class="flex items-center gap-2">
+              <span id="detected-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">1 KTP Siap Simpan</span>
+              <button type="button" id="btn-scroll-add-ktp" class="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Tambah KTP Lagi</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="ktp-cards-container" class="space-y-4"></div>
+        </div>
+
+        <!-- Step 3: Target Sheet, Nama AO & Simpan (Paling Bawah Sebelum Simpan) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">2</span>
+              <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">3</span>
               Target Sheet &amp; Data Pengajuan (Nama AO)
             </h2>
             <span class="text-xs text-slate-400">Terintegrasi Register SLIK</span>
@@ -150,27 +195,14 @@
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Step 3: Review Data KTP & Preview Eksekusi -->
-        <div id="review-section" class="hidden space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold flex items-center justify-center">3</span>
-              Review Data KTP &amp; Preview Eksekusi
-            </h2>
-            <span id="detected-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">1 KTP Terdeteksi</span>
-          </div>
-
-          <div id="ktp-cards-container" class="space-y-4"></div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="pt-2 border-t border-slate-100 space-y-3">
             <div class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-              <span>Klik tombol di bawah untuk melihat <strong>Preview Eksekusi</strong> (pilih <strong>Gass!</strong> untuk simpan atau <strong>Hopp!</strong> untuk edit ulang).</span>
+              <span>Pastikan daftar <strong>KTP #1, KTP #2, dst.</strong> dan <strong>Nama AO</strong> sudah sesuai, lalu klik tombol di bawah untuk <strong>Preview Eksekusi</strong> (<strong>Gass!</strong> / <strong>Hopp!</strong>).</span>
             </div>
 
-            <button type="button" id="btn-submit-all" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <button type="button" id="btn-submit-all" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
               <i data-lucide="eye" class="w-4 h-4"></i>
               <span id="btn-submit-label">Preview Eksekusi &amp; Simpan</span>
             </button>
@@ -280,7 +312,7 @@
 
 <script>
   // ===========================================================================
-  // SLIK INPUT MODULE (KTP OCR, Crop Fokus, Sheet Target, Nama AO, Gass/Hopp)
+  // SLIK INPUT MODULE (Review di Bawah KTP -> OKE -> Antrean KTP1/2 -> AO -> Simpan)
   // ===========================================================================
   const DEFAULT_AOS = ['DHENDY', 'ERICK', 'BINTANG', 'RANDA', 'FERMI', 'ERLIUS', 'DEDI H', 'ADE', 'INDRA'];
   let originalImageDataUrl = null;
@@ -392,21 +424,103 @@
     }).join('');
   }
 
-  function renderKtpReviewCards() {
-    const section = document.getElementById('review-section');
-    const container = document.getElementById('ktp-cards-container');
-    const badge = document.getElementById('detected-count-badge');
-    const submitLabel = document.getElementById('btn-submit-label');
+  function buildKtpFormFieldsHtml(item, fieldClass) {
+    const nikLen = (item.nik || '').replace(/\D/g, '').length;
+    const nikValid = nikLen === 16;
+    return `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-slate-700">NIK <span class="text-red-500">*</span></label>
+            <span class="text-[11px] font-medium ${nikValid ? 'text-emerald-600' : 'text-amber-600'}">${nikLen}/16 digit</span>
+          </div>
+          <input type="text" inputmode="numeric" maxlength="16" data-field="nik" data-id="${item.id}" value="${escapeHtml(item.nik)}" placeholder="16 digit NIK" class="${fieldClass} w-full px-3 py-2 text-sm font-mono bg-slate-50 border ${nikValid ? 'border-slate-200' : 'border-amber-300'} rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
+          <input type="text" data-field="nama" data-id="${item.id}" value="${escapeHtml(item.nama)}" placeholder="NAMA SESUAI KTP" class="${fieldClass} w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Lahir <span class="text-red-500">*</span></label>
+          <input type="text" data-field="tempatLahir" data-id="${item.id}" value="${escapeHtml(item.tempatLahir)}" placeholder="KOTA / KABUPATEN" class="${fieldClass} w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Lahir (DD-MM-YYYY) <span class="text-red-500">*</span></label>
+          <input type="text" data-field="tglLahir" data-id="${item.id}" value="${escapeHtml(item.tglLahir)}" placeholder="20-10-1993" class="${fieldClass} w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+          <select data-field="jenisKelamin" data-id="${item.id}" class="${fieldClass} w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white">
+            <option value="LAKI-LAKI" ${item.jenisKelamin === 'LAKI-LAKI' ? 'selected' : ''}>LAKI-LAKI</option>
+            <option value="PEREMPUAN" ${item.jenisKelamin === 'PEREMPUAN' ? 'selected' : ''}>PEREMPUAN</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Ibu Kandung (Opsional)</label>
+          <input type="text" data-field="ibuKandung" data-id="${item.id}" value="${escapeHtml(item.ibuKandung)}" placeholder="Isi jika ada" class="${fieldClass} w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDraftReviewCards() {
+    const section = document.getElementById('draft-review-section');
+    const container = document.getElementById('draft-cards-container');
+    const badge = document.getElementById('draft-count-badge');
+    const okeLabel = document.getElementById('btn-oke-label');
     if (!section || !container) return;
 
-    if (!state.ktpItems.length) {
+    if (!state.draftKtpItems.length) {
       section.classList.add('hidden');
       container.innerHTML = '';
       return;
     }
 
     section.classList.remove('hidden');
-    badge.textContent = `${state.ktpItems.length} KTP Siap Review`;
+    badge.textContent = `${state.draftKtpItems.length} KTP Terbaca`;
+
+    const nextIdx = state.ktpItems.length + 1;
+    if (state.draftKtpItems.length === 1) {
+      okeLabel.textContent = `OKE — Masukkan ke KTP #${nextIdx}`;
+    } else {
+      okeLabel.textContent = `OKE — Masukkan ke KTP #${nextIdx} s.d. #${nextIdx + state.draftKtpItems.length - 1}`;
+    }
+
+    container.innerHTML = state.draftKtpItems.map((item, idx) => `
+      <div class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/40 space-y-3" data-draft-id="${item.id}">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-blue-100">
+          <span class="text-xs font-bold text-blue-700 uppercase">Hasil Scan #${idx + 1} (Akan menjadi KTP #${nextIdx + idx})</span>
+          ${state.draftKtpItems.length > 1 ? `
+            <button type="button" class="btn-remove-draft p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" data-id="${item.id}" title="Hapus hasil scan ini">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          ` : ''}
+        </div>
+        ${buildKtpFormFieldsHtml(item, 'draft-ktp-field')}
+      </div>
+    `).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function renderKtpReviewCards() {
+    const section = document.getElementById('review-section');
+    const container = document.getElementById('ktp-cards-container');
+    const badge = document.getElementById('detected-count-badge');
+    const submitBtn = document.getElementById('btn-submit-all');
+    const submitLabel = document.getElementById('btn-submit-label');
+    if (!section || !container) return;
+
+    if (!state.ktpItems.length) {
+      section.classList.add('hidden');
+      container.innerHTML = '';
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Preview Eksekusi & Simpan (Antrean KTP Masih Kosong)';
+      return;
+    }
+
+    section.classList.remove('hidden');
+    if (submitBtn) submitBtn.disabled = false;
+    badge.textContent = `${state.ktpItems.length} KTP Siap Simpan`;
     submitLabel.textContent = `Preview Eksekusi ${state.ktpItems.length} Baris ke "${state.selectedSheetName || 'Sheets'}" (Baris ${state.lastRow + 1})`;
 
     const namaAo = document.getElementById('input-ao').value.trim().toUpperCase() || '(AO)';
@@ -415,56 +529,57 @@
     container.innerHTML = state.ktpItems.map((item, idx) => {
       const previewNo = baseNomor + idx;
       const previewReg = `065/BTM/199/KRD/${previewNo}/${namaAo}/${(item.nama || 'NAMA').toUpperCase()}`;
-      const nikLen = (item.nik || '').replace(/\D/g, '').length;
-      const nikValid = nikLen === 16;
+      const hasPhoto = Boolean(item.imageBase64);
 
       return `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5" data-ktp-id="${item.id}">
           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wide text-red-600">KTP #${idx + 1}</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold uppercase tracking-wide text-red-600">KTP #${idx + 1}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${hasPhoto ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${hasPhoto ? 'Ada Foto Lampiran' : 'Tanpa Foto'}</span>
+              </div>
               <p class="text-[11px] text-slate-400 font-mono mt-0.5 break-all">Rumus No. Reg: ${previewReg}</p>
             </div>
             <button type="button" class="btn-remove-ktp p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" data-id="${item.id}" title="Hapus KTP ini">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-xs font-semibold text-slate-700">NIK <span class="text-red-500">*</span></label>
-                <span class="text-[11px] font-medium ${nikValid ? 'text-emerald-600' : 'text-amber-600'}">${nikLen}/16 digit</span>
-              </div>
-              <input type="text" inputmode="numeric" maxlength="16" data-field="nik" data-id="${item.id}" value="${escapeHtml(item.nik)}" placeholder="16 digit NIK" class="ktp-field w-full px-3 py-2 text-sm font-mono bg-slate-50 border ${nikValid ? 'border-slate-200' : 'border-amber-300'} rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap <span class="text-red-500">*</span></label>
-              <input type="text" data-field="nama" data-id="${item.id}" value="${escapeHtml(item.nama)}" placeholder="NAMA SESUAI KTP" class="ktp-field w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Lahir <span class="text-red-500">*</span></label>
-              <input type="text" data-field="tempatLahir" data-id="${item.id}" value="${escapeHtml(item.tempatLahir)}" placeholder="KOTA / KABUPATEN" class="ktp-field w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Lahir (DD-MM-YYYY) <span class="text-red-500">*</span></label>
-              <input type="text" data-field="tglLahir" data-id="${item.id}" value="${escapeHtml(item.tglLahir)}" placeholder="20-10-1993" class="ktp-field w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
-              <select data-field="jenisKelamin" data-id="${item.id}" class="ktp-field w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white">
-                <option value="LAKI-LAKI" ${item.jenisKelamin === 'LAKI-LAKI' ? 'selected' : ''}>LAKI-LAKI</option>
-                <option value="PEREMPUAN" ${item.jenisKelamin === 'PEREMPUAN' ? 'selected' : ''}>PEREMPUAN</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Ibu Kandung (Opsional)</label>
-              <input type="text" data-field="ibuKandung" data-id="${item.id}" value="${escapeHtml(item.ibuKandung)}" placeholder="Isi jika ada" class="ktp-field w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-            </div>
-          </div>
+          ${buildKtpFormFieldsHtml(item, 'ktp-field')}
         </div>
       `;
     }).join('');
     if (window.lucide) lucide.createIcons();
+  }
+
+  function confirmDraftToQueue() {
+    if (!state.draftKtpItems.length) return;
+    for (let i = 0; i < state.draftKtpItems.length; i++) {
+      const d = state.draftKtpItems[i];
+      if (!d.nama.trim() || !d.nik.trim()) {
+        showToast(`Hasil Scan #${i + 1}: NIK dan Nama wajib diisi sebelum klik OKE.`, 'warning');
+        return;
+      }
+    }
+
+    const startNum = state.ktpItems.length + 1;
+    const added = state.draftKtpItems.map(it => ({
+      ...it,
+      id: generateId(),
+      imageBase64: currentImageBase64 || '',
+      imageMime: currentImageMime || 'image/jpeg'
+    }));
+
+    state.ktpItems = [...state.ktpItems, ...added];
+    state.draftKtpItems = [];
+    currentImageBase64 = null;
+    originalImageDataUrl = null;
+    document.getElementById('preview-container').classList.add('hidden');
+    document.getElementById('btn-reset-crop').classList.add('hidden');
+
+    renderDraftReviewCards();
+    renderKtpReviewCards();
+    showToast(`OKE! Masuk ke Antrean KTP #${startNum}${added.length > 1 ? ' - #' + state.ktpItems.length : ''}. Tambah KTP lagi atau pilih AO di bawah.`, 'success');
   }
 
   function openCropModal() {
@@ -630,7 +745,7 @@
       if (window.lucide) lucide.createIcons();
       await runOcrPipeline(processed.dataUrl, false);
     } else {
-      state.ktpItems = [];
+      // Multi-file dari galeri: scan langsung dan masukkan ke antrean KTP #1, #2, dst.
       for (let i = 0; i < fileList.length; i++) {
         const dataUrl = await readFileAsDataUrl(fileList[i]);
         const processed = await preprocessCanvas(dataUrl, 0, false);
@@ -642,7 +757,7 @@
         document.getElementById('preview-container').classList.remove('hidden');
         await runOcrPipeline(processed.dataUrl, true);
       }
-      showToast(`Selesai memproses ${fileList.length} foto (${state.ktpItems.length} KTP siap review).`, 'success');
+      showToast(`Selesai memproses ${fileList.length} foto (${state.ktpItems.length} KTP di antrean).`, 'success');
     }
   }
 
@@ -656,25 +771,48 @@
     try {
       if (IS_APPS_SCRIPT && state.hasServerKey) {
         scanTitle.textContent = 'Membaca KTP via Ardinaka Digital Server...';
-        scanDesc.textContent = 'Mendukung foto miring/vertikal, fotokopi B/W, foto layar monitor, dan 1–2 KTP sekaligus.';
-        const items = await runGas('scanKtpWithServer', currentImageBase64, currentImageMime);
-        const mapped = items.map(it => ({ id: generateId(), ...it }));
-        state.ktpItems = appendMode ? [...state.ktpItems, ...mapped] : mapped;
-        if (!appendMode) showToast(`Berhasil membaca ${mapped.length} KTP dari foto.`, 'success');
+        scanDesc.textContent = 'Rotasi otomatis multi-model AI • mendukung foto miring/vertikal, B/W, & 1–2 KTP.';
+        const res = await runGas('scanKtpWithServer', currentImageBase64, currentImageMime);
+        const rawItems = Array.isArray(res) ? res : (res.items || []);
+        const modelUsed = res && res.modelUsed ? res.modelUsed : 'AI Server';
+        const mapped = rawItems.map(it => ({
+          id: generateId(),
+          ...it,
+          imageBase64: appendMode ? (currentImageBase64 || '') : '',
+          imageMime: appendMode ? (currentImageMime || 'image/jpeg') : ''
+        }));
+        if (appendMode) {
+          state.ktpItems = [...state.ktpItems, ...mapped];
+          renderKtpReviewCards();
+        } else {
+          state.draftKtpItems = mapped;
+          renderDraftReviewCards();
+          showToast(`Berhasil membaca ${mapped.length} KTP (${modelUsed}). Periksa di bawah foto lalu klik OKE.`, 'success');
+        }
       } else {
         scanTitle.textContent = 'Membaca KTP dengan Mode Lokal...';
         scanDesc.textContent = 'Menyesuaikan rotasi & kontras fotokopi/layar secara otomatis.';
         const item = await parseWithLocalScanner(dataUrl);
-        const mapped = [{ id: generateId(), ...item }];
-        state.ktpItems = appendMode ? [...state.ktpItems, ...mapped] : mapped;
-        if (!appendMode) showToast('KTP selesai dibaca. Jika foto terlalu lebar, gunakan tombol "Crop Fokus KTP".', 'info');
+        const mapped = [{
+          id: generateId(),
+          ...item,
+          imageBase64: appendMode ? (currentImageBase64 || '') : '',
+          imageMime: appendMode ? (currentImageMime || 'image/jpeg') : ''
+        }];
+        if (appendMode) {
+          state.ktpItems = [...state.ktpItems, ...mapped];
+          renderKtpReviewCards();
+        } else {
+          state.draftKtpItems = mapped;
+          renderDraftReviewCards();
+          showToast('KTP selesai dibaca. Periksa di bawah foto lalu klik OKE.', 'info');
+        }
       }
-      renderKtpReviewCards();
     } catch (err) {
       showToast('Gagal membaca otomatis: ' + err.message, 'error');
-      if (!state.ktpItems.length) {
-        state.ktpItems = [createEmptyKtp()];
-        renderKtpReviewCards();
+      if (!appendMode && !state.draftKtpItems.length) {
+        state.draftKtpItems = [createEmptyKtp()];
+        renderDraftReviewCards();
       }
     } finally {
       scanBox.classList.add('hidden');
@@ -775,7 +913,7 @@
   }
 
   function createEmptyKtp() {
-    return { id: generateId(), nik: '', nama: '', ibuKandung: '', jenisKelamin: 'LAKI-LAKI', tempatLahir: '', tglLahir: '', npwp: '' };
+    return { id: generateId(), nik: '', nama: '', ibuKandung: '', jenisKelamin: 'LAKI-LAKI', tempatLahir: '', tglLahir: '', npwp: '', imageBase64: '', imageMime: 'image/jpeg' };
   }
 
   function openExecutionPreview() {
@@ -784,13 +922,13 @@
     const tujuan = getTujuanValue();
     const saveDrive = document.getElementById('chk-save-drive').checked;
 
-    if (!namaAo) {
-      showToast('Nama AO wajib diisi terlebih dahulu di Step 2.', 'warning');
-      document.getElementById('input-ao').focus();
+    if (!state.ktpItems.length) {
+      showToast('Antrean KTP masih kosong. Scan KTP lalu klik OKE terlebih dahulu.', 'warning');
       return;
     }
-    if (!state.ktpItems.length) {
-      showToast('Belum ada data KTP untuk dikirim.', 'warning');
+    if (!namaAo) {
+      showToast('Nama AO wajib diisi terlebih dahulu sebelum simpan.', 'warning');
+      document.getElementById('input-ao').focus();
       return;
     }
     for (let i = 0; i < state.ktpItems.length; i++) {
@@ -802,6 +940,8 @@
 
     const baseNomor = Number(state.nextNomor) || 1;
     const baseRow = Number(state.lastRow) || 3;
+    const anyPhoto = state.ktpItems.some(it => Boolean(it.imageBase64)) || Boolean(currentImageBase64);
+
     const rowsHtml = state.ktpItems.map((it, idx) => {
       const noUrut = baseNomor + idx;
       const rowNum = baseRow + 1 + idx;
@@ -828,7 +968,7 @@
         </div>
         <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
           <p class="font-semibold">Lampiran Google Drive</p>
-          <p class="font-bold text-sm mt-0.5">${saveDrive && currentImageBase64 ? 'Simpan Otomatis ke Drive & DB' : 'Tanpa Simpan Foto'}</p>
+          <p class="font-bold text-sm mt-0.5">${saveDrive && anyPhoto ? 'Simpan Otomatis ke Drive & DB' : 'Tanpa Simpan Foto'}</p>
         </div>
       </div>
       <div class="space-y-2.5">${rowsHtml}</div>
@@ -853,6 +993,7 @@
       tanggal: tanggalSheet,
       namaAo: namaAo,
       tujuan: tujuan,
+      saveDrive: saveDrive,
       imageBase64: saveDrive && currentImageBase64 ? currentImageBase64 : '',
       items: state.ktpItems.map(it => ({
         nik: it.nik.trim(),
@@ -861,7 +1002,8 @@
         jenisKelamin: it.jenisKelamin,
         tempatLahir: it.tempatLahir.trim().toUpperCase(),
         tglLahir: it.tglLahir.trim(),
-        npwp: it.npwp.trim()
+        npwp: it.npwp.trim(),
+        imageBase64: saveDrive && it.imageBase64 ? it.imageBase64 : ''
       }))
     };
 
@@ -871,8 +1013,8 @@
         showToast(`Gass! ${payload.items.length} baris berhasil masuk ke "${res.sheetName}" (Baris ${res.lastRow}).`, 'success');
         await loadFromAppsScript(true);
       } else {
-        const previewThumb = currentImageBase64 ? `data:${currentImageMime};base64,${currentImageBase64}` : '';
         payload.items.forEach(it => {
+          const previewThumb = it.imageBase64 ? `data:image/jpeg;base64,${it.imageBase64}` : '';
           state.localHistory.unshift({
             timestamp: new Date().toLocaleString('id-ID'),
             operator: payload.operator,
@@ -893,9 +1035,11 @@
       }
       document.getElementById('modal-exec-preview').classList.add('hidden');
       state.ktpItems = [];
+      state.draftKtpItems = [];
       currentImageBase64 = null;
       originalImageDataUrl = null;
       document.getElementById('preview-container').classList.add('hidden');
+      renderDraftReviewCards();
       renderKtpReviewCards();
     } catch (err) {
       showToast('Gagal mengirim: ' + err.message, 'error');
@@ -941,6 +1085,8 @@
     const tglEl = document.getElementById('input-tanggal');
     if (tglEl) tglEl.value = new Date().toISOString().slice(0, 10);
     renderAoChips();
+    renderDraftReviewCards();
+    renderKtpReviewCards();
     initCropInteractions();
 
     bindEl('select-target-sheet', 'change', (e) => {
@@ -1034,7 +1180,9 @@
     bindEl('btn-clear-image', 'click', () => {
       currentImageBase64 = null;
       originalImageDataUrl = null;
+      state.draftKtpItems = [];
       document.getElementById('preview-container').classList.add('hidden');
+      renderDraftReviewCards();
     });
 
     bindEl('btn-open-crop', 'click', openCropModal);
@@ -1055,28 +1203,72 @@
     });
 
     bindEl('btn-demo-1', 'click', () => {
-      state.ktpItems = [{
+      state.draftKtpItems = [{
         id: generateId(), nik: '2171066010939007', nama: 'RITA', ibuKandung: 'MUI TJU',
         jenisKelamin: 'PEREMPUAN', tempatLahir: 'BATAM', tglLahir: '20-10-1993', npwp: ''
       }];
-      renderKtpReviewCards();
-      showToast('Simulasi 1 KTP dimuat ke layar review.', 'info');
+      renderDraftReviewCards();
+      showToast('Simulasi 1 KTP dimuat di Review Luaran KTP. Klik OKE untuk masuk ke antrean.', 'info');
     });
 
     bindEl('btn-demo-2', 'click', () => {
-      state.ktpItems = [
+      state.draftKtpItems = [
         { id: generateId(), nik: '2171040312940002', nama: 'ARIEF MARCELINO', ibuKandung: 'EMMI SAFITRI', jenisKelamin: 'LAKI-LAKI', tempatLahir: 'BATAM', tglLahir: '03-12-1994', npwp: '' },
         { id: generateId(), nik: '2171045010940004', nama: 'WINDA NELMI OCTAVIANI HS', ibuKandung: 'ASIAH', jenisKelamin: 'PEREMPUAN', tempatLahir: 'BATAM', tglLahir: '10-10-1994', npwp: '' }
       ];
-      renderKtpReviewCards();
-      showToast('Simulasi 2 KTP sekaligus dimuat ke layar review.', 'info');
+      renderDraftReviewCards();
+      showToast('Simulasi 2 KTP dimuat di Review Luaran KTP. Klik OKE untuk masuk ke antrean.', 'info');
     });
 
     bindEl('btn-add-manual', 'click', () => {
-      state.ktpItems.push(createEmptyKtp());
-      renderKtpReviewCards();
+      state.draftKtpItems.push(createEmptyKtp());
+      renderDraftReviewCards();
     });
 
+    bindEl('btn-oke-add-ktp', 'click', confirmDraftToQueue);
+    bindEl('btn-discard-draft', 'click', () => {
+      state.draftKtpItems = [];
+      currentImageBase64 = null;
+      originalImageDataUrl = null;
+      document.getElementById('preview-container').classList.add('hidden');
+      renderDraftReviewCards();
+    });
+
+    bindEl('btn-scroll-add-ktp', 'click', () => {
+      const topCard = document.getElementById('step-upload-card');
+      if (topCard) topCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Event delegation untuk Review Luaran KTP (Draft)
+    bindEl('draft-cards-container', 'input', (e) => {
+      const target = e.target;
+      if (!target.classList.contains('draft-ktp-field')) return;
+      const item = state.draftKtpItems.find(x => x.id === target.dataset.id);
+      if (!item) return;
+      const field = target.dataset.field;
+      item[field] = field === 'nik' ? target.value.replace(/\D/g, '').slice(0, 16) : target.value;
+      if (field === 'nik') target.value = item[field];
+    });
+
+    bindEl('draft-cards-container', 'change', (e) => {
+      const target = e.target;
+      if (target.classList.contains('draft-ktp-field')) {
+        const item = state.draftKtpItems.find(x => x.id === target.dataset.id);
+        if (item) {
+          item[target.dataset.field] = target.value;
+          renderDraftReviewCards();
+        }
+      }
+    });
+
+    bindEl('draft-cards-container', 'click', (e) => {
+      const btn = e.target.closest('.btn-remove-draft');
+      if (!btn) return;
+      state.draftKtpItems = state.draftKtpItems.filter(x => x.id !== btn.dataset.id);
+      renderDraftReviewCards();
+    });
+
+    // Event delegation untuk Antrean KTP Siap Simpan
     bindEl('ktp-cards-container', 'input', (e) => {
       const target = e.target;
       if (!target.classList.contains('ktp-field')) return;

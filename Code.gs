@@ -13,6 +13,18 @@ const DB_SHEET_NAME = 'DB_MONITORING';
 const PROP_SERVER_KEY = 'ARDINAKA_SERVER_KEY';
 const PROP_TARGET_SS_ID = 'TARGET_SPREADSHEET_ID';
 const PROP_CUSTOM_AOS = 'CUSTOM_AO_LIST';
+const PROP_MAX_STORAGE_MB = 'MAX_STORAGE_MB';
+const PROP_MAX_STORAGE_INPUT = 'MAX_STORAGE_INPUT';
+const PROP_MAX_STORAGE_UNIT = 'MAX_STORAGE_UNIT';
+
+// Daftar model Gemini Vision mumpuni untuk rotasi otomatis jika limit/error
+const GEMINI_OCR_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
+  'gemini-3.1-flash-lite',
+  'gemini-3.1-pro'
+];
 
 function doGet(e) {
   return HtmlService.createTemplateFromFile('Index')
@@ -61,12 +73,16 @@ function loginUser(username, password) {
   throw new Error('Username atau Password tidak sesuai.');
 }
 
-// 2. BOOTSTRAP DATA: GARI SLIK DB + TARGET REGISTER SLIK SHEETS + CUSTOM AO
+// 2. BOOTSTRAP DATA: GARI SLIK DB + TARGET REGISTER SLIK SHEETS + CUSTOM AO + STORAGE
 function getAppBootstrapData() {
   const appSs = getOrCreateGariSlikAppSs_();
   const props = PropertiesService.getScriptProperties();
   const targetSsId = props.getProperty(PROP_TARGET_SS_ID) || DEFAULT_TARGET_SS_ID;
   const hasServerKey = Boolean(props.getProperty(PROP_SERVER_KEY));
+
+  const maxStorageMb = Number(props.getProperty(PROP_MAX_STORAGE_MB) || 0);
+  const maxStorageInput = Number(props.getProperty(PROP_MAX_STORAGE_INPUT) || 0);
+  const maxStorageUnit = props.getProperty(PROP_MAX_STORAGE_UNIT) || 'MB';
 
   let customAos = [];
   try {
@@ -76,11 +92,19 @@ function getAppBootstrapData() {
     customAos = [];
   }
 
-  // Ambil DB_MONITORING dari file aplikasi GARI SLIK
+  // Hitung total ukuran lampiran AKTIF dari seluruh DB_MONITORING & ambil 100 terbaru
   const db = getOrCreateDbSheet_(appSs);
   const dbLast = db.getLastRow();
   let dbRecords = [];
+  let activeLampiranKb = 0;
   if (dbLast > 1) {
+    const allStatusAndSize = db.getRange(2, 10, dbLast - 1, 2).getValues();
+    for (let i = 0; i < allStatusAndSize.length; i++) {
+      if (String(allStatusAndSize[i][1]).trim() === 'AKTIF') {
+        activeLampiranKb += (Number(allStatusAndSize[i][0]) || 0);
+      }
+    }
+
     const startRow = Math.max(2, dbLast - 99);
     const vals = db.getRange(startRow, 1, dbLast - startRow + 1, 11).getValues();
     dbRecords = vals.map((r, idx) => ({
@@ -149,6 +173,12 @@ function getAppBootstrapData() {
     dbRecords: dbRecords,
     customAos: customAos,
     hasServerKey: hasServerKey,
+    storageSettings: {
+      maxStorageMb: maxStorageMb,
+      maxStorageInput: maxStorageInput,
+      maxStorageUnit: maxStorageUnit,
+      appUsedMb: Number((activeLampiranKb / 1024).toFixed(2))
+    },
     driveQuota: {
       usedMb: Math.round(usedBytes / (1024 * 1024)),
       limitMb: Math.round(limitBytes / (1024 * 1024))
@@ -190,8 +220,8 @@ function removeCustomAo(aoName) {
   return list;
 }
 
-// 3. SIMPAN TARGET SPREADSHEET LINK / ID & KUNCI ARDINAKA SERVER
-function updateAppSettings(targetLinkOrId, serverKey) {
+// 3. SIMPAN TARGET SPREADSHEET LINK / ID, KUNCI ARDINAKA SERVER & BATAS PENYIMPANAN
+function updateAppSettings(targetLinkOrId, serverKey, maxStorageValue, maxStorageUnit) {
   const props = PropertiesService.getScriptProperties();
   if (targetLinkOrId) {
     const raw = String(targetLinkOrId).trim();
@@ -212,10 +242,21 @@ function updateAppSettings(targetLinkOrId, serverKey) {
       props.setProperty(PROP_SERVER_KEY, cleanKey);
     }
   }
+  if (maxStorageValue !== null && maxStorageValue !== undefined && maxStorageValue !== '') {
+    const numVal = Number(maxStorageValue);
+    if (isNaN(numVal) || numVal < 0) {
+      throw new Error('Batas maksimal penyimpanan harus berupa angka >= 0.');
+    }
+    const unit = String(maxStorageUnit || 'MB').toUpperCase() === 'GB' ? 'GB' : 'MB';
+    const maxMb = numVal === 0 ? 0 : (unit === 'GB' ? Math.round(numVal * 1024) : Math.round(numVal));
+    props.setProperty(PROP_MAX_STORAGE_MB, String(maxMb));
+    props.setProperty(PROP_MAX_STORAGE_INPUT, String(numVal));
+    props.setProperty(PROP_MAX_STORAGE_UNIT, unit);
+  }
   return getAppBootstrapData();
 }
 
-// 4. PEMBACAAN KTP VIA ARDINAKA DIGITAL SERVER
+// 4. PEMBACAAN KTP VIA ARDINAKA DIGITAL SERVER (MULTI-MODEL ROTATION)
 function scanKtpWithServer(base64Data, mimeType) {
   const apiKey = String(PropertiesService.getScriptProperties().getProperty(PROP_SERVER_KEY) || '')
     .trim()
@@ -231,7 +272,6 @@ function scanKtpWithServer(base64Data, mimeType) {
     throw new Error('Data gambar KTP kosong atau tidak valid.');
   }
 
-  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
   const prompt = `Ekstrak semua KTP Indonesia yang terlihat pada gambar ini (bisa 1 KTP atau 2 KTP sekaligus dalam 1 foto).
 PERHATIAN KONDISI FOTO:
 - Foto bisa dalam posisi miring atau vertikal/terputar 90 derajat, 180 derajat, atau 270 derajat.
@@ -251,22 +291,61 @@ Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
   }
 ]`;
 
+  const requestPayload = JSON.stringify({
+    contents: [{
+      parts: [
+        { text: prompt },
+        { inlineData: { mimeType: mimeType || 'image/jpeg', data: cleanBase64 } }
+      ]
+    }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: 'application/json'
+    }
+  });
+
+  const errors = [];
+  const triedModels = {};
+
+  // 1. Coba daftar model utama yang mumpuni untuk OCR Vision
+  for (let i = 0; i < GEMINI_OCR_MODELS.length; i++) {
+    const model = GEMINI_OCR_MODELS[i];
+    triedModels[model] = true;
+    const attempt = tryCallGeminiModel_(model, apiKey, requestPayload);
+    if (attempt.ok) {
+      return { modelUsed: model, items: attempt.items };
+    }
+    if (attempt.fatalAuth) {
+      throw new Error('Ardinaka Digital Server merespons kode ' + attempt.status + ' — ' + attempt.error);
+    }
+    errors.push(model + ' (' + attempt.status + '): ' + attempt.error);
+  }
+
+  // 2. Jika semua model utama terkena limit/404, cari model lain yang tersedia pada API Key
+  const discovered = discoverAvailableGeminiModels_(apiKey);
+  for (let j = 0; j < discovered.length; j++) {
+    const dynModel = discovered[j];
+    if (triedModels[dynModel]) continue;
+    triedModels[dynModel] = true;
+    const attempt = tryCallGeminiModel_(dynModel, apiKey, requestPayload);
+    if (attempt.ok) {
+      return { modelUsed: dynModel, items: attempt.items };
+    }
+    errors.push(dynModel + ' (' + attempt.status + '): ' + attempt.error);
+  }
+
+  throw new Error('Semua model AI tidak merespons (' + errors.slice(0, 3).join(' | ') + ')');
+}
+
+function tryCallGeminiModel_(modelName, apiKey, requestPayload) {
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey);
+
   const response = UrlFetchApp.fetch(endpoint, {
     method: 'post',
     contentType: 'application/json',
     muteHttpExceptions: true,
-    payload: JSON.stringify({
-      contents: [{
-        parts: [
-          { text: prompt },
-          { inlineData: { mimeType: mimeType || 'image/jpeg', data: cleanBase64 } }
-        ]
-      }],
-      generationConfig: {
-        temperature: 0.1,
-        responseMimeType: 'application/json'
-      }
-    })
+    payload: requestPayload
   });
 
   const statusCode = response.getResponseCode();
@@ -279,26 +358,56 @@ Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
     } catch (e) {
       detail = rawBody;
     }
-    throw new Error('Ardinaka Digital Server merespons kode ' + statusCode + (detail ? ' — ' + detail : ''));
+    const isAuthError = statusCode === 401 || statusCode === 403 ||
+      (statusCode === 400 && /API key not valid|API_KEY_INVALID/i.test(detail));
+    return { ok: false, fatalAuth: isAuthError, status: statusCode, error: detail };
   }
 
-  const json = JSON.parse(rawBody);
-  const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-  const cleaned = rawText.replace(/```json|```/g, '').trim();
-  const parsed = JSON.parse(cleaned);
-  if (!Array.isArray(parsed) || !parsed.length) {
-    throw new Error('Tidak ada data KTP yang terdeteksi.');
+  try {
+    const json = JSON.parse(rawBody);
+    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+    const cleaned = rawText.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+    if (!Array.isArray(parsed) || !parsed.length) {
+      return { ok: false, fatalAuth: false, status: 200, error: 'Tidak ada data KTP yang terdeteksi.' };
+    }
+    const items = parsed.map(x => ({
+      nik: String(x.nik || '').replace(/\D/g, '').slice(0, 16),
+      nama: String(x.nama || '').toUpperCase().trim(),
+      tempatLahir: String(x.tempatLahir || '').toUpperCase().trim(),
+      tglLahir: String(x.tglLahir || '').trim(),
+      jenisKelamin: String(x.jenisKelamin || '').toUpperCase().includes('PEREMPUAN') ? 'PEREMPUAN' : 'LAKI-LAKI',
+      ibuKandung: String(x.ibuKandung || '').toUpperCase().trim(),
+      npwp: String(x.npwp || '').trim()
+    }));
+    return { ok: true, items: items };
+  } catch (parseErr) {
+    return { ok: false, fatalAuth: false, status: 200, error: 'Format respons AI tidak valid: ' + parseErr.message };
   }
+}
 
-  return parsed.map(x => ({
-    nik: String(x.nik || '').replace(/\D/g, '').slice(0, 16),
-    nama: String(x.nama || '').toUpperCase().trim(),
-    tempatLahir: String(x.tempatLahir || '').toUpperCase().trim(),
-    tglLahir: String(x.tglLahir || '').trim(),
-    jenisKelamin: String(x.jenisKelamin || '').toUpperCase().includes('PEREMPUAN') ? 'PEREMPUAN' : 'LAKI-LAKI',
-    ibuKandung: String(x.ibuKandung || '').toUpperCase().trim(),
-    npwp: String(x.npwp || '').trim()
-  }));
+function discoverAvailableGeminiModels_(apiKey) {
+  try {
+    const resp = UrlFetchApp.fetch(
+      'https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey),
+      { method: 'get', muteHttpExceptions: true }
+    );
+    if (resp.getResponseCode() !== 200) return [];
+    const data = JSON.parse(resp.getContentText());
+    const models = Array.isArray(data.models) ? data.models : [];
+    return models
+      .filter(m => {
+        const name = String(m.name || '').replace(/^models\//, '');
+        const methods = m.supportedGenerationMethods || [];
+        return methods.includes('generateContent') &&
+          /^gemini-/i.test(name) &&
+          !/(tts|embedding|imagen|veo|aqa|robotics|computer-use)/i.test(name);
+      })
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .slice(0, 8);
+  } catch (e) {
+    return [];
+  }
 }
 
 // 5. BUAT SHEET BARU DI TARGET SPREADSHEET DENGAN TEMPLATE PERSIS LAMPIRAN
@@ -355,21 +464,57 @@ function submitSlikRows(payload) {
   const rows = payload.items || [];
   if (!rows.length) throw new Error('Data KTP kosong.');
 
-  // Simpan Lampiran KTP ke Google Drive
-  let fileUrl = '-';
-  let fileId = '';
-  let sizeKb = 0;
-  if (payload.imageBase64) {
-    const folder = getOrCreateMonthFolder_();
-    const bytes = Utilities.base64Decode(payload.imageBase64);
-    const firstNama = String(rows[0].nama || 'KTP').replace(/[^A-Z0-9]/gi, '_');
+  const db = getOrCreateDbSheet_(appSs);
+
+  // Cek batas penyimpanan maksimal jika disetting (> 0 MB)
+  const maxStorageMb = Number(props.getProperty(PROP_MAX_STORAGE_MB) || 0);
+  const saveDrive = payload.saveDrive !== false;
+  let currentActiveKb = 0;
+  if (maxStorageMb > 0 && saveDrive) {
+    const dbLast = db.getLastRow();
+    if (dbLast > 1) {
+      const vals = db.getRange(2, 10, dbLast - 1, 2).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        if (String(vals[i][1]).trim() === 'AKTIF') {
+          currentActiveKb += (Number(vals[i][0]) || 0);
+        }
+      }
+    }
+  }
+
+  // Simpan Lampiran KTP ke Google Drive (mendukung lampiran per KTP atau shared imageBase64)
+  const uploadedCache = {};
+  let folder = null;
+
+  function uploadBase64ToDrive_(b64, labelNama) {
+    const cleanB64 = String(b64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+    if (!saveDrive || !cleanB64) {
+      return { fileUrl: '-', fileId: '', sizeKb: 0 };
+    }
+    const cacheKey = cleanB64.slice(0, 64) + '_' + cleanB64.length;
+    if (uploadedCache[cacheKey]) return uploadedCache[cacheKey];
+
+    const bytes = Utilities.base64Decode(cleanB64);
+    const sizeKb = Math.round(bytes.length / 1024);
+
+    if (maxStorageMb > 0 && ((currentActiveKb + sizeKb) / 1024) > maxStorageMb) {
+      throw new Error(
+        'Batas penyimpanan lampiran (' + maxStorageMb + ' MB) terlampaui. ' +
+        'Hapus permanen lampiran lama di tab Riwayat atau naikkan batas di Pengaturan.'
+      );
+    }
+
+    if (!folder) folder = getOrCreateMonthFolder_();
+    const firstNama = String(labelNama || 'KTP').replace(/[^A-Z0-9]/gi, '_');
     const fileName = 'KTP_' + Utilities.formatDate(new Date(), 'GMT+7', 'yyyyMMdd_HHmmss') + '_' + firstNama + '.jpg';
     const blob = Utilities.newBlob(bytes, 'image/jpeg', fileName);
     const savedFile = folder.createFile(blob);
     savedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    fileUrl = savedFile.getUrl();
-    fileId = savedFile.getId();
-    sizeKb = Math.round(bytes.length / 1024);
+
+    currentActiveKb += sizeKb;
+    const res = { fileUrl: savedFile.getUrl(), fileId: savedFile.getId(), sizeKb: sizeKb };
+    uploadedCache[cacheKey] = res;
+    return res;
   }
 
   // Cari baris terbawah di Target Sheet
@@ -386,12 +531,16 @@ function submitSlikRows(payload) {
   }
 
   let lastNomor = currentLastRow > 3 ? (Number(sheet.getRange(currentLastRow, 1).getValue()) || 0) : 0;
-  const db = getOrCreateDbSheet_(appSs);
   const nowStr = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM-dd HH:mm:ss');
   const operatorName = String(payload.operator || 'User').trim();
   const inserted = [];
+  let lastFileUrl = '-';
 
   rows.forEach((item) => {
+    const itemImg = item.imageBase64 || payload.imageBase64 || '';
+    const driveRes = uploadBase64ToDrive_(itemImg, item.nama);
+    if (driveRes.fileUrl !== '-') lastFileUrl = driveRes.fileUrl;
+
     lastNomor += 1;
     const targetRow = currentLastRow + 1;
     currentLastRow = targetRow;
@@ -427,13 +576,13 @@ function submitSlikRows(payload) {
       ao,
       "'" + String(item.nik || '').trim(),
       nama,
-      fileUrl,
-      fileId,
-      sizeKb,
-      fileId ? 'AKTIF' : 'TANPA FOTO'
+      driveRes.fileUrl,
+      driveRes.fileId,
+      driveRes.sizeKb,
+      driveRes.fileId ? 'AKTIF' : 'TANPA FOTO'
     ]);
 
-    inserted.push({ row: targetRow, nomor: lastNomor, noRegister: noRegText, nama: nama, fileUrl: fileUrl });
+    inserted.push({ row: targetRow, nomor: lastNomor, noRegister: noRegText, nama: nama, fileUrl: driveRes.fileUrl });
   });
 
   return {
@@ -441,20 +590,32 @@ function submitSlikRows(payload) {
     sheetName: sheet.getName(),
     lastRow: currentLastRow,
     inserted: inserted,
-    fileUrl: fileUrl,
+    fileUrl: lastFileUrl,
     nextNomor: lastNomor + 1
   };
 }
 
-// 7. HAPUS LAMPIRAN FOTO DI GOOGLE DRIVE
+// 7. HAPUS PERMANEN LAMPIRAN FOTO DI GOOGLE DRIVE (TANPA MASUK SAMPAH)
 function deleteDriveAttachment(fileId, rowIndex) {
   if (fileId) {
-    try { DriveApp.getFileById(String(fileId)).setTrashed(true); } catch (e) {}
+    const cleanId = String(fileId).trim();
+    const resp = UrlFetchApp.fetch(
+      'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(cleanId) + '?supportsAllDrives=true',
+      {
+        method: 'delete',
+        headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+        muteHttpExceptions: true
+      }
+    );
+    const code = resp.getResponseCode();
+    if (code >= 400 && code !== 404) {
+      throw new Error('Gagal hapus permanen dari Drive (kode ' + code + '): ' + resp.getContentText());
+    }
   }
   if (rowIndex) {
     const appSs = getOrCreateGariSlikAppSs_();
     const db = getOrCreateDbSheet_(appSs);
-    db.getRange(Number(rowIndex), 11).setValue('DIHAPUS');
+    db.getRange(Number(rowIndex), 11).setValue('DIHAPUS PERMANEN');
   }
   return { status: 'success' };
 }

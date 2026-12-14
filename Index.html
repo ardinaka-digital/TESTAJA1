@@ -136,20 +136,20 @@
         </div>
       </div>
 
-      <!-- Navigation Tabs (4 Tab) -->
+      <!-- Navigation Tabs (Urutan: 1. Scan & Input, 2. Riwayat, 3. Rekap SLIK, 4. Pengaturan) -->
       <div class="max-w-6xl mx-auto px-4 pb-2.5">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl">
           <button type="button" data-tab="input" class="nav-tab tab-active py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
             <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
             <span class="truncate">Scan &amp; Input</span>
           </button>
-          <button type="button" data-tab="rekap" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
-            <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
-            <span class="truncate">Rekap SLIK (iDeb)</span>
-          </button>
           <button type="button" data-tab="history" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
             <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
             <span class="truncate">Riwayat (<span id="history-count">0</span>)</span>
+          </button>
+          <button type="button" data-tab="rekap" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
+            <span class="truncate">Rekap SLIK (iDeb)</span>
           </button>
           <button type="button" data-tab="setup" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
             <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
@@ -161,25 +161,11 @@
 
     <main id="main-container" class="max-w-4xl mx-auto px-4 py-5 space-y-5 transition-all">
 
-            <!-- TAB 1: SCAN & INPUT (di-include dari Slikinput.html) -->
+      <!-- TAB 1: SCAN & INPUT (di-include dari Slikinput.html) -->
       <?!= include('Slikinput'); ?>
 
       <!-- ================================================================= -->
-      <!-- TAB 2: REKAP SLIK (iDeb) ANALYZER (TERINTEGRASI DARI SLIK REKAP)  -->
-      <!-- ================================================================= -->
-      <section id="tab-rekap" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">Aplikasi Pembaca &amp; Rekap SLIK OJK (iDeb)</h2>
-            <p class="text-xs text-slate-500">Upload file iDeb (.txt / .json) untuk analisa &amp; rekap fasilitas kredit otomatis.</p>
-          </div>
-          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Terintegrasi di Tab GARI SLIK</span>
-        </div>
-        <iframe id="slik-rekap-frame" title="SLIK OJK iDeb Analyzer" class="w-full rounded-2xl border border-slate-200 bg-white shadow-sm" style="height: calc(100vh - 180px); min-height: 760px;"></iframe>
-      </section>
-
-      <!-- ================================================================= -->
-      <!-- TAB 3: RIWAYAT & MONITOR LAMPIRAN DRIVE                           -->
+      <!-- TAB 2: RIWAYAT & MONITOR LAMPIRAN DRIVE                           -->
       <!-- ================================================================= -->
       <section id="tab-history" class="hidden space-y-5">
 
@@ -190,7 +176,7 @@
                 <i data-lucide="hard-drive" class="w-4 h-4 text-blue-600"></i>
                 Monitor Penyimpanan Google Drive
               </h2>
-              <p class="text-xs text-slate-500">Data dari file DB internal <strong>GARI SLIK</strong> (<code class="bg-slate-100 px-1 rounded">DB_MONITORING</code>).</p>
+              <p class="text-xs text-slate-500">Data dari file DB internal <strong>GARI SLIK</strong> (<code class="bg-slate-100 px-1 rounded">DB_MONITORING</code>). Hapus foto akan menghapus permanen tanpa masuk Sampah.</p>
             </div>
             <button type="button" id="btn-refresh-db" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -198,13 +184,25 @@
             </button>
           </div>
 
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-slate-700">Penggunaan Drive</span>
-              <span id="drive-quota-text" class="font-mono text-slate-600">Mode Preview</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="font-semibold text-slate-700">Lampiran GARI SLIK</span>
+                <span id="app-storage-text" class="font-mono text-slate-600">0 MB</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="app-storage-bar" class="h-full bg-emerald-600 rounded-full transition-all" style="width: 0%"></div>
+              </div>
             </div>
-            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-              <div id="drive-quota-bar" class="h-full bg-blue-600 rounded-full transition-all" style="width: 0%"></div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs gap-2">
+                <span class="font-semibold text-slate-700">Kuota Drive Akun</span>
+                <span id="drive-quota-text" class="font-mono text-slate-600">Mode Preview</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="drive-quota-bar" class="h-full bg-blue-600 rounded-full transition-all" style="width: 0%"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -213,7 +211,7 @@
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h2 class="text-sm font-bold text-slate-900">Riwayat &amp; Preview Lampiran KTP</h2>
-              <p class="text-xs text-slate-500">Klik thumbnail foto untuk memperbesar atau hapus foto dari Google Drive.</p>
+              <p class="text-xs text-slate-500">Klik thumbnail foto untuk memperbesar atau hapus permanen dari Google Drive.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <input type="text" id="db-search-input" placeholder="Cari nama, NIK, atau AO..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 w-44 sm:w-52" />
@@ -232,17 +230,31 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 4: PENGATURAN TARGET SPREADSHEET & ARDINAKA SERVER            -->
+      <!-- TAB 3: REKAP SLIK (iDeb) ANALYZER (TERINTEGRASI DARI SLIK REKAP)  -->
+      <!-- ================================================================= -->
+      <section id="tab-rekap" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Aplikasi Pembaca &amp; Rekap SLIK OJK (iDeb)</h2>
+            <p class="text-xs text-slate-500">Upload file iDeb (.txt / .json) untuk analisa &amp; rekap fasilitas kredit otomatis.</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">Terintegrasi di Tab GARI SLIK</span>
+        </div>
+        <iframe id="slik-rekap-frame" title="SLIK OJK iDeb Analyzer" class="w-full rounded-2xl border border-slate-200 bg-white shadow-sm" style="height: calc(100vh - 180px); min-height: 760px;"></iframe>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: PENGATURAN TARGET SPREADSHEET, AI & BATAS PENYIMPANAN      -->
       <!-- ================================================================= -->
       <section id="tab-setup" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div>
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="link" class="w-4 h-4 text-emerald-600"></i>
-              Integrasi Spreadsheet Register SLIK Target
+              Integrasi Spreadsheet, Ardinaka Server &amp; Penyimpanan
             </h2>
             <p class="text-xs text-slate-500 mt-1">
-              Secara default terhubung ke link Register SLIK Anda. Anda juga dapat memperbarui link spreadsheet tujuan di sini.
+              Atur spreadsheet tujuan, Kunci Akses AI (rotasi otomatis multi-model Gemini), dan batas maksimal penyimpanan lampiran foto KTP.
             </p>
           </div>
 
@@ -252,8 +264,20 @@
           </div>
 
           <div>
-            <label for="input-server-key" class="block text-xs font-semibold text-slate-700 mb-1">Kunci Akses Ardinaka Digital Server</label>
+            <label for="input-server-key" class="block text-xs font-semibold text-slate-700 mb-1">Kunci Akses Ardinaka Digital Server (Gemini API Key)</label>
             <input type="password" id="input-server-key" placeholder="Masukkan kunci akses server (kosongkan jika tidak diubah)..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white" />
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <label for="input-max-storage-val" class="block text-xs font-semibold text-slate-700">Batas Maksimal Penyimpanan Lampiran KTP (0 = Tanpa Batas)</label>
+            <div class="flex items-center gap-2">
+              <input type="number" min="0" step="1" id="input-max-storage-val" placeholder="Contoh: 500 atau 2" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <select id="select-max-storage-unit" class="px-3 py-2.5 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shrink-0">
+                <option value="MB">MB</option>
+                <option value="GB">GB</option>
+              </select>
+            </div>
+            <p id="storage-limit-status" class="text-[11px] text-slate-500">Pemakaian lampiran aktif: 0 MB • Batas: Tanpa Batas</p>
           </div>
 
           <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -306,9 +330,16 @@
       customAos: [],
       ignoredNewAo: '',
       hasServerKey: false,
+      storageSettings: {
+        maxStorageMb: 0,
+        maxStorageInput: 0,
+        maxStorageUnit: 'MB',
+        appUsedMb: 0
+      },
       driveQuota: null,
       dbRecords: [],
       localHistory: [],
+      draftKtpItems: [],
       ktpItems: []
     };
 
@@ -431,6 +462,7 @@
       state.customAos = Array.isArray(data.customAos) ? data.customAos : [];
       state.driveQuota = data.driveQuota || null;
       state.hasServerKey = Boolean(data.hasServerKey);
+      state.storageSettings = data.storageSettings || state.storageSettings;
 
       const sheets = state.targetInfo.sheets || [];
       if (!state.selectedSheetName || !sheets.some(s => s.name === state.selectedSheetName)) {
@@ -462,6 +494,19 @@
         if (tgtLink) { tgtLink.href = state.targetInfo.targetUrl; tgtLink.classList.remove('hidden'); }
       }
 
+      const maxValEl = document.getElementById('input-max-storage-val');
+      const maxUnitEl = document.getElementById('select-max-storage-unit');
+      const limitStatusEl = document.getElementById('storage-limit-status');
+      const stSet = state.storageSettings || { maxStorageMb: 0, maxStorageInput: 0, maxStorageUnit: 'MB', appUsedMb: 0 };
+      if (maxValEl) maxValEl.value = stSet.maxStorageInput || 0;
+      if (maxUnitEl) maxUnitEl.value = stSet.maxStorageUnit || 'MB';
+      if (limitStatusEl) {
+        const limitLabel = stSet.maxStorageMb > 0
+          ? (stSet.maxStorageInput + ' ' + stSet.maxStorageUnit + ' (' + stSet.maxStorageMb.toLocaleString('id-ID') + ' MB)')
+          : 'Tanpa Batas';
+        limitStatusEl.textContent = 'Pemakaian lampiran aktif: ' + stSet.appUsedMb + ' MB • Batas saat ini: ' + limitLabel;
+      }
+
       if (typeof renderAoChips === 'function') renderAoChips();
       if (typeof syncSheetSelectionInfo === 'function') syncSheetSelectionInfo();
       if (typeof renderSheetSelector === 'function') renderSheetSelector();
@@ -487,8 +532,8 @@
       const ocrPill = document.getElementById('ocr-mode-pill');
       const keyStatus = document.getElementById('server-key-status');
       if (state.hasServerKey) {
-        if (ocrPill) { ocrPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200'; ocrPill.textContent = 'Ardinaka Digital Server: Aktif'; }
-        if (keyStatus) { keyStatus.textContent = 'Status Server: Aktif (Tersimpan aman di Script Properties)'; keyStatus.className = 'text-xs font-semibold text-emerald-700'; }
+        if (ocrPill) { ocrPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200'; ocrPill.textContent = 'Ardinaka Digital Server: Multi-Model Aktif'; }
+        if (keyStatus) { keyStatus.textContent = 'Status Server: Aktif (Rotasi Multi-Model Gemini)'; keyStatus.className = 'text-xs font-semibold text-emerald-700'; }
       } else {
         if (ocrPill) { ocrPill.className = 'text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600'; ocrPill.textContent = 'Ardinaka Digital Server: Mode Lokal'; }
         if (keyStatus) { keyStatus.textContent = 'Status Server: Belum diatur (Memakai Mode Lokal)'; keyStatus.className = 'text-xs font-medium text-slate-500'; }
@@ -519,7 +564,7 @@
 
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['input', 'rekap', 'history', 'setup'].forEach(t => {
+      ['input', 'history', 'rekap', 'setup'].forEach(t => {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tabName);
       });
@@ -544,6 +589,22 @@
     // RIWAYAT, MONITOR DRIVE & PENGATURAN
     // -------------------------------------------------------------------------
     function renderHistoryMonitor() {
+      const appText = document.getElementById('app-storage-text');
+      const appBar = document.getElementById('app-storage-bar');
+      const stSet = state.storageSettings || { maxStorageMb: 0, maxStorageInput: 0, maxStorageUnit: 'MB', appUsedMb: 0 };
+      if (appText && appBar) {
+        if (stSet.maxStorageMb > 0) {
+          const pctApp = Math.min(100, Math.round((stSet.appUsedMb / stSet.maxStorageMb) * 100));
+          appText.textContent = stSet.appUsedMb + ' MB / ' + stSet.maxStorageInput + ' ' + stSet.maxStorageUnit + ' (' + pctApp + '%)';
+          appBar.style.width = pctApp + '%';
+          appBar.className = 'h-full rounded-full transition-all ' + (pctApp >= 90 ? 'bg-red-600' : (pctApp >= 70 ? 'bg-amber-500' : 'bg-emerald-600'));
+        } else {
+          appText.textContent = stSet.appUsedMb + ' MB (Tanpa Batas)';
+          appBar.style.width = stSet.appUsedMb > 0 ? '15%' : '0%';
+          appBar.className = 'h-full bg-emerald-600 rounded-full transition-all';
+        }
+      }
+
       const quotaText = document.getElementById('drive-quota-text');
       const quotaBar = document.getElementById('drive-quota-bar');
       if (quotaText && quotaBar) {
@@ -581,14 +642,14 @@
 
         const thumbBlock = thumbUrl
           ? '<button type="button" class="btn-preview-ktp w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 shrink-0 hover:opacity-90 transition" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><img src="' + escapeHtml(thumbUrl) + '" alt="KTP ' + escapeHtml(r.nama) + '" class="w-full h-full object-cover" /></button>'
-          : '<div class="w-20 h-14 rounded-lg border border-dashed border-slate-300 bg-slate-100 shrink-0 flex items-center justify-center text-[10px] text-slate-400 text-center px-1">' + (r.status === 'DIHAPUS' ? 'Dihapus' : 'Tanpa Foto') + '</div>';
+          : '<div class="w-20 h-14 rounded-lg border border-dashed border-slate-300 bg-slate-100 shrink-0 flex items-center justify-center text-[10px] text-slate-400 text-center px-1">' + (String(r.status || '').includes('DIHAPUS') ? 'Dihapus Permanen' : 'Tanpa Foto') + '</div>';
 
         const previewBtn = fullUrl
           ? '<button type="button" class="btn-preview-ktp px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span></button>'
           : '';
 
         const delBtn = isDriveActive && IS_APPS_SCRIPT
-          ? '<button type="button" class="btn-delete-drive-file px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1" data-file-id="' + escapeHtml(r.fileId) + '" data-row-index="' + r.rowIndex + '"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Foto</span></button>'
+          ? '<button type="button" class="btn-delete-drive-file px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1" data-file-id="' + escapeHtml(r.fileId) + '" data-row-index="' + r.rowIndex + '"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Permanen</span></button>'
           : '';
 
         return '<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
@@ -611,12 +672,15 @@
 
     async function handleDeleteDriveFile(fileId, rowIndex) {
       if (!IS_APPS_SCRIPT) return;
+      if (!confirm('Hapus permanen foto KTP ini dari Google Drive? File akan langsung dihapus permanen tanpa masuk ke Sampah.')) {
+        return;
+      }
       try {
         await runGas('deleteDriveAttachment', fileId, Number(rowIndex));
-        showToast('Lampiran foto dihapus dari Google Drive.', 'success');
+        showToast('Lampiran foto dihapus permanen dari Google Drive.', 'success');
         await loadFromAppsScript(true);
       } catch (err) {
-        showToast('Gagal menghapus file Drive: ' + err.message, 'error');
+        showToast('Gagal menghapus permanen file Drive: ' + err.message, 'error');
       }
     }
 
@@ -673,12 +737,14 @@
       bindEl('btn-save-settings', 'click', async () => {
         const targetSs = document.getElementById('input-target-ss').value.trim();
         const serverKey = document.getElementById('input-server-key').value.trim();
+        const maxVal = document.getElementById('input-max-storage-val').value.trim();
+        const maxUnit = document.getElementById('select-max-storage-unit').value;
         if (IS_APPS_SCRIPT) {
           try {
-            const data = await runGas('updateAppSettings', targetSs, serverKey || null);
+            const data = await runGas('updateAppSettings', targetSs, serverKey || null, maxVal === '' ? '0' : maxVal, maxUnit);
             applyBootstrapResponse(data);
             document.getElementById('input-server-key').value = '';
-            showToast('Pengaturan & koneksi target spreadsheet disimpan.', 'success');
+            showToast('Pengaturan, koneksi spreadsheet, & batas penyimpanan disimpan.', 'success');
           } catch (err) {
             showToast('Gagal menyimpan: ' + err.message, 'error');
           }
