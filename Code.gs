@@ -207,7 +207,7 @@ function updateAppSettings(targetLinkOrId, serverKey) {
     }
   }
   if (serverKey !== null && serverKey !== undefined) {
-    const cleanKey = String(serverKey).trim();
+    const cleanKey = String(serverKey).trim().replace(/^["']|["']$/g, '');
     if (cleanKey) {
       props.setProperty(PROP_SERVER_KEY, cleanKey);
     }
@@ -217,12 +217,21 @@ function updateAppSettings(targetLinkOrId, serverKey) {
 
 // 4. PEMBACAAN KTP VIA ARDINAKA DIGITAL SERVER
 function scanKtpWithServer(base64Data, mimeType) {
-  const apiKey = PropertiesService.getScriptProperties().getProperty(PROP_SERVER_KEY);
+  const apiKey = String(PropertiesService.getScriptProperties().getProperty(PROP_SERVER_KEY) || '')
+    .trim()
+    .replace(/^["']|["']$/g, '');
   if (!apiKey) {
     throw new Error('Kunci Ardinaka Digital Server belum diatur di tab Pengaturan.');
   }
 
-  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
+  const cleanBase64 = String(base64Data || '')
+    .replace(/^data:[^;]+;base64,/i, '')
+    .replace(/\s+/g, '');
+  if (!cleanBase64) {
+    throw new Error('Data gambar KTP kosong atau tidak valid.');
+  }
+
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
   const prompt = `Ekstrak semua KTP Indonesia yang terlihat pada gambar ini (bisa 1 KTP atau 2 KTP sekaligus dalam 1 foto).
 PERHATIAN KONDISI FOTO:
 - Foto bisa dalam posisi miring atau vertikal/terputar 90 derajat, 180 derajat, atau 270 derajat.
@@ -250,7 +259,7 @@ Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
       contents: [{
         parts: [
           { text: prompt },
-          { inline_data: { mime_type: mimeType || 'image/jpeg', data: base64Data } }
+          { inlineData: { mimeType: mimeType || 'image/jpeg', data: cleanBase64 } }
         ]
       }],
       generationConfig: {
@@ -260,11 +269,20 @@ Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
     })
   });
 
-  if (response.getResponseCode() !== 200) {
-    throw new Error('Ardinaka Digital Server merespons kode ' + response.getResponseCode());
+  const statusCode = response.getResponseCode();
+  const rawBody = response.getContentText();
+  if (statusCode !== 200) {
+    let detail = '';
+    try {
+      const errJson = JSON.parse(rawBody);
+      detail = errJson && errJson.error && errJson.error.message ? errJson.error.message : rawBody;
+    } catch (e) {
+      detail = rawBody;
+    }
+    throw new Error('Ardinaka Digital Server merespons kode ' + statusCode + (detail ? ' — ' + detail : ''));
   }
 
-  const json = JSON.parse(response.getContentText());
+  const json = JSON.parse(rawBody);
   const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
   const cleaned = rawText.replace(/```json|```/g, '').trim();
   const parsed = JSON.parse(cleaned);
@@ -491,6 +509,3 @@ function getOrCreateMonthFolder_() {
 function getSlikRekapHtml() {
   return HtmlService.createHtmlOutputFromFile('Slikrekap').getContent();
 }
-
-
-
