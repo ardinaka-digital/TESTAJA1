@@ -164,70 +164,8 @@
       <!-- TAB 1: SCAN & INPUT (di-include dari Slikinput.html) -->
       <?!= include('Slikinput'); ?>
 
-      <!-- ================================================================= -->
-      <!-- TAB 2: RIWAYAT & MONITOR LAMPIRAN DRIVE                           -->
-      <!-- ================================================================= -->
-      <section id="tab-history" class="hidden space-y-5">
-
-        <div id="drive-monitor-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="hard-drive" class="w-4 h-4 text-blue-600"></i>
-                Monitor Penyimpanan Google Drive
-              </h2>
-              <p class="text-xs text-slate-500">Data dari file DB internal <strong>GARI SLIK</strong> (<code class="bg-slate-100 px-1 rounded">DB_MONITORING</code>). Hapus foto akan menghapus permanen tanpa masuk Sampah.</p>
-            </div>
-            <button type="button" id="btn-refresh-db" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>Muat Ulang</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div class="flex items-center justify-between text-xs gap-2">
-                <span class="font-semibold text-slate-700">Lampiran GARI SLIK</span>
-                <span id="app-storage-text" class="font-mono text-slate-600">0 MB</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div id="app-storage-bar" class="h-full bg-emerald-600 rounded-full transition-all" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <div class="flex items-center justify-between text-xs gap-2">
-                <span class="font-semibold text-slate-700">Kuota Drive Akun</span>
-                <span id="drive-quota-text" class="font-mono text-slate-600">Mode Preview</span>
-              </div>
-              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                <div id="drive-quota-bar" class="h-full bg-blue-600 rounded-full transition-all" style="width: 0%"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h2 class="text-sm font-bold text-slate-900">Riwayat Pengajuan &amp; Status SLIK</h2>
-              <p class="text-xs text-slate-500">Pantau status <strong class="text-amber-700">BELUM DISLIK</strong> / <strong class="text-emerald-700">SUDAH DISLIK</strong> serta info pasangan suami-istri.</p>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <input type="text" id="db-search-input" placeholder="Cari nama, NIK, atau AO..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 w-44 sm:w-52" />
-              <button type="button" id="btn-export-csv" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>CSV</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="db-list-container" class="space-y-2.5">
-            <div class="text-center py-8 text-slate-400 text-sm">Belum ada riwayat pengisian SLIK.</div>
-          </div>
-        </div>
-
-      </section>
+      <!-- TAB 2: RIWAYAT & MONITOR LAMPIRAN DRIVE (di-include dari Slikriwayat.html) -->
+      <?!= include('Slikriwayat'); ?>
 
       <!-- ================================================================= -->
       <!-- TAB 3: REKAP SLIK (iDeb) ANALYZER (KHUSUS ADK)                    -->
@@ -243,107 +181,36 @@
         <iframe id="slik-rekap-frame" title="SLIK OJK iDeb Analyzer" class="w-full rounded-2xl border border-slate-200 bg-white shadow-sm" style="height: calc(100vh - 180px); min-height: 760px;"></iframe>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- TAB 4: PENGATURAN TARGET SPREADSHEET, SERVER, PENYIMPANAN & AKUN AO -->
-      <!-- ================================================================= -->
-      <section id="tab-setup" class="hidden space-y-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-          <div>
-            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="link" class="w-4 h-4 text-emerald-600"></i>
-              Integrasi Spreadsheet, Ardinaka Server &amp; Penyimpanan
-            </h2>
-            <p class="text-xs text-slate-500 mt-1">
-              Atur spreadsheet tujuan default (untuk semua akun AO), Kunci Akses Ardinaka Digital Server, dan batas maksimal penyimpanan lampiran foto KTP.
-            </p>
-          </div>
-
-          <div>
-            <label for="input-target-ss" class="block text-xs font-semibold text-slate-700 mb-1">Link / ID Google Spreadsheet Target</label>
-            <input type="text" id="input-target-ss" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
-          </div>
-
-          <div>
-            <label for="input-server-key" class="block text-xs font-semibold text-slate-700 mb-1">Kunci Akses Ardinaka Digital Server</label>
-            <input type="password" id="input-server-key" placeholder="Masukkan kunci akses server (kosongkan jika tidak diubah)..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white" />
-          </div>
-
-          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <label for="input-max-storage-val" class="block text-xs font-semibold text-slate-700">Batas Maksimal Penyimpanan Lampiran KTP (0 = Tanpa Batas)</label>
-            <div class="flex items-center gap-2">
-              <input type="number" min="0" step="1" id="input-max-storage-val" placeholder="Contoh: 500 atau 2" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <select id="select-max-storage-unit" class="px-3 py-2.5 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shrink-0">
-                <option value="MB">MB</option>
-                <option value="GB">GB</option>
-              </select>
-            </div>
-            <p id="storage-limit-status" class="text-[11px] text-slate-500">Pemakaian lampiran aktif: 0 MB • Batas: Tanpa Batas</p>
-          </div>
-
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span id="server-key-status" class="text-xs font-medium text-slate-500">Status Server: Mode Lokal</span>
-            <button type="button" id="btn-save-settings" class="py-2.5 px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Simpan &amp; Sinkronkan</button>
-          </div>
-        </div>
-
-        <!-- MASTER USER AKUN AO (SHEET akun_slip_AO) -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="users" class="w-4 h-4 text-red-600"></i>
-              Master User Akun AO (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">akun_slip_AO</code>)
-            </h3>
-            <p class="text-xs text-slate-500 mt-1">
-              Tambahkan akun login khusus Account Officer (AO). Data tersimpan di sheet <code class="bg-slate-100 px-1 rounded">akun_slip_AO</code> pada spreadsheet login yang sama.
-            </p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div>
-              <label for="new-ao-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama AO <span class="text-red-500">*</span></label>
-              <input type="text" id="new-ao-nama" placeholder="Misal: DHENDY" class="w-full px-3 py-2 text-sm uppercase bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
-            </div>
-            <div>
-              <label for="new-ao-username" class="block text-xs font-semibold text-slate-700 mb-1">Username Login AO <span class="text-red-500">*</span></label>
-              <input type="text" id="new-ao-username" placeholder="Misal: dhendy.ao" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
-            </div>
-            <div>
-              <label for="new-ao-password" class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-red-500">*</span></label>
-              <input type="text" id="new-ao-password" placeholder="Password login AO..." class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
-            </div>
-            <div>
-              <label for="new-ao-ket" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan (Opsional)</label>
-              <input type="text" id="new-ao-ket" placeholder="Misal: AO Kredit Konsumer" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
-            </div>
-            <div class="sm:col-span-2 flex justify-end">
-              <button type="button" id="btn-create-ao-user" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
-                <i data-lucide="user-plus" class="w-4 h-4"></i>
-                <span>Tambah Akun AO</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="ao-users-list" class="space-y-2">
-            <div class="text-xs text-slate-400 text-center py-4">Belum ada akun AO terdaftar.</div>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2">
-          <h3 class="text-sm font-bold text-slate-900">Tautan File Terkait</h3>
-          <div class="flex flex-wrap gap-3 pt-1">
-            <a id="open-app-ss-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline">
-              <i data-lucide="database" class="w-3.5 h-3.5"></i>
-              <span>Buka DB GARI SLIK</span>
-            </a>
-            <a id="open-target-ss-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline">
-              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-              <span>Buka Register SLIK Target</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
+      <!-- TAB 4: PENGATURAN (di-include dari Slikpengaturan.html) -->
+      <?!= include('Slikpengaturan'); ?>
     </main>
+  </div>
+
+  <!-- Modal Pop-Up Profesional Global (Pengganti alert/confirm sistem) -->
+  <div id="pro-modal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-md w-full shadow-2xl overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+      <div id="pro-modal-header" class="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
+        <div id="pro-modal-icon-wrap" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+          <i id="pro-modal-icon" data-lucide="info" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 id="pro-modal-title" class="text-sm font-bold text-slate-900">Informasi</h3>
+          <p id="pro-modal-subtitle" class="text-[11px] text-slate-500">GARI SLIK • Bank Jatim Cabang Batam</p>
+        </div>
+      </div>
+      <div class="p-5 space-y-3.5 max-h-[70vh] overflow-y-auto">
+        <p id="pro-modal-message" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+        <div id="pro-modal-details" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1"></div>
+        <label id="pro-modal-checkbox-wrap" class="hidden flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+          <input type="checkbox" id="pro-modal-checkbox" class="mt-0.5 w-4 h-4 accent-amber-600 rounded shrink-0" />
+          <span id="pro-modal-checkbox-label" class="text-xs font-semibold text-amber-900 leading-snug"></span>
+        </label>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2.5">
+        <button type="button" id="pro-modal-cancel" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">Batal</button>
+        <button type="button" id="pro-modal-confirm" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition shadow-xs">Lanjutkan</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -386,7 +253,8 @@
       maritalMode: 'MENIKAH',
       draftDebitur: null,
       draftKtpItems: [],
-      ktpItems: []
+      ktpItems: [],
+      permohonanDoc: null
     };
 
     function isAdkUser() {
@@ -430,6 +298,85 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+
+    function showProModal(opts) {
+      const o = opts || {};
+      return new Promise((resolve) => {
+        const modal = document.getElementById('pro-modal');
+        const iconWrap = document.getElementById('pro-modal-icon-wrap');
+        const iconEl = document.getElementById('pro-modal-icon');
+        const titleEl = document.getElementById('pro-modal-title');
+        const subEl = document.getElementById('pro-modal-subtitle');
+        const msgEl = document.getElementById('pro-modal-message');
+        const detEl = document.getElementById('pro-modal-details');
+        const chkWrap = document.getElementById('pro-modal-checkbox-wrap');
+        const chkEl = document.getElementById('pro-modal-checkbox');
+        const chkLbl = document.getElementById('pro-modal-checkbox-label');
+        const btnCancel = document.getElementById('pro-modal-cancel');
+        const btnConfirm = document.getElementById('pro-modal-confirm');
+
+        const variant = o.variant || 'info';
+        const styles = {
+          error: { wrap: 'bg-red-50 text-red-600 border border-red-200', icon: 'alert-octagon', btn: 'bg-red-600 hover:bg-red-700' },
+          warning: { wrap: 'bg-amber-50 text-amber-600 border border-amber-200', icon: 'alert-triangle', btn: 'bg-amber-600 hover:bg-amber-700' },
+          success: { wrap: 'bg-emerald-50 text-emerald-600 border border-emerald-200', icon: 'check-circle-2', btn: 'bg-emerald-600 hover:bg-emerald-700' },
+          info: { wrap: 'bg-blue-50 text-blue-600 border border-blue-200', icon: 'info', btn: 'bg-slate-900 hover:bg-slate-800' }
+        };
+        const st = styles[variant] || styles.info;
+
+        iconWrap.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ' + st.wrap;
+        iconEl.setAttribute('data-lucide', st.icon);
+        titleEl.textContent = o.title || 'Konfirmasi';
+        subEl.textContent = o.subtitle || 'GARI SLIK • Bank Jatim Cabang Batam';
+        msgEl.textContent = o.message || '';
+
+        if (o.detailsHtml) {
+          detEl.innerHTML = o.detailsHtml;
+          detEl.classList.remove('hidden');
+        } else {
+          detEl.innerHTML = '';
+          detEl.classList.add('hidden');
+        }
+
+        const hasCheckbox = Boolean(o.checkboxLabel);
+        chkEl.checked = false;
+        if (hasCheckbox) {
+          chkLbl.textContent = o.checkboxLabel;
+          chkWrap.classList.remove('hidden');
+          btnConfirm.disabled = true;
+        } else {
+          chkWrap.classList.add('hidden');
+          btnConfirm.disabled = false;
+        }
+
+        const showCancel = o.showCancel !== false;
+        btnCancel.classList.toggle('hidden', !showCancel);
+        btnCancel.textContent = o.cancelText || 'Batal';
+        btnConfirm.textContent = o.confirmText || 'Lanjutkan';
+        btnConfirm.className = 'px-4 py-2 rounded-xl text-white text-xs font-bold transition shadow-xs disabled:opacity-40 disabled:cursor-not-allowed ' + st.btn;
+
+        const onCheckChange = () => {
+          btnConfirm.disabled = hasCheckbox ? !chkEl.checked : false;
+        };
+        const cleanup = (val) => {
+          modal.classList.add('hidden');
+          chkEl.removeEventListener('change', onCheckChange);
+          btnConfirm.removeEventListener('click', onConfirm);
+          btnCancel.removeEventListener('click', onCancel);
+          resolve(val);
+        };
+        const onConfirm = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        chkEl.addEventListener('change', onCheckChange);
+        btnConfirm.addEventListener('click', onConfirm);
+        btnCancel.addEventListener('click', onCancel);
+
+        modal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      });
     }
 
     // -------------------------------------------------------------------------
@@ -492,10 +439,25 @@
       if (btnNewSheet) btnNewSheet.classList.toggle('hidden', !adk);
       if (sheetRoleHint) sheetRoleHint.classList.toggle('hidden', adk);
 
-      // Isi otomatis Nama AO jika login sebagai AO
+      // Isi otomatis & kunci Nama AO jika login sebagai AO
       const aoInput = document.getElementById('input-ao');
-      if (aoInput && !adk && state.currentUser && state.currentUser.namaUser) {
-        aoInput.value = state.currentUser.namaUser.toUpperCase();
+      const aoChips = document.getElementById('ao-chips-container');
+      const aoPrompt = document.getElementById('custom-ao-prompt');
+      const aoBadge = document.getElementById('ao-auto-badge');
+      if (aoInput) {
+        if (!adk && state.currentUser && state.currentUser.namaUser) {
+          aoInput.value = state.currentUser.namaUser.toUpperCase();
+          aoInput.readOnly = true;
+          aoInput.classList.add('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+          if (aoChips) aoChips.classList.add('hidden');
+          if (aoPrompt) aoPrompt.classList.add('hidden');
+          if (aoBadge) aoBadge.classList.remove('hidden');
+        } else {
+          aoInput.readOnly = false;
+          aoInput.classList.remove('bg-slate-100', 'text-slate-700', 'cursor-not-allowed');
+          if (aoChips) aoChips.classList.remove('hidden');
+          if (aoBadge) aoBadge.classList.add('hidden');
+        }
       }
     }
 
@@ -602,8 +564,8 @@
       if (typeof renderAoChips === 'function') renderAoChips();
       if (typeof syncSheetSelectionInfo === 'function') syncSheetSelectionInfo();
       if (typeof renderSheetSelector === 'function') renderSheetSelector();
-      renderAoUsersList();
-      renderHistoryMonitor();
+      if (typeof renderAoUsersList === 'function') renderAoUsersList();
+      if (typeof renderHistoryMonitor === 'function') renderHistoryMonitor();
       updateBadges();
       applyRoleAccessUi();
     }
@@ -683,163 +645,6 @@
     }
 
     // -------------------------------------------------------------------------
-    // MASTER USER AKUN AO (KHUSUS ADK)
-    // -------------------------------------------------------------------------
-    function renderAoUsersList() {
-      const container = document.getElementById('ao-users-list');
-      if (!container) return;
-      if (!state.aoUsers.length) {
-        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Belum ada akun AO terdaftar di sheet akun_slip_AO.</div>';
-        return;
-      }
-      container.innerHTML = state.aoUsers.map(u => {
-        const isAktif = String(u.status).toUpperCase() === 'AKTIF';
-        return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">' +
-          '<div class="min-w-0">' +
-            '<div class="flex items-center gap-2 flex-wrap">' +
-              '<span class="text-xs font-bold text-slate-900">' + escapeHtml(u.namaAo) + '</span>' +
-              '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ' + (isAktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600') + '">' + escapeHtml(u.status) + '</span>' +
-            '</div>' +
-            '<p class="text-[11px] text-slate-500 font-mono">User: ' + escapeHtml(u.username) + ' • ' + escapeHtml(u.keterangan || 'AO') + '</p>' +
-          '</div>' +
-          '<div class="flex items-center gap-1.5">' +
-            '<button type="button" class="btn-toggle-ao-status px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ' + (isAktif ? 'bg-amber-50 text-amber-800 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100') + '" data-row="' + u.rowIndex + '" data-next="' + (isAktif ? 'NON-AKTIF' : 'AKTIF') + '">' + (isAktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
-            '<button type="button" class="btn-delete-ao-user p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700" data-row="' + u.rowIndex + '" data-name="' + escapeHtml(u.namaAo) + '" title="Hapus Akun AO"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
-          '</div>' +
-        '</div>';
-      }).join('');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    // -------------------------------------------------------------------------
-    // RIWAYAT, MONITOR DRIVE & PENGATURAN
-    // -------------------------------------------------------------------------
-    function renderHistoryMonitor() {
-      const appText = document.getElementById('app-storage-text');
-      const appBar = document.getElementById('app-storage-bar');
-      const stSet = state.storageSettings || { maxStorageMb: 0, maxStorageInput: 0, maxStorageUnit: 'MB', appUsedMb: 0 };
-      if (appText && appBar) {
-        if (stSet.maxStorageMb > 0) {
-          const pctApp = Math.min(100, Math.round((stSet.appUsedMb / stSet.maxStorageMb) * 100));
-          appText.textContent = stSet.appUsedMb + ' MB / ' + stSet.maxStorageInput + ' ' + stSet.maxStorageUnit + ' (' + pctApp + '%)';
-          appBar.style.width = pctApp + '%';
-          appBar.className = 'h-full rounded-full transition-all ' + (pctApp >= 90 ? 'bg-red-600' : (pctApp >= 70 ? 'bg-amber-500' : 'bg-emerald-600'));
-        } else {
-          appText.textContent = stSet.appUsedMb + ' MB (Tanpa Batas)';
-          appBar.style.width = stSet.appUsedMb > 0 ? '15%' : '0%';
-          appBar.className = 'h-full bg-emerald-600 rounded-full transition-all';
-        }
-      }
-
-      const quotaText = document.getElementById('drive-quota-text');
-      const quotaBar = document.getElementById('drive-quota-bar');
-      if (quotaText && quotaBar) {
-        if (state.driveQuota && state.driveQuota.limitMb > 0) {
-          const pct = Math.min(100, Math.round((state.driveQuota.usedMb / state.driveQuota.limitMb) * 100));
-          quotaText.textContent = state.driveQuota.usedMb.toLocaleString('id-ID') + ' MB / ' + state.driveQuota.limitMb.toLocaleString('id-ID') + ' MB (' + pct + '%)';
-          quotaBar.style.width = pct + '%';
-        } else {
-          quotaText.textContent = IS_APPS_SCRIPT ? 'Memuat...' : 'Mode Preview Lokal';
-          quotaBar.style.width = '0%';
-        }
-      }
-
-      const listSource = IS_APPS_SCRIPT ? state.dbRecords : state.localHistory;
-      const searchEl = document.getElementById('db-search-input');
-      const query = (searchEl ? searchEl.value : '').trim().toUpperCase();
-      const filtered = listSource.filter(r =>
-        !query || (r.nama || '').toUpperCase().includes(query) || (r.nik || '').includes(query) || (r.namaAo || '').toUpperCase().includes(query) || (r.ketPasangan || '').toUpperCase().includes(query)
-      );
-
-      const container = document.getElementById('db-list-container');
-      if (!container) return;
-      if (!filtered.length) {
-        container.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm">Belum ada riwayat pengisian SLIK.</div>';
-        return;
-      }
-
-      const adk = isAdkUser();
-      container.innerHTML = filtered.map(r => {
-        const isDriveActive = r.status === 'AKTIF' && r.fileId;
-        const thumbUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w400') : (r.previewThumb || '');
-        const fullUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w1200') : (r.previewThumb || '');
-        const slikDone = String(r.statusSlik || '').toUpperCase() === 'SUDAH DISLIK';
-
-        const slikBadge = slikDone
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">SUDAH DISLIK</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">BELUM DISLIK</span>';
-
-        const statusBadge = r.status === 'AKTIF'
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Foto Aktif</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">' + escapeHtml(r.status || 'LOKAL') + '</span>';
-
-        const thumbBlock = thumbUrl
-          ? '<button type="button" class="btn-preview-ktp w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 shrink-0 hover:opacity-90 transition" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><img src="' + escapeHtml(thumbUrl) + '" alt="KTP ' + escapeHtml(r.nama) + '" class="w-full h-full object-cover" /></button>'
-          : '<div class="w-20 h-14 rounded-lg border border-dashed border-slate-300 bg-slate-100 shrink-0 flex items-center justify-center text-[10px] text-slate-400 text-center px-1">' + (String(r.status || '').includes('DIHAPUS') ? 'Dihapus Permanen' : 'Tanpa Foto') + '</div>';
-
-        const previewBtn = fullUrl
-          ? '<button type="button" class="btn-preview-ktp px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span></button>'
-          : '';
-
-        const markSlikBtn = adk && !slikDone && IS_APPS_SCRIPT
-          ? '<button type="button" class="btn-mark-slik-done px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1" data-row-index="' + r.rowIndex + '" data-sheet="' + escapeHtml(r.sheetName || '') + '" data-target-row="' + (r.targetRow || 0) + '" data-target-ss="' + escapeHtml(r.targetSsId || '') + '"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span>Sudah Di-SLIK</span></button>'
-          : '';
-
-        const delBtn = adk && isDriveActive && IS_APPS_SCRIPT
-          ? '<button type="button" class="btn-delete-drive-file px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1" data-file-id="' + escapeHtml(r.fileId) + '" data-row-index="' + r.rowIndex + '"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Permanen</span></button>'
-          : '';
-
-        return '<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-          '<div class="flex items-center gap-3 min-w-0">' + thumbBlock +
-            '<div class="space-y-0.5 min-w-0">' +
-              '<div class="flex items-center gap-1.5 flex-wrap">' +
-                '<span class="text-xs font-bold text-slate-900">' + escapeHtml(r.nama) + '</span>' +
-                slikBadge +
-                statusBadge +
-                '<span class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">' + escapeHtml(r.sheetName || state.selectedSheetName) + '</span>' +
-              '</div>' +
-              (r.ketPasangan ? '<p class="text-[11px] font-semibold text-indigo-700">' + escapeHtml(r.ketPasangan) + '</p>' : '') +
-              '<p class="text-xs text-slate-600 font-mono">NIK: ' + escapeHtml(r.nik) + ' • AO: <strong>' + escapeHtml(r.namaAo) + '</strong> (' + escapeHtml(r.operator || '-') + ')</p>' +
-              '<p class="text-[11px] text-slate-400 font-mono truncate">' + escapeHtml(r.noRegister || '') + ' • ' + escapeHtml(r.timestamp || '') + '</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="flex items-center gap-2 shrink-0 flex-wrap">' + markSlikBtn + previewBtn + delBtn + '</div>' +
-        '</div>';
-      }).join('');
-      if (window.lucide) lucide.createIcons();
-    }
-
-    async function handleDeleteDriveFile(fileId, rowIndex) {
-      if (!IS_APPS_SCRIPT) return;
-      if (!confirm('Hapus permanen foto KTP ini dari Google Drive? File akan langsung dihapus permanen tanpa masuk ke Sampah.')) {
-        return;
-      }
-      try {
-        await runGas('deleteDriveAttachment', fileId, Number(rowIndex));
-        showToast('Lampiran foto dihapus permanen dari Google Drive.', 'success');
-        await loadFromAppsScript(true);
-      } catch (err) {
-        showToast('Gagal menghapus permanen file Drive: ' + err.message, 'error');
-      }
-    }
-
-    function exportCsv() {
-      const list = IS_APPS_SCRIPT ? state.dbRecords : state.localHistory;
-      if (!list.length) { showToast('Belum ada data untuk diunduh.', 'warning'); return; }
-      const headers = ['TIMESTAMP', 'OPERATOR', 'SHEET', 'NO REGISTER', 'NAMA AO', 'NIK', 'NAMA', 'KETERANGAN PASANGAN', 'STATUS SLIK', 'LINK LAMPIRAN', 'STATUS FOTO'];
-      const rows = list.map(r => [r.timestamp, r.operator, r.sheetName, r.noRegister, r.namaAo, "'" + r.nik, r.nama, r.ketPasangan || '', r.statusSlik || 'BELUM DISLIK', r.fileUrl || '-', r.status]
-        .map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
-      const csv = [headers.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'GARI_SLIK_Riwayat_' + new Date().toISOString().slice(0, 10) + '.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    // -------------------------------------------------------------------------
     // INIT
     // -------------------------------------------------------------------------
     let isInitialized = false;
@@ -864,97 +669,8 @@
 
       if (typeof initSlikInput === 'function') initSlikInput();
 
-      bindEl('btn-refresh-db', 'click', () => loadFromAppsScript(false));
-      bindEl('db-search-input', 'input', renderHistoryMonitor);
-      bindEl('btn-export-csv', 'click', exportCsv);
-
-      bindEl('db-list-container', 'click', async (e) => {
-        const delBtn = e.target.closest('.btn-delete-drive-file');
-        if (delBtn) {
-          handleDeleteDriveFile(delBtn.dataset.fileId, delBtn.dataset.rowIndex);
-          return;
-        }
-        const markBtn = e.target.closest('.btn-mark-slik-done');
-        if (markBtn) {
-          try {
-            markBtn.disabled = true;
-            await runGas('markSlikCompleted', Number(markBtn.dataset.rowIndex), markBtn.dataset.sheet, Number(markBtn.dataset.targetRow), markBtn.dataset.targetSs);
-            showToast('Status diubah menjadi SUDAH DISLIK pada DB & Register Spreadsheet.', 'success');
-            await loadFromAppsScript(true);
-          } catch (err) {
-            showToast('Gagal update status SLIK: ' + err.message, 'error');
-            markBtn.disabled = false;
-          }
-        }
-      });
-
-      bindEl('btn-create-ao-user', 'click', async () => {
-        const namaAo = document.getElementById('new-ao-nama').value.trim().toUpperCase();
-        const username = document.getElementById('new-ao-username').value.trim();
-        const password = document.getElementById('new-ao-password').value.trim();
-        const keterangan = document.getElementById('new-ao-ket').value.trim();
-        if (!namaAo || !username || !password) {
-          showToast('Nama AO, Username, dan Password wajib diisi.', 'warning');
-          return;
-        }
-        if (IS_APPS_SCRIPT) {
-          try {
-            state.aoUsers = await runGas('createAoUser', { namaAo, username, password, keterangan });
-            document.getElementById('new-ao-nama').value = '';
-            document.getElementById('new-ao-username').value = '';
-            document.getElementById('new-ao-password').value = '';
-            document.getElementById('new-ao-ket').value = '';
-            renderAoUsersList();
-            showToast('Akun AO "' + namaAo + '" berhasil ditambahkan ke sheet akun_slip_AO.', 'success');
-          } catch (err) {
-            showToast('Gagal menambah akun AO: ' + err.message, 'error');
-          }
-        }
-      });
-
-      bindEl('ao-users-list', 'click', async (e) => {
-        const toggleBtn = e.target.closest('.btn-toggle-ao-status');
-        if (toggleBtn && IS_APPS_SCRIPT) {
-          try {
-            state.aoUsers = await runGas('toggleAoUserStatus', Number(toggleBtn.dataset.row), toggleBtn.dataset.next);
-            renderAoUsersList();
-            showToast('Status akun AO diperbarui.', 'info');
-          } catch (err) {
-            showToast('Gagal ubah status AO: ' + err.message, 'error');
-          }
-          return;
-        }
-        const delBtn = e.target.closest('.btn-delete-ao-user');
-        if (delBtn && IS_APPS_SCRIPT) {
-          if (!confirm('Hapus akun AO "' + delBtn.dataset.name + '" dari sheet akun_slip_AO?')) return;
-          try {
-            state.aoUsers = await runGas('deleteAoUser', Number(delBtn.dataset.row));
-            renderAoUsersList();
-            showToast('Akun AO dihapus.', 'info');
-          } catch (err) {
-            showToast('Gagal hapus akun AO: ' + err.message, 'error');
-          }
-        }
-      });
-
-      bindEl('btn-save-settings', 'click', async () => {
-        const targetSs = document.getElementById('input-target-ss').value.trim();
-        const serverKey = document.getElementById('input-server-key').value.trim();
-        const maxVal = document.getElementById('input-max-storage-val').value.trim();
-        const maxUnit = document.getElementById('select-max-storage-unit').value;
-        if (IS_APPS_SCRIPT) {
-          try {
-            const data = await runGas('updateAppSettings', targetSs, serverKey || null, maxVal === '' ? '0' : maxVal, maxUnit);
-            applyBootstrapResponse(data);
-            document.getElementById('input-server-key').value = '';
-            showToast('Pengaturan, koneksi spreadsheet, & batas penyimpanan disimpan.', 'success');
-          } catch (err) {
-            showToast('Gagal menyimpan: ' + err.message, 'error');
-          }
-        } else {
-          showToast('Pengaturan disimpan di mode preview.', 'info');
-        }
-      });
+      if (typeof initSlikRiwayat === 'function') initSlikRiwayat();
+      if (typeof initSlikPengaturan === 'function') initSlikPengaturan();
 
       const closePreviewModal = () => document.getElementById('modal-ktp-preview').classList.add('hidden');
       bindEl('btn-close-preview-modal', 'click', closePreviewModal);

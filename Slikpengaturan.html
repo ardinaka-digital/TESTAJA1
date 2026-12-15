@@ -1,0 +1,207 @@
+<!-- ================================================================= -->
+      <!-- TAB 4: PENGATURAN TARGET SPREADSHEET, SERVER, PENYIMPANAN & AKUN AO -->
+      <!-- ================================================================= -->
+      <section id="tab-setup" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="link" class="w-4 h-4 text-emerald-600"></i>
+              Integrasi Spreadsheet, Ardinaka Server &amp; Penyimpanan
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">
+              Atur spreadsheet tujuan default (untuk semua akun AO), Kunci Akses Ardinaka Digital Server, dan batas maksimal penyimpanan lampiran foto KTP.
+            </p>
+          </div>
+
+          <div>
+            <label for="input-target-ss" class="block text-xs font-semibold text-slate-700 mb-1">Link / ID Google Spreadsheet Target</label>
+            <input type="text" id="input-target-ss" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+          </div>
+
+          <div>
+            <label for="input-server-key" class="block text-xs font-semibold text-slate-700 mb-1">Kunci Akses Ardinaka Digital Server</label>
+            <input type="password" id="input-server-key" placeholder="Masukkan kunci akses server (kosongkan jika tidak diubah)..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white" />
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <label for="input-max-storage-val" class="block text-xs font-semibold text-slate-700">Batas Maksimal Penyimpanan Lampiran KTP (0 = Tanpa Batas)</label>
+            <div class="flex items-center gap-2">
+              <input type="number" min="0" step="1" id="input-max-storage-val" placeholder="Contoh: 500 atau 2" class="w-full px-3 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <select id="select-max-storage-unit" class="px-3 py-2.5 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shrink-0">
+                <option value="MB">MB</option>
+                <option value="GB">GB</option>
+              </select>
+            </div>
+            <p id="storage-limit-status" class="text-[11px] text-slate-500">Pemakaian lampiran aktif: 0 MB • Batas: Tanpa Batas</p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span id="server-key-status" class="text-xs font-medium text-slate-500">Status Server: Mode Lokal</span>
+            <button type="button" id="btn-save-settings" class="py-2.5 px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Simpan &amp; Sinkronkan</button>
+          </div>
+        </div>
+
+        <!-- MASTER USER AKUN AO (SHEET akun_slip_AO) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-red-600"></i>
+              Master User Akun AO (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">akun_slip_AO</code>)
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Tambahkan akun login khusus Account Officer (AO). Data tersimpan di sheet <code class="bg-slate-100 px-1 rounded">akun_slip_AO</code> pada spreadsheet login yang sama.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <label for="new-ao-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama AO <span class="text-red-500">*</span></label>
+              <input type="text" id="new-ao-nama" placeholder="Misal: DHENDY" class="w-full px-3 py-2 text-sm uppercase bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div>
+              <label for="new-ao-username" class="block text-xs font-semibold text-slate-700 mb-1">Username Login AO <span class="text-red-500">*</span></label>
+              <input type="text" id="new-ao-username" placeholder="Misal: dhendy.ao" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div>
+              <label for="new-ao-password" class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-red-500">*</span></label>
+              <input type="text" id="new-ao-password" placeholder="Password login AO..." class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div>
+              <label for="new-ao-ket" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan (Opsional)</label>
+              <input type="text" id="new-ao-ket" placeholder="Misal: AO Kredit Konsumer" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div class="sm:col-span-2 flex justify-end">
+              <button type="button" id="btn-create-ao-user" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Tambah Akun AO</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="ao-users-list" class="space-y-2">
+            <div class="text-xs text-slate-400 text-center py-4">Belum ada akun AO terdaftar.</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-2">
+          <h3 class="text-sm font-bold text-slate-900">Tautan File Terkait</h3>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a id="open-app-ss-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline">
+              <i data-lucide="database" class="w-3.5 h-3.5"></i>
+              <span>Buka DB GARI SLIK</span>
+            </a>
+            <a id="open-target-ss-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Buka Register SLIK Target</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+<script>
+    // -------------------------------------------------------------------------
+    // MASTER USER AKUN AO (KHUSUS ADK)
+    // -------------------------------------------------------------------------
+    function renderAoUsersList() {
+      const container = document.getElementById('ao-users-list');
+      if (!container) return;
+      if (!state.aoUsers.length) {
+        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Belum ada akun AO terdaftar di sheet akun_slip_AO.</div>';
+        return;
+      }
+      container.innerHTML = state.aoUsers.map(u => {
+        const isAktif = String(u.status).toUpperCase() === 'AKTIF';
+        return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">' +
+          '<div class="min-w-0">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="text-xs font-bold text-slate-900">' + escapeHtml(u.namaAo) + '</span>' +
+              '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ' + (isAktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600') + '">' + escapeHtml(u.status) + '</span>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-500 font-mono">User: ' + escapeHtml(u.username) + ' • ' + escapeHtml(u.keterangan || 'AO') + '</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5">' +
+            '<button type="button" class="btn-toggle-ao-status px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ' + (isAktif ? 'bg-amber-50 text-amber-800 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100') + '" data-row="' + u.rowIndex + '" data-next="' + (isAktif ? 'NON-AKTIF' : 'AKTIF') + '">' + (isAktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
+            '<button type="button" class="btn-delete-ao-user p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700" data-row="' + u.rowIndex + '" data-name="' + escapeHtml(u.namaAo) + '" title="Hapus Akun AO"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+  function initSlikPengaturan() {
+      bindEl('btn-create-ao-user', 'click', async () => {
+        const namaAo = document.getElementById('new-ao-nama').value.trim().toUpperCase();
+        const username = document.getElementById('new-ao-username').value.trim();
+        const password = document.getElementById('new-ao-password').value.trim();
+        const keterangan = document.getElementById('new-ao-ket').value.trim();
+        if (!namaAo || !username || !password) {
+          showToast('Nama AO, Username, dan Password wajib diisi.', 'warning');
+          return;
+        }
+        if (IS_APPS_SCRIPT) {
+          try {
+            state.aoUsers = await runGas('createAoUser', { namaAo, username, password, keterangan });
+            document.getElementById('new-ao-nama').value = '';
+            document.getElementById('new-ao-username').value = '';
+            document.getElementById('new-ao-password').value = '';
+            document.getElementById('new-ao-ket').value = '';
+            renderAoUsersList();
+            showToast('Akun AO "' + namaAo + '" berhasil ditambahkan ke sheet akun_slip_AO.', 'success');
+          } catch (err) {
+            showToast('Gagal menambah akun AO: ' + err.message, 'error');
+          }
+        }
+      });
+
+      bindEl('ao-users-list', 'click', async (e) => {
+        const toggleBtn = e.target.closest('.btn-toggle-ao-status');
+        if (toggleBtn && IS_APPS_SCRIPT) {
+          try {
+            state.aoUsers = await runGas('toggleAoUserStatus', Number(toggleBtn.dataset.row), toggleBtn.dataset.next);
+            renderAoUsersList();
+            showToast('Status akun AO diperbarui.', 'info');
+          } catch (err) {
+            showToast('Gagal ubah status AO: ' + err.message, 'error');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('.btn-delete-ao-user');
+        if (delBtn && IS_APPS_SCRIPT) {
+          const okDel = await showProModal({
+            variant: 'warning',
+            title: 'Hapus Akun AO?',
+            message: 'Akun AO "' + delBtn.dataset.name + '" akan dihapus dari sheet akun_slip_AO dan tidak dapat login kembali.',
+            confirmText: 'Ya, Hapus Akun',
+            cancelText: 'Batal'
+          });
+          if (!okDel) return;
+          try {
+            state.aoUsers = await runGas('deleteAoUser', Number(delBtn.dataset.row));
+            renderAoUsersList();
+            showToast('Akun AO dihapus.', 'info');
+          } catch (err) {
+            showToast('Gagal hapus akun AO: ' + err.message, 'error');
+          }
+        }
+      });
+
+      bindEl('btn-save-settings', 'click', async () => {
+        const targetSs = document.getElementById('input-target-ss').value.trim();
+        const serverKey = document.getElementById('input-server-key').value.trim();
+        const maxVal = document.getElementById('input-max-storage-val').value.trim();
+        const maxUnit = document.getElementById('select-max-storage-unit').value;
+        if (IS_APPS_SCRIPT) {
+          try {
+            const data = await runGas('updateAppSettings', targetSs, serverKey || null, maxVal === '' ? '0' : maxVal, maxUnit);
+            applyBootstrapResponse(data);
+            document.getElementById('input-server-key').value = '';
+            showToast('Pengaturan, koneksi spreadsheet, & batas penyimpanan disimpan.', 'success');
+          } catch (err) {
+            showToast('Gagal menyimpan: ' + err.message, 'error');
+          }
+        } else {
+          showToast('Pengaturan disimpan di mode preview.', 'info');
+        }
+      });
+  }
+</script>
