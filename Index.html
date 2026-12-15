@@ -78,7 +78,7 @@
       </form>
 
       <div class="text-[11px] text-slate-400 text-center pt-2 border-t border-slate-100">
-        Akses user terhubung dengan database user resmi cabang.
+        Mendukung login akun <strong>ADK</strong> &amp; akun <strong>AO</strong> resmi cabang.
       </div>
     </div>
   </section>
@@ -138,20 +138,20 @@
 
       <!-- Navigation Tabs (Urutan: 1. Scan & Input, 2. Riwayat, 3. Rekap SLIK, 4. Pengaturan) -->
       <div class="max-w-6xl mx-auto px-4 pb-2.5">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl">
-          <button type="button" data-tab="input" class="nav-tab tab-active py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+        <div id="nav-tabs-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl">
+          <button type="button" data-tab="input" id="nav-tab-input" class="nav-tab tab-active py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
             <i data-lucide="camera" class="w-4 h-4 shrink-0"></i>
             <span class="truncate">Scan &amp; Input</span>
           </button>
-          <button type="button" data-tab="history" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          <button type="button" data-tab="history" id="nav-tab-history" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
             <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
             <span class="truncate">Riwayat (<span id="history-count">0</span>)</span>
           </button>
-          <button type="button" data-tab="rekap" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          <button type="button" data-tab="rekap" id="nav-tab-rekap" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
             <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
             <span class="truncate">Rekap SLIK (iDeb)</span>
           </button>
-          <button type="button" data-tab="setup" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          <button type="button" data-tab="setup" id="nav-tab-setup" class="nav-tab text-slate-600 py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
             <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
             <span class="truncate">Pengaturan</span>
           </button>
@@ -169,7 +169,7 @@
       <!-- ================================================================= -->
       <section id="tab-history" class="hidden space-y-5">
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div id="drive-monitor-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
               <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -210,8 +210,8 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">Riwayat &amp; Preview Lampiran KTP</h2>
-              <p class="text-xs text-slate-500">Klik thumbnail foto untuk memperbesar atau hapus permanen dari Google Drive.</p>
+              <h2 class="text-sm font-bold text-slate-900">Riwayat Pengajuan &amp; Status SLIK</h2>
+              <p class="text-xs text-slate-500">Pantau status <strong class="text-amber-700">BELUM DISLIK</strong> / <strong class="text-emerald-700">SUDAH DISLIK</strong> serta info pasangan suami-istri.</p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <input type="text" id="db-search-input" placeholder="Cari nama, NIK, atau AO..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 w-44 sm:w-52" />
@@ -230,7 +230,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 3: REKAP SLIK (iDeb) ANALYZER (TERINTEGRASI DARI SLIK REKAP)  -->
+      <!-- TAB 3: REKAP SLIK (iDeb) ANALYZER (KHUSUS ADK)                    -->
       <!-- ================================================================= -->
       <section id="tab-rekap" class="hidden space-y-3">
         <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-sm flex items-center justify-between flex-wrap gap-2">
@@ -244,7 +244,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- TAB 4: PENGATURAN TARGET SPREADSHEET, AI & BATAS PENYIMPANAN      -->
+      <!-- TAB 4: PENGATURAN TARGET SPREADSHEET, SERVER, PENYIMPANAN & AKUN AO -->
       <!-- ================================================================= -->
       <section id="tab-setup" class="hidden space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
@@ -254,7 +254,7 @@
               Integrasi Spreadsheet, Ardinaka Server &amp; Penyimpanan
             </h2>
             <p class="text-xs text-slate-500 mt-1">
-              Atur spreadsheet tujuan, Kunci Akses AI (rotasi otomatis multi-model Gemini), dan batas maksimal penyimpanan lampiran foto KTP.
+              Atur spreadsheet tujuan default (untuk semua akun AO), Kunci Akses Ardinaka Digital Server, dan batas maksimal penyimpanan lampiran foto KTP.
             </p>
           </div>
 
@@ -264,7 +264,7 @@
           </div>
 
           <div>
-            <label for="input-server-key" class="block text-xs font-semibold text-slate-700 mb-1">Kunci Akses Ardinaka Digital Server (Gemini API Key)</label>
+            <label for="input-server-key" class="block text-xs font-semibold text-slate-700 mb-1">Kunci Akses Ardinaka Digital Server</label>
             <input type="password" id="input-server-key" placeholder="Masukkan kunci akses server (kosongkan jika tidak diubah)..." class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white" />
           </div>
 
@@ -283,6 +283,48 @@
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span id="server-key-status" class="text-xs font-medium text-slate-500">Status Server: Mode Lokal</span>
             <button type="button" id="btn-save-settings" class="py-2.5 px-5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Simpan &amp; Sinkronkan</button>
+          </div>
+        </div>
+
+        <!-- MASTER USER AKUN AO (SHEET akun_slip_AO) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-red-600"></i>
+              Master User Akun AO (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">akun_slip_AO</code>)
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Tambahkan akun login khusus Account Officer (AO). Data tersimpan di sheet <code class="bg-slate-100 px-1 rounded">akun_slip_AO</code> pada spreadsheet login yang sama.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <label for="new-ao-nama" class="block text-xs font-semibold text-slate-700 mb-1">Nama AO <span class="text-red-500">*</span></label>
+              <input type="text" id="new-ao-nama" placeholder="Misal: DHENDY" class="w-full px-3 py-2 text-sm uppercase bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div>
+              <label for="new-ao-username" class="block text-xs font-semibold text-slate-700 mb-1">Username Login AO <span class="text-red-500">*</span></label>
+              <input type="text" id="new-ao-username" placeholder="Misal: dhendy.ao" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div>
+              <label for="new-ao-password" class="block text-xs font-semibold text-slate-700 mb-1">Password <span class="text-red-500">*</span></label>
+              <input type="text" id="new-ao-password" placeholder="Password login AO..." class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div>
+              <label for="new-ao-ket" class="block text-xs font-semibold text-slate-700 mb-1">Keterangan (Opsional)</label>
+              <input type="text" id="new-ao-ket" placeholder="Misal: AO Kredit Konsumer" class="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500" />
+            </div>
+            <div class="sm:col-span-2 flex justify-end">
+              <button type="button" id="btn-create-ao-user" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                <span>Tambah Akun AO</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="ao-users-list" class="space-y-2">
+            <div class="text-xs text-slate-400 text-center py-4">Belum ada akun AO terdaftar.</div>
           </div>
         </div>
 
@@ -306,7 +348,7 @@
 
   <script>
     // =========================================================================
-    // INDEX SHELL: LOGIN, NAVIGASI TAB, BOOTSTRAP, RIWAYAT & PENGATURAN
+    // INDEX SHELL: LOGIN (ADK & AO), NAVIGASI TAB, BOOTSTRAP, RIWAYAT & SETUP
     // =========================================================================
     const IS_APPS_SCRIPT = typeof google !== 'undefined' && google.script && google.script.run;
 
@@ -325,9 +367,11 @@
         sheets: []
       },
       selectedSheetName: '',
+      noRegMode: 'AO',
       nextNomor: 2452,
       lastRow: 3,
       customAos: [],
+      aoUsers: [],
       ignoredNewAo: '',
       hasServerKey: false,
       storageSettings: {
@@ -339,9 +383,15 @@
       driveQuota: null,
       dbRecords: [],
       localHistory: [],
+      maritalMode: 'MENIKAH',
+      draftDebitur: null,
       draftKtpItems: [],
       ktpItems: []
     };
+
+    function isAdkUser() {
+      return !state.currentUser || state.currentUser.userType !== 'AO';
+    }
 
     function bindEl(id, evt, handler) {
       const el = document.getElementById(id);
@@ -371,7 +421,7 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 4000);
+      }, 4500);
     }
 
     function escapeHtml(str) {
@@ -399,7 +449,14 @@
           state.currentUser = res.user;
         } else {
           if (!uname || !pass) throw new Error('Username dan Password wajib diisi.');
-          state.currentUser = { userId: 'PREVIEW', namaUser: uname.toUpperCase(), username: uname, role: 'STAFF' };
+          const isAo = uname.toLowerCase().includes('ao');
+          state.currentUser = {
+            userId: 'PREVIEW',
+            namaUser: uname.toUpperCase(),
+            username: uname,
+            role: isAo ? 'AO' : 'ADK',
+            userType: isAo ? 'AO' : 'ADK'
+          };
         }
         try { sessionStorage.setItem('gari_slik_user', JSON.stringify(state.currentUser)); } catch (err) {}
         enterAppView();
@@ -411,10 +468,43 @@
       }
     }
 
+    function applyRoleAccessUi() {
+      const adk = isAdkUser();
+      const navGrid = document.getElementById('nav-tabs-grid');
+      const rekapTab = document.getElementById('nav-tab-rekap');
+      const setupTab = document.getElementById('nav-tab-setup');
+      const driveMon = document.getElementById('drive-monitor-card');
+
+      if (rekapTab) rekapTab.classList.toggle('hidden', !adk);
+      if (setupTab) setupTab.classList.toggle('hidden', !adk);
+      if (driveMon) driveMon.classList.toggle('hidden', !adk);
+      if (navGrid) {
+        navGrid.className = adk
+          ? 'grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl'
+          : 'grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-xl';
+      }
+
+      // Di tab input: untuk role AO, Target Sheet tampil sebagai info default dari ADK (read-only)
+      const selSheet = document.getElementById('select-target-sheet');
+      const btnNewSheet = document.getElementById('btn-open-new-sheet-modal');
+      const sheetRoleHint = document.getElementById('sheet-role-hint');
+      if (selSheet) selSheet.disabled = !adk;
+      if (btnNewSheet) btnNewSheet.classList.toggle('hidden', !adk);
+      if (sheetRoleHint) sheetRoleHint.classList.toggle('hidden', adk);
+
+      // Isi otomatis Nama AO jika login sebagai AO
+      const aoInput = document.getElementById('input-ao');
+      if (aoInput && !adk && state.currentUser && state.currentUser.namaUser) {
+        aoInput.value = state.currentUser.namaUser.toUpperCase();
+      }
+    }
+
     function enterAppView() {
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
       document.getElementById('user-info-subtitle').textContent = state.currentUser.namaUser + ' (' + state.currentUser.role + ')';
+      applyRoleAccessUi();
+      switchTab('input');
       loadFromAppsScript(true);
     }
 
@@ -438,7 +528,7 @@
           targetName: 'REGISTER SLIK 2025 & 2026',
           targetUrl: '',
           errorMsg: '',
-          sheets: [{ name: 'DESEMBER', gid: 1297661104, lastRow: 2454, lastNomor: 2451 }]
+          sheets: [{ name: 'DESEMBER', gid: 1297661104, lastRow: 2454, lastNomor: 2451, noRegMode: 'AO' }]
         };
         state.selectedSheetName = 'DESEMBER';
         applyBootstrapToUi();
@@ -446,7 +536,8 @@
       }
 
       try {
-        const data = await runGas('getAppBootstrapData');
+        const uType = state.currentUser ? (state.currentUser.userType || 'ADK') : 'ADK';
+        const data = await runGas('getAppBootstrapData', uType);
         applyBootstrapResponse(data);
         if (!silent) showToast('Data GARI SLIK & Target Spreadsheet diperbarui.', 'success');
       } catch (err) {
@@ -460,6 +551,7 @@
       state.targetInfo = data.targetInfo || state.targetInfo;
       state.dbRecords = data.dbRecords || [];
       state.customAos = Array.isArray(data.customAos) ? data.customAos : [];
+      state.aoUsers = Array.isArray(data.aoUsers) ? data.aoUsers : [];
       state.driveQuota = data.driveQuota || null;
       state.hasServerKey = Boolean(data.hasServerKey);
       state.storageSettings = data.storageSettings || state.storageSettings;
@@ -510,8 +602,10 @@
       if (typeof renderAoChips === 'function') renderAoChips();
       if (typeof syncSheetSelectionInfo === 'function') syncSheetSelectionInfo();
       if (typeof renderSheetSelector === 'function') renderSheetSelector();
+      renderAoUsersList();
       renderHistoryMonitor();
       updateBadges();
+      applyRoleAccessUi();
     }
 
     function updateBadges() {
@@ -532,8 +626,8 @@
       const ocrPill = document.getElementById('ocr-mode-pill');
       const keyStatus = document.getElementById('server-key-status');
       if (state.hasServerKey) {
-        if (ocrPill) { ocrPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200'; ocrPill.textContent = 'Ardinaka Digital Server: Multi-Model Aktif'; }
-        if (keyStatus) { keyStatus.textContent = 'Status Server: Aktif (Rotasi Multi-Model Gemini)'; keyStatus.className = 'text-xs font-semibold text-emerald-700'; }
+        if (ocrPill) { ocrPill.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200'; ocrPill.textContent = 'Ardinaka Digital Server: Aktif'; }
+        if (keyStatus) { keyStatus.textContent = 'Status Server: Aktif (Tersimpan aman di Script Properties)'; keyStatus.className = 'text-xs font-semibold text-emerald-700'; }
       } else {
         if (ocrPill) { ocrPill.className = 'text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600'; ocrPill.textContent = 'Ardinaka Digital Server: Mode Lokal'; }
         if (keyStatus) { keyStatus.textContent = 'Status Server: Belum diatur (Memakai Mode Lokal)'; keyStatus.className = 'text-xs font-medium text-slate-500'; }
@@ -563,6 +657,9 @@
     }
 
     function switchTab(tabName) {
+      if (!isAdkUser() && (tabName === 'rekap' || tabName === 'setup')) {
+        tabName = 'input';
+      }
       state.activeTab = tabName;
       ['input', 'history', 'rekap', 'setup'].forEach(t => {
         const el = document.getElementById('tab-' + t);
@@ -583,6 +680,35 @@
         mainEl.classList.remove('max-w-7xl');
         mainEl.classList.add('max-w-4xl');
       }
+    }
+
+    // -------------------------------------------------------------------------
+    // MASTER USER AKUN AO (KHUSUS ADK)
+    // -------------------------------------------------------------------------
+    function renderAoUsersList() {
+      const container = document.getElementById('ao-users-list');
+      if (!container) return;
+      if (!state.aoUsers.length) {
+        container.innerHTML = '<div class="text-xs text-slate-400 text-center py-4">Belum ada akun AO terdaftar di sheet akun_slip_AO.</div>';
+        return;
+      }
+      container.innerHTML = state.aoUsers.map(u => {
+        const isAktif = String(u.status).toUpperCase() === 'AKTIF';
+        return '<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">' +
+          '<div class="min-w-0">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="text-xs font-bold text-slate-900">' + escapeHtml(u.namaAo) + '</span>' +
+              '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ' + (isAktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-200 text-slate-600') + '">' + escapeHtml(u.status) + '</span>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-500 font-mono">User: ' + escapeHtml(u.username) + ' • ' + escapeHtml(u.keterangan || 'AO') + '</p>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5">' +
+            '<button type="button" class="btn-toggle-ao-status px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ' + (isAktif ? 'bg-amber-50 text-amber-800 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100') + '" data-row="' + u.rowIndex + '" data-next="' + (isAktif ? 'NON-AKTIF' : 'AKTIF') + '">' + (isAktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
+            '<button type="button" class="btn-delete-ao-user p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700" data-row="' + u.rowIndex + '" data-name="' + escapeHtml(u.namaAo) + '" title="Hapus Akun AO"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     // -------------------------------------------------------------------------
@@ -622,7 +748,7 @@
       const searchEl = document.getElementById('db-search-input');
       const query = (searchEl ? searchEl.value : '').trim().toUpperCase();
       const filtered = listSource.filter(r =>
-        !query || (r.nama || '').toUpperCase().includes(query) || (r.nik || '').includes(query) || (r.namaAo || '').toUpperCase().includes(query)
+        !query || (r.nama || '').toUpperCase().includes(query) || (r.nik || '').includes(query) || (r.namaAo || '').toUpperCase().includes(query) || (r.ketPasangan || '').toUpperCase().includes(query)
       );
 
       const container = document.getElementById('db-list-container');
@@ -632,12 +758,19 @@
         return;
       }
 
+      const adk = isAdkUser();
       container.innerHTML = filtered.map(r => {
         const isDriveActive = r.status === 'AKTIF' && r.fileId;
         const thumbUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w400') : (r.previewThumb || '');
         const fullUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w1200') : (r.previewThumb || '');
+        const slikDone = String(r.statusSlik || '').toUpperCase() === 'SUDAH DISLIK';
+
+        const slikBadge = slikDone
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">SUDAH DISLIK</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">BELUM DISLIK</span>';
+
         const statusBadge = r.status === 'AKTIF'
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Foto Aktif</span>'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Foto Aktif</span>'
           : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">' + escapeHtml(r.status || 'LOKAL') + '</span>';
 
         const thumbBlock = thumbUrl
@@ -648,23 +781,29 @@
           ? '<button type="button" class="btn-preview-ktp px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span></button>'
           : '';
 
-        const delBtn = isDriveActive && IS_APPS_SCRIPT
+        const markSlikBtn = adk && !slikDone && IS_APPS_SCRIPT
+          ? '<button type="button" class="btn-mark-slik-done px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1" data-row-index="' + r.rowIndex + '" data-sheet="' + escapeHtml(r.sheetName || '') + '" data-target-row="' + (r.targetRow || 0) + '" data-target-ss="' + escapeHtml(r.targetSsId || '') + '"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span>Sudah Di-SLIK</span></button>'
+          : '';
+
+        const delBtn = adk && isDriveActive && IS_APPS_SCRIPT
           ? '<button type="button" class="btn-delete-drive-file px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1" data-file-id="' + escapeHtml(r.fileId) + '" data-row-index="' + r.rowIndex + '"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Permanen</span></button>'
           : '';
 
         return '<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
           '<div class="flex items-center gap-3 min-w-0">' + thumbBlock +
             '<div class="space-y-0.5 min-w-0">' +
-              '<div class="flex items-center gap-2 flex-wrap">' +
+              '<div class="flex items-center gap-1.5 flex-wrap">' +
                 '<span class="text-xs font-bold text-slate-900">' + escapeHtml(r.nama) + '</span>' +
+                slikBadge +
                 statusBadge +
                 '<span class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">' + escapeHtml(r.sheetName || state.selectedSheetName) + '</span>' +
               '</div>' +
+              (r.ketPasangan ? '<p class="text-[11px] font-semibold text-indigo-700">' + escapeHtml(r.ketPasangan) + '</p>' : '') +
               '<p class="text-xs text-slate-600 font-mono">NIK: ' + escapeHtml(r.nik) + ' • AO: <strong>' + escapeHtml(r.namaAo) + '</strong> (' + escapeHtml(r.operator || '-') + ')</p>' +
               '<p class="text-[11px] text-slate-400 font-mono truncate">' + escapeHtml(r.noRegister || '') + ' • ' + escapeHtml(r.timestamp || '') + '</p>' +
             '</div>' +
           '</div>' +
-          '<div class="flex items-center gap-2 shrink-0 flex-wrap">' + previewBtn + delBtn + '</div>' +
+          '<div class="flex items-center gap-2 shrink-0 flex-wrap">' + markSlikBtn + previewBtn + delBtn + '</div>' +
         '</div>';
       }).join('');
       if (window.lucide) lucide.createIcons();
@@ -687,8 +826,8 @@
     function exportCsv() {
       const list = IS_APPS_SCRIPT ? state.dbRecords : state.localHistory;
       if (!list.length) { showToast('Belum ada data untuk diunduh.', 'warning'); return; }
-      const headers = ['TIMESTAMP', 'OPERATOR', 'SHEET', 'NO REGISTER', 'NAMA AO', 'NIK', 'NAMA', 'LINK LAMPIRAN', 'STATUS'];
-      const rows = list.map(r => [r.timestamp, r.operator, r.sheetName, r.noRegister, r.namaAo, "'" + r.nik, r.nama, r.fileUrl || '-', r.status]
+      const headers = ['TIMESTAMP', 'OPERATOR', 'SHEET', 'NO REGISTER', 'NAMA AO', 'NIK', 'NAMA', 'KETERANGAN PASANGAN', 'STATUS SLIK', 'LINK LAMPIRAN', 'STATUS FOTO'];
+      const rows = list.map(r => [r.timestamp, r.operator, r.sheetName, r.noRegister, r.namaAo, "'" + r.nik, r.nama, r.ketPasangan || '', r.statusSlik || 'BELUM DISLIK', r.fileUrl || '-', r.status]
         .map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(','));
       const csv = [headers.join(','), ...rows].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -729,9 +868,73 @@
       bindEl('db-search-input', 'input', renderHistoryMonitor);
       bindEl('btn-export-csv', 'click', exportCsv);
 
-      bindEl('db-list-container', 'click', (e) => {
+      bindEl('db-list-container', 'click', async (e) => {
         const delBtn = e.target.closest('.btn-delete-drive-file');
-        if (delBtn) handleDeleteDriveFile(delBtn.dataset.fileId, delBtn.dataset.rowIndex);
+        if (delBtn) {
+          handleDeleteDriveFile(delBtn.dataset.fileId, delBtn.dataset.rowIndex);
+          return;
+        }
+        const markBtn = e.target.closest('.btn-mark-slik-done');
+        if (markBtn) {
+          try {
+            markBtn.disabled = true;
+            await runGas('markSlikCompleted', Number(markBtn.dataset.rowIndex), markBtn.dataset.sheet, Number(markBtn.dataset.targetRow), markBtn.dataset.targetSs);
+            showToast('Status diubah menjadi SUDAH DISLIK pada DB & Register Spreadsheet.', 'success');
+            await loadFromAppsScript(true);
+          } catch (err) {
+            showToast('Gagal update status SLIK: ' + err.message, 'error');
+            markBtn.disabled = false;
+          }
+        }
+      });
+
+      bindEl('btn-create-ao-user', 'click', async () => {
+        const namaAo = document.getElementById('new-ao-nama').value.trim().toUpperCase();
+        const username = document.getElementById('new-ao-username').value.trim();
+        const password = document.getElementById('new-ao-password').value.trim();
+        const keterangan = document.getElementById('new-ao-ket').value.trim();
+        if (!namaAo || !username || !password) {
+          showToast('Nama AO, Username, dan Password wajib diisi.', 'warning');
+          return;
+        }
+        if (IS_APPS_SCRIPT) {
+          try {
+            state.aoUsers = await runGas('createAoUser', { namaAo, username, password, keterangan });
+            document.getElementById('new-ao-nama').value = '';
+            document.getElementById('new-ao-username').value = '';
+            document.getElementById('new-ao-password').value = '';
+            document.getElementById('new-ao-ket').value = '';
+            renderAoUsersList();
+            showToast('Akun AO "' + namaAo + '" berhasil ditambahkan ke sheet akun_slip_AO.', 'success');
+          } catch (err) {
+            showToast('Gagal menambah akun AO: ' + err.message, 'error');
+          }
+        }
+      });
+
+      bindEl('ao-users-list', 'click', async (e) => {
+        const toggleBtn = e.target.closest('.btn-toggle-ao-status');
+        if (toggleBtn && IS_APPS_SCRIPT) {
+          try {
+            state.aoUsers = await runGas('toggleAoUserStatus', Number(toggleBtn.dataset.row), toggleBtn.dataset.next);
+            renderAoUsersList();
+            showToast('Status akun AO diperbarui.', 'info');
+          } catch (err) {
+            showToast('Gagal ubah status AO: ' + err.message, 'error');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('.btn-delete-ao-user');
+        if (delBtn && IS_APPS_SCRIPT) {
+          if (!confirm('Hapus akun AO "' + delBtn.dataset.name + '" dari sheet akun_slip_AO?')) return;
+          try {
+            state.aoUsers = await runGas('deleteAoUser', Number(delBtn.dataset.row));
+            renderAoUsersList();
+            showToast('Akun AO dihapus.', 'info');
+          } catch (err) {
+            showToast('Gagal hapus akun AO: ' + err.message, 'error');
+          }
+        }
       });
 
       bindEl('btn-save-settings', 'click', async () => {

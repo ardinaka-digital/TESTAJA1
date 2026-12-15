@@ -1,11 +1,12 @@
 // ============================================================================
 // GARI SLIK — FULL GOOGLE APPS SCRIPT (Code.gs)
 // Spreadsheet Aplikasi : GARI SLIK (DB_MONITORING & Pengaturan)
-// Spreadsheet Login    : 1W1-NRQdacfBkkXUjxsO3BK286MDz7HNJD0JDgOegRDs
-// Spreadsheet Target   : 1bvz4zzV6Bz--gX2Mfs1m8PbVX7j6XeSB (bisa diganti di UI)
+// Spreadsheet Login    : 1W1-NRQdacfBkkXUjxsO3BK286MDz7HNJD0JDgOegRDs (Sheet 1: ADK, Sheet 'akun_slip_AO': AO)
+// Spreadsheet Target   : 1bvz4zzV6Bz--gX2Mfs1m8PbVX7j6XeSB (bisa diganti di UI oleh ADK)
 // ============================================================================
 
 const LOGIN_SPREADSHEET_ID = '1W1-NRQdacfBkkXUjxsO3BK286MDz7HNJD0JDgOegRDs';
+const AO_USER_SHEET_NAME = 'akun_slip_AO';
 const DEFAULT_TARGET_SS_ID = '1bvz4zzV6Bz--gX2Mfs1m8PbVX7j6XeSB';
 const DEFAULT_TARGET_GID = 1297661104;
 const FOLDER_LAMPIRAN = 'GARI_SLIK_LAMPIRAN_KTP';
@@ -17,7 +18,7 @@ const PROP_MAX_STORAGE_MB = 'MAX_STORAGE_MB';
 const PROP_MAX_STORAGE_INPUT = 'MAX_STORAGE_INPUT';
 const PROP_MAX_STORAGE_UNIT = 'MAX_STORAGE_UNIT';
 
-// Daftar model Gemini Vision mumpuni untuk rotasi otomatis jika limit/error
+// Daftar model Vision mumpuni untuk rotasi otomatis jika limit/error
 const GEMINI_OCR_MODELS = [
   'gemini-3.5-flash-lite',
   'gemini-3.6-flash',
@@ -38,7 +39,7 @@ function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }
 
-// 1. AUTENTIKASI LOGIN DARI SPREADSHEET USER
+// 1. AUTENTIKASI LOGIN (SHEET 1: AKUN ADK, SHEET 'akun_slip_AO': AKUN AO)
 function loginUser(username, password) {
   const uname = String(username || '').trim();
   const pass = String(password || '').trim();
@@ -47,34 +48,149 @@ function loginUser(username, password) {
   }
 
   const loginSs = SpreadsheetApp.openById(LOGIN_SPREADSHEET_ID);
-  const sheet = loginSs.getSheets()[0];
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2) throw new Error('Data user di spreadsheet login kosong.');
 
-  const rows = sheet.getRange(2, 1, lastRow - 1, 7).getValues();
-  for (let i = 0; i < rows.length; i++) {
-    const [userId, namaUser, colUsername, colPassword, roleAccess, statusAkun, keterangan] = rows[i];
-    if (String(colUsername).trim() === uname && String(colPassword).trim() === pass) {
-      if (String(statusAkun).trim().toLowerCase() !== 'aktif') {
-        throw new Error('Akun Anda berstatus non-aktif (' + statusAkun + ').');
-      }
-      return {
-        status: 'ok',
-        user: {
-          userId: String(userId).trim(),
-          namaUser: String(namaUser).trim(),
-          username: String(colUsername).trim(),
-          role: String(roleAccess).trim(),
-          keterangan: String(keterangan).trim()
+  // Cek Sheet 1 (Master User ADK: Ardan, Fahmi, Dedy, dll.)
+  const adkSheet = loginSs.getSheets()[0];
+  const adkLast = adkSheet.getLastRow();
+  if (adkLast >= 2) {
+    const rows = adkSheet.getRange(2, 1, adkLast - 1, 7).getValues();
+    for (let i = 0; i < rows.length; i++) {
+      const [userId, namaUser, colUsername, colPassword, roleAccess, statusAkun, keterangan] = rows[i];
+      if (String(colUsername).trim().toLowerCase() === uname.toLowerCase() && String(colPassword).trim() === pass) {
+        if (String(statusAkun).trim().toLowerCase() !== 'aktif') {
+          throw new Error('Akun Anda berstatus non-aktif (' + statusAkun + ').');
         }
-      };
+        return {
+          status: 'ok',
+          user: {
+            userId: String(userId).trim(),
+            namaUser: String(namaUser).trim(),
+            username: String(colUsername).trim(),
+            role: String(roleAccess || 'ADK').trim().toUpperCase(),
+            userType: 'ADK',
+            keterangan: String(keterangan || '').trim()
+          }
+        };
+      }
     }
   }
+
+  // Cek Sheet 'akun_slip_AO' (Master User AO)
+  const aoSheet = getOrCreateAoUserSheet_(loginSs);
+  const aoLast = aoSheet.getLastRow();
+  if (aoLast >= 2) {
+    const aoRows = aoSheet.getRange(2, 1, aoLast - 1, 7).getValues();
+    for (let j = 0; j < aoRows.length; j++) {
+      const [userId, namaAo, colUsername, colPassword, roleAccess, statusAkun, keterangan] = aoRows[j];
+      if (String(colUsername).trim().toLowerCase() === uname.toLowerCase() && String(colPassword).trim() === pass) {
+        if (String(statusAkun).trim().toLowerCase() !== 'aktif') {
+          throw new Error('Akun AO Anda berstatus non-aktif (' + statusAkun + '). Hubungi ADK.');
+        }
+        return {
+          status: 'ok',
+          user: {
+            userId: String(userId).trim(),
+            namaUser: String(namaAo).trim(),
+            username: String(colUsername).trim(),
+            role: 'AO',
+            userType: 'AO',
+            keterangan: String(keterangan || '').trim()
+          }
+        };
+      }
+    }
+  }
+
   throw new Error('Username atau Password tidak sesuai.');
 }
 
-// 2. BOOTSTRAP DATA: GARI SLIK DB + TARGET REGISTER SLIK SHEETS + CUSTOM AO + STORAGE
-function getAppBootstrapData() {
+// 1B. MASTER USER AO (KHUSUS AKUN ADK DI TAB PENGATURAN)
+function getOrCreateAoUserSheet_(loginSs) {
+  const ss = loginSs || SpreadsheetApp.openById(LOGIN_SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(AO_USER_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(AO_USER_SHEET_NAME);
+    sheet.getRange(1, 1, 1, 7).setValues([[
+      'USER ID', 'NAMA AO', 'USERNAME', 'PASSWORD', 'ROLE', 'STATUS', 'KETERANGAN'
+    ]]).setFontWeight('bold').setBackground('#fee2e2');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function listAoUsers() {
+  const sheet = getOrCreateAoUserSheet_();
+  const last = sheet.getLastRow();
+  if (last < 2) return [];
+  const rows = sheet.getRange(2, 1, last - 1, 7).getValues();
+  return rows
+    .map((r, idx) => ({
+      rowIndex: idx + 2,
+      userId: String(r[0] || '').trim(),
+      namaAo: String(r[1] || '').trim(),
+      username: String(r[2] || '').trim(),
+      role: String(r[4] || 'AO').trim(),
+      status: String(r[5] || 'AKTIF').trim(),
+      keterangan: String(r[6] || '').trim()
+    }))
+    .filter(u => u.username !== '');
+}
+
+function createAoUser(payload) {
+  const namaAo = String(payload.namaAo || '').trim().toUpperCase();
+  const username = String(payload.username || '').trim();
+  const password = String(payload.password || '').trim();
+  const status = String(payload.status || 'AKTIF').trim().toUpperCase();
+  const keterangan = String(payload.keterangan || 'Akun AO').trim();
+
+  if (!namaAo || !username || !password) {
+    throw new Error('Nama AO, Username, dan Password wajib diisi.');
+  }
+
+  const loginSs = SpreadsheetApp.openById(LOGIN_SPREADSHEET_ID);
+  const aoSheet = getOrCreateAoUserSheet_(loginSs);
+
+  // Cek duplikat username di Sheet 1 maupun akun_slip_AO
+  const existing = listAoUsers();
+  if (existing.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+    throw new Error('Username "' + username + '" sudah terdaftar di akun_slip_AO.');
+  }
+
+  const adkSheet = loginSs.getSheets()[0];
+  const adkLast = adkSheet.getLastRow();
+  if (adkLast >= 2) {
+    const adkUnames = adkSheet.getRange(2, 3, adkLast - 1, 1).getValues();
+    for (let i = 0; i < adkUnames.length; i++) {
+      if (String(adkUnames[i][0]).trim().toLowerCase() === username.toLowerCase()) {
+        throw new Error('Username "' + username + '" sudah dipakai oleh akun ADK.');
+      }
+    }
+  }
+
+  const userId = 'AO-' + Utilities.formatDate(new Date(), 'GMT+7', 'yyMMddHHmmss');
+  aoSheet.appendRow([userId, namaAo, username, password, 'AO', status, keterangan]);
+  return listAoUsers();
+}
+
+function toggleAoUserStatus(rowIndex, newStatus) {
+  const sheet = getOrCreateAoUserSheet_();
+  const rIdx = Number(rowIndex);
+  if (!rIdx || rIdx < 2) throw new Error('Baris user tidak valid.');
+  const st = String(newStatus || 'AKTIF').trim().toUpperCase();
+  sheet.getRange(rIdx, 6).setValue(st);
+  return listAoUsers();
+}
+
+function deleteAoUser(rowIndex) {
+  const sheet = getOrCreateAoUserSheet_();
+  const rIdx = Number(rowIndex);
+  if (!rIdx || rIdx < 2) throw new Error('Baris user tidak valid.');
+  sheet.deleteRow(rIdx);
+  return listAoUsers();
+}
+
+// 2. BOOTSTRAP DATA: GARI SLIK DB + TARGET REGISTER SLIK SHEETS + CUSTOM AO + STORAGE + AO USERS
+function getAppBootstrapData(userType) {
   const appSs = getOrCreateGariSlikAppSs_();
   const props = PropertiesService.getScriptProperties();
   const targetSsId = props.getProperty(PROP_TARGET_SS_ID) || DEFAULT_TARGET_SS_ID;
@@ -92,7 +208,7 @@ function getAppBootstrapData() {
     customAos = [];
   }
 
-  // Hitung total ukuran lampiran AKTIF dari seluruh DB_MONITORING & ambil 100 terbaru
+  // Ambil DB_MONITORING (15 kolom)
   const db = getOrCreateDbSheet_(appSs);
   const dbLast = db.getLastRow();
   let dbRecords = [];
@@ -105,8 +221,8 @@ function getAppBootstrapData() {
       }
     }
 
-    const startRow = Math.max(2, dbLast - 99);
-    const vals = db.getRange(startRow, 1, dbLast - startRow + 1, 11).getValues();
+    const startRow = Math.max(2, dbLast - 149);
+    const vals = db.getRange(startRow, 1, dbLast - startRow + 1, 15).getValues();
     dbRecords = vals.map((r, idx) => ({
       rowIndex: startRow + idx,
       timestamp: String(r[0]),
@@ -119,7 +235,11 @@ function getAppBootstrapData() {
       fileUrl: String(r[7]),
       fileId: String(r[8]),
       sizeKb: Number(r[9]) || 0,
-      status: String(r[10])
+      status: String(r[10]),
+      statusSlik: String(r[11] || 'BELUM DISLIK'),
+      ketPasangan: String(r[12] || ''),
+      targetRow: Number(r[13]) || 0,
+      targetSsId: String(r[14] || targetSsId)
     })).reverse();
   }
 
@@ -151,19 +271,23 @@ function getAppBootstrapData() {
         }
       }
       const lastNomor = currentLastRow > 3 ? (Number(s.getRange(currentLastRow, 1).getValue()) || 0) : 0;
+      const prevFormula = currentLastRow > 3 ? String(s.getRange(currentLastRow, 2).getFormula() || '') : '';
+      const noRegMode = /&\s*F\d+/i.test(prevFormula) ? 'AO_NAMA' : 'AO';
       return {
         name: s.getName(),
         gid: s.getSheetId(),
         lastRow: currentLastRow,
-        lastNomor: lastNomor
+        lastNomor: lastNomor,
+        noRegMode: noRegMode
       };
     });
   } catch (err) {
-    targetInfo.errorMsg = 'Tidak bisa membuka Spreadsheet Target (' + err.message + '). Jika file masih .xlsx, buka di Google Sheets lalu klik File > Simpan sebagai Google Spreadsheet, lalu tempel link barunya di Pengaturan.';
+    targetInfo.errorMsg = 'Tidak bisa membuka Spreadsheet Target (' + err.message + ').';
   }
 
   const usedBytes = DriveApp.getStorageUsed();
   const limitBytes = DriveApp.getStorageLimit();
+  const aoUsers = String(userType || '').toUpperCase() === 'ADK' ? listAoUsers() : [];
 
   return {
     appSsName: appSs.getName(),
@@ -172,6 +296,7 @@ function getAppBootstrapData() {
     targetInfo: targetInfo,
     dbRecords: dbRecords,
     customAos: customAos,
+    aoUsers: aoUsers,
     hasServerKey: hasServerKey,
     storageSettings: {
       maxStorageMb: maxStorageMb,
@@ -233,7 +358,7 @@ function updateAppSettings(targetLinkOrId, serverKey, maxStorageValue, maxStorag
       SpreadsheetApp.openById(cleanId);
       props.setProperty(PROP_TARGET_SS_ID, cleanId);
     } catch (err) {
-      throw new Error('Link/ID Spreadsheet Target tidak valid atau bukan Google Spreadsheet (' + cleanId + '). Pastikan formatnya Google Spreadsheet (bukan .xlsx atau link folder).');
+      throw new Error('Link/ID Spreadsheet Target tidak valid atau bukan Google Spreadsheet (' + cleanId + ').');
     }
   }
   if (serverKey !== null && serverKey !== undefined) {
@@ -253,10 +378,10 @@ function updateAppSettings(targetLinkOrId, serverKey, maxStorageValue, maxStorag
     props.setProperty(PROP_MAX_STORAGE_INPUT, String(numVal));
     props.setProperty(PROP_MAX_STORAGE_UNIT, unit);
   }
-  return getAppBootstrapData();
+  return getAppBootstrapData('ADK');
 }
 
-// 4. PEMBACAAN KTP VIA ARDINAKA DIGITAL SERVER (MULTI-MODEL ROTATION)
+// 4. PEMBACAAN KTP VIA ARDINAKA DIGITAL SERVER (ROTASI MULTI-MODEL OTOMATIS)
 function scanKtpWithServer(base64Data, mimeType) {
   const apiKey = String(PropertiesService.getScriptProperties().getProperty(PROP_SERVER_KEY) || '')
     .trim()
@@ -277,6 +402,7 @@ PERHATIAN KONDISI FOTO:
 - Foto bisa dalam posisi miring atau vertikal/terputar 90 derajat, 180 derajat, atau 270 derajat.
 - Foto bisa berupa fotokopi hitam-putih (B/W), berbayang, kontras rendah, atau foto dari layar HP/monitor (bergaris moire).
 - Validasi silang 16 digit NIK dengan tanggal lahir & jenis kelamin: pada KTP Indonesia, digit ke-7 sampai ke-12 adalah DDMMYY (untuk PEREMPUAN, DD ditambah 40). Pastikan angka 0/6/8/9/1/7 dibaca akurat sesuai validasi silang tersebut.
+- Baca juga field ALAMAT lengkap (Jalan/Perumahan, RT/RW, Kel/Desa, Kecamatan) dan STATUS PERKAWINAN (misal: BELUM KAWIN, KAWIN, CERAI HIDUP, CERAI MATI).
 
 Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
 [
@@ -286,6 +412,8 @@ Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
     "tempatLahir": "KOTA/KABUPATEN HURUF KAPITAL",
     "tglLahir": "DD-MM-YYYY",
     "jenisKelamin": "LAKI-LAKI atau PEREMPUAN",
+    "alamat": "ALAMAT LENGKAP HURUF KAPITAL",
+    "statusPerkawinan": "BELUM KAWIN / KAWIN / CERAI HIDUP / CERAI MATI",
     "ibuKandung": "",
     "npwp": ""
   }
@@ -307,7 +435,6 @@ Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
   const errors = [];
   const triedModels = {};
 
-  // 1. Coba daftar model utama yang mumpuni untuk OCR Vision
   for (let i = 0; i < GEMINI_OCR_MODELS.length; i++) {
     const model = GEMINI_OCR_MODELS[i];
     triedModels[model] = true;
@@ -321,7 +448,6 @@ Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
     errors.push(model + ' (' + attempt.status + '): ' + attempt.error);
   }
 
-  // 2. Jika semua model utama terkena limit/404, cari model lain yang tersedia pada API Key
   const discovered = discoverAvailableGeminiModels_(apiKey);
   for (let j = 0; j < discovered.length; j++) {
     const dynModel = discovered[j];
@@ -334,7 +460,7 @@ Kembalikan HANYA JSON array valid tanpa markdown, dengan format:
     errors.push(dynModel + ' (' + attempt.status + '): ' + attempt.error);
   }
 
-  throw new Error('Semua model AI tidak merespons (' + errors.slice(0, 3).join(' | ') + ')');
+  throw new Error('Ardinaka Digital Server sedang sibuk atau mencapai batas (' + errors.slice(0, 3).join(' | ') + ')');
 }
 
 function tryCallGeminiModel_(modelName, apiKey, requestPayload) {
@@ -377,12 +503,14 @@ function tryCallGeminiModel_(modelName, apiKey, requestPayload) {
       tempatLahir: String(x.tempatLahir || '').toUpperCase().trim(),
       tglLahir: String(x.tglLahir || '').trim(),
       jenisKelamin: String(x.jenisKelamin || '').toUpperCase().includes('PEREMPUAN') ? 'PEREMPUAN' : 'LAKI-LAKI',
+      alamat: String(x.alamat || '').toUpperCase().trim(),
+      statusPerkawinan: String(x.statusPerkawinan || '').toUpperCase().trim(),
       ibuKandung: String(x.ibuKandung || '').toUpperCase().trim(),
       npwp: String(x.npwp || '').trim()
     }));
     return { ok: true, items: items };
   } catch (parseErr) {
-    return { ok: false, fatalAuth: false, status: 200, error: 'Format respons AI tidak valid: ' + parseErr.message };
+    return { ok: false, fatalAuth: false, status: 200, error: 'Format respons server tidak valid: ' + parseErr.message };
   }
 }
 
@@ -410,7 +538,7 @@ function discoverAvailableGeminiModels_(apiKey) {
   }
 }
 
-// 5. BUAT SHEET BARU DI TARGET SPREADSHEET DENGAN TEMPLATE PERSIS LAMPIRAN
+// 5. BUAT SHEET BARU DI TARGET SPREADSHEET DENGAN TEMPLATE PERSIS LAMPIRAN + KOLOM N & O
 function createNewSlikSheet(sheetName) {
   const props = PropertiesService.getScriptProperties();
   const targetSsId = props.getProperty(PROP_TARGET_SS_ID) || DEFAULT_TARGET_SS_ID;
@@ -423,16 +551,17 @@ function createNewSlikSheet(sheetName) {
   const newSheet = targetSs.insertSheet(newName);
 
   // Template Persis Lampiran: Baris 1-3 Dusty Mauve (#d5a6bd), Border Hitam, Bold Centered
-  newSheet.getRange(1, 1, 3, 13).setBackground('#d5a6bd');
+  newSheet.getRange(1, 1, 3, 15).setBackground('#d5a6bd');
   newSheet.getRange(1, 1, 2, 1).setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
-  newSheet.getRange(1, 2, 2, 12).merge().setBorder(true, true, true, true, false, false, '#000000', SpreadsheetApp.BorderStyle.SOLID);
+  newSheet.getRange(1, 2, 2, 14).merge().setBorder(true, true, true, true, false, false, '#000000', SpreadsheetApp.BorderStyle.SOLID);
 
   const headers = [[
     'nomor', 'NO REGISTER', 'tanggal', 'NAMA AO', 'NIK', 'NAMA',
     'IBU KANDUNG', 'JENIS KELAMIN', 'TEMPAT LAHIR', 'TGL LAHIR',
-    'NPWP', 'NAMA AO', 'PERUNTUKAN INFORMASI DEBITUR'
+    'NPWP', 'NAMA AO', 'PERUNTUKAN INFORMASI DEBITUR',
+    'KETERANGAN PASANGAN', 'STATUS SLIK'
   ]];
-  newSheet.getRange(3, 1, 1, 13)
+  newSheet.getRange(3, 1, 1, 15)
     .setValues(headers)
     .setFontWeight('bold')
     .setFontSize(11)
@@ -443,13 +572,13 @@ function createNewSlikSheet(sheetName) {
   newSheet.setRowHeight(3, 28);
   newSheet.setFrozenRows(3);
 
-  const widths = [75, 230, 95, 95, 155, 210, 175, 115, 145, 105, 115, 95, 240];
+  const widths = [75, 230, 95, 95, 155, 210, 175, 115, 145, 105, 115, 95, 240, 230, 140];
   widths.forEach((w, idx) => newSheet.setColumnWidth(idx + 1, w));
 
-  return { name: newSheet.getName(), gid: newSheet.getSheetId(), lastRow: 3, lastNomor: 0 };
+  return { name: newSheet.getName(), gid: newSheet.getSheetId(), lastRow: 3, lastNomor: 0, noRegMode: 'AO' };
 }
 
-// 6. SUBMIT BARIS KE TARGET SPREADSHEET + LAMPIRAN DRIVE + DB_MONITORING GARI SLIK
+// 6. SUBMIT BARIS KE TARGET SPREADSHEET + KOLOM N (PASANGAN) + KOLOM O (BELUM DISLIK) + DRIVE + DB
 function submitSlikRows(payload) {
   const props = PropertiesService.getScriptProperties();
   const targetSsId = props.getProperty(PROP_TARGET_SS_ID) || DEFAULT_TARGET_SS_ID;
@@ -482,7 +611,6 @@ function submitSlikRows(payload) {
     }
   }
 
-  // Simpan Lampiran KTP ke Google Drive (mendukung lampiran per KTP atau shared imageBase64)
   const uploadedCache = {};
   let folder = null;
 
@@ -530,6 +658,19 @@ function submitSlikRows(payload) {
     }
   }
 
+  // Pastikan header Kolom N & O ada jika sheet belum memilikinya
+  if (String(sheet.getRange(3, 14).getValue()).trim() === '') {
+    sheet.getRange(3, 14).setValue('KETERANGAN PASANGAN').setFontWeight('bold').setHorizontalAlignment('center');
+  }
+  if (String(sheet.getRange(3, 15).getValue()).trim() === '') {
+    sheet.getRange(3, 15).setValue('STATUS SLIK').setFontWeight('bold').setHorizontalAlignment('center');
+  }
+
+  const initialLastRow = currentLastRow;
+  const prevFormula = initialLastRow > 3 ? String(sheet.getRange(initialLastRow, 2).getFormula() || '').trim() : '';
+  const hasPrevFormula = prevFormula.startsWith('=');
+  const prevIncludesNama = hasPrevFormula ? /&\s*F\d+/i.test(prevFormula) : false;
+
   let lastNomor = currentLastRow > 3 ? (Number(sheet.getRange(currentLastRow, 1).getValue()) || 0) : 0;
   const nowStr = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM-dd HH:mm:ss');
   const operatorName = String(payload.operator || 'User').trim();
@@ -547,10 +688,17 @@ function submitSlikRows(payload) {
 
     const ao = String(payload.namaAo || '').trim();
     const nama = String(item.nama || '').trim().toUpperCase();
-    const noRegText = '065/BTM/199/KRD/' + lastNomor + '/' + ao + '/' + nama;
-    const formulaNoReg = '="065/BTM/199/KRD/"&A' + targetRow + '&"/"&D' + targetRow + '&"/"&F' + targetRow;
+    const ketPasangan = String(item.ketPasangan || ('SINGLE (DEBITUR: ' + nama + ')')).trim().toUpperCase();
+    const statusSlik = 'BELUM DISLIK';
 
-    const range = sheet.getRange(targetRow, 1, 1, 13);
+    const noRegText = prevIncludesNama
+      ? ('065/BTM/199/KRD/' + lastNomor + '/' + ao + '/' + nama)
+      : ('065/BTM/199/KRD/' + lastNomor + '/' + ao);
+    const formulaNoReg = hasPrevFormula
+      ? prevFormula.replace(new RegExp('(\\$?[A-Z]{1,3})' + initialLastRow + '(?!\\d)', 'g'), '$1' + targetRow)
+      : ('="065/BTM/199/KRD/"&A' + targetRow + '&"/"&D' + targetRow);
+
+    const range = sheet.getRange(targetRow, 1, 1, 15);
     range.setValues([[
       lastNomor,
       formulaNoReg,
@@ -564,9 +712,12 @@ function submitSlikRows(payload) {
       String(item.tglLahir || '').trim(),
       String(item.npwp || '').trim(),
       '=D' + targetRow,
-      String(payload.tujuan || 'PENGAJUAN KREDIT').toUpperCase()
+      String(payload.tujuan || 'PENGAJUAN KREDIT').toUpperCase(),
+      ketPasangan,
+      statusSlik
     ]]);
     range.setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
+    sheet.getRange(targetRow, 15).setBackground('#fef3c7').setFontColor('#92400e').setFontWeight('bold').setHorizontalAlignment('center');
 
     db.appendRow([
       nowStr,
@@ -579,10 +730,14 @@ function submitSlikRows(payload) {
       driveRes.fileUrl,
       driveRes.fileId,
       driveRes.sizeKb,
-      driveRes.fileId ? 'AKTIF' : 'TANPA FOTO'
+      driveRes.fileId ? 'AKTIF' : 'TANPA FOTO',
+      statusSlik,
+      ketPasangan,
+      targetRow,
+      targetSsId
     ]);
 
-    inserted.push({ row: targetRow, nomor: lastNomor, noRegister: noRegText, nama: nama, fileUrl: driveRes.fileUrl });
+    inserted.push({ row: targetRow, nomor: lastNomor, noRegister: noRegText, nama: nama, fileUrl: driveRes.fileUrl, statusSlik: statusSlik });
   });
 
   return {
@@ -593,6 +748,35 @@ function submitSlikRows(payload) {
     fileUrl: lastFileUrl,
     nextNomor: lastNomor + 1
   };
+}
+
+// 6B. TANDAI SUDAH DI-SLIK (KHUSUS AKUN ADK)
+function markSlikCompleted(rowIndex, targetSheetName, targetRowNum, targetSsId) {
+  const appSs = getOrCreateGariSlikAppSs_();
+  const db = getOrCreateDbSheet_(appSs);
+  const rIdx = Number(rowIndex);
+  if (!rIdx || rIdx < 2) throw new Error('Baris riwayat tidak valid.');
+
+  db.getRange(rIdx, 12).setValue('SUDAH DISLIK');
+
+  const tRow = Number(targetRowNum);
+  const ssId = String(targetSsId || PropertiesService.getScriptProperties().getProperty(PROP_TARGET_SS_ID) || DEFAULT_TARGET_SS_ID);
+  if (tRow > 3 && targetSheetName) {
+    try {
+      const targetSs = SpreadsheetApp.openById(ssId);
+      const sheet = targetSs.getSheetByName(String(targetSheetName));
+      if (sheet) {
+        sheet.getRange(tRow, 15)
+          .setValue('SUDAH DISLIK')
+          .setBackground('#d1fae5')
+          .setFontColor('#065f46')
+          .setFontWeight('bold')
+          .setHorizontalAlignment('center');
+      }
+    } catch (e) {}
+  }
+
+  return { status: 'success' };
 }
 
 // 7. HAPUS PERMANEN LAMPIRAN FOTO DI GOOGLE DRIVE (TANPA MASUK SAMPAH)
@@ -650,10 +834,17 @@ function getOrCreateDbSheet_(ss) {
   let db = ss.getSheetByName(DB_SHEET_NAME);
   if (!db) {
     db = ss.insertSheet(DB_SHEET_NAME);
-    db.getRange(1, 1, 1, 11).setValues([[
+    db.getRange(1, 1, 1, 15).setValues([[
       'TIMESTAMP', 'OPERATOR LOGIN', 'SHEET TUJUAN', 'NO REGISTER', 'NAMA AO',
-      'NIK', 'NAMA', 'LINK LAMPIRAN KTP', 'FILE ID', 'UKURAN (KB)', 'STATUS FOTO'
+      'NIK', 'NAMA', 'LINK LAMPIRAN KTP', 'FILE ID', 'UKURAN (KB)', 'STATUS FOTO',
+      'STATUS SLIK', 'KETERANGAN PASANGAN', 'TARGET ROW', 'TARGET SS ID'
     ]]).setFontWeight('bold');
+  } else {
+    if (String(db.getRange(1, 12).getValue()).trim() === '') {
+      db.getRange(1, 12, 1, 4).setValues([[
+        'STATUS SLIK', 'KETERANGAN PASANGAN', 'TARGET ROW', 'TARGET SS ID'
+      ]]).setFontWeight('bold');
+    }
   }
   return db;
 }

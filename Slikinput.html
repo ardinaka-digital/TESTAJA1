@@ -9,28 +9,60 @@
           <p id="target-error-text"></p>
         </div>
 
-        <!-- Step 1: Foto / Upload KTP + Review Luaran KTP di bawahnya -->
+        <!-- Step 1: Status Nikah/Single + Foto / Upload KTP + Review Luaran KTP di bawahnya -->
         <div id="step-upload-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">1</span>
-              Foto / Upload KTP &amp; Mode Crop Fokus
+              <span id="upload-step-title">Status Debitur &amp; Foto / Upload KTP</span>
             </h2>
             <div id="ocr-mode-pill" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
               Ardinaka Digital Server: Mode Lokal
             </div>
           </div>
 
+          <!-- Pilihan Single vs Menikah -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <p class="text-xs font-bold text-slate-700">Status Pengajuan Debitur:</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="cursor-pointer flex items-center gap-2.5 p-2.5 rounded-xl border bg-white hover:border-red-300 transition">
+                <input type="radio" name="marital-mode" value="MENIKAH" checked class="w-4 h-4 accent-red-600" />
+                <div>
+                  <p class="text-xs font-bold text-slate-900">Menikah (Pasangan Suami-Istri)</p>
+                  <p class="text-[11px] text-slate-500">Upload 2 KTP: Debitur &amp; Pasangan</p>
+                </div>
+              </label>
+              <label class="cursor-pointer flex items-center gap-2.5 p-2.5 rounded-xl border bg-white hover:border-red-300 transition">
+                <input type="radio" name="marital-mode" value="SINGLE" class="w-4 h-4 accent-red-600" />
+                <div>
+                  <p class="text-xs font-bold text-slate-900">Single / Belum Menikah</p>
+                  <p class="text-[11px] text-slate-500">Cukup 1 KTP Debitur saja</p>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Banner Tahap Pasangan (Muncul jika Menikah dan KTP Debitur sudah di-OKE-kan) -->
+          <div id="couple-progress-banner" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between flex-wrap gap-2">
+            <div class="space-y-0.5 min-w-0">
+              <p class="text-xs font-bold text-indigo-900">KTP 1 (Debitur) Siap: <span id="couple-debitur-name">-</span></p>
+              <p class="text-[11px] text-indigo-700 truncate" id="couple-debitur-meta">Sekarang silakan foto/upload KTP 2 (Pasangan Suami/Istri).</p>
+            </div>
+            <button type="button" id="btn-cancel-debitur-draft" class="px-2.5 py-1.5 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-[11px] font-semibold">
+              Ganti KTP Debitur
+            </button>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label for="camera-input" class="cursor-pointer flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]">
               <i data-lucide="camera" class="w-5 h-5"></i>
-              <span>Ambil Foto KTP</span>
+              <span id="camera-btn-label">Ambil Foto KTP Debitur</span>
               <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
             </label>
 
             <label for="gallery-input" class="cursor-pointer flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition active:scale-[0.99]">
               <i data-lucide="image-plus" class="w-5 h-5"></i>
-              <span>Pilih dari Galeri</span>
+              <span id="gallery-btn-label">Pilih Galeri KTP Debitur</span>
               <input type="file" id="gallery-input" accept="image/*" multiple class="hidden" />
             </label>
           </div>
@@ -48,7 +80,7 @@
             </div>
             <button type="button" id="btn-add-manual" class="text-xs font-semibold text-red-600 hover:text-red-700 flex items-center gap-1 py-1">
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
-              <span>Tambah Baris Manual</span>
+              <span>Input KTP Manual</span>
             </button>
           </div>
 
@@ -90,9 +122,9 @@
               <div>
                 <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <i data-lucide="scan-text" class="w-4 h-4 text-blue-600"></i>
-                  <span>Review Luaran KTP</span>
+                  <span id="draft-review-heading">Review Luaran KTP</span>
                 </h3>
-                <p class="text-xs text-slate-500">Periksa hasil pembacaan di bawah ini. Jika sudah sesuai, klik <strong>OKE</strong> untuk masuk ke daftar antrean.</p>
+                <p class="text-xs text-slate-500">Periksa hasil pembacaan termasuk <strong>Alamat</strong> &amp; <strong>Status Perkawinan</strong>. Jika sesuai, klik <strong>OKE</strong>.</p>
               </div>
               <span id="draft-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">1 KTP Terbaca</span>
             </div>
@@ -151,9 +183,10 @@
                 <span>Tambah Sheet (Template)</span>
               </button>
             </div>
-            <select id="select-target-sheet" class="w-full px-3 py-2 text-sm bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800">
+            <select id="select-target-sheet" class="w-full px-3 py-2 text-sm bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800 disabled:bg-slate-100 disabled:text-slate-600">
               <option value="">Memuat daftar sheet...</option>
             </select>
+            <p id="sheet-role-hint" class="hidden text-[11px] text-emerald-800">Sheet tujuan default telah diatur oleh akun ADK.</p>
             <div id="sheet-row-info" class="flex items-center justify-between text-xs text-emerald-800 bg-white/80 px-3 py-1.5 rounded-lg border border-emerald-200">
               <span>Baris terbawah saat ini: <strong id="info-last-row">-</strong></span>
               <span>Nomor berikutnya: <strong id="info-next-nomor">-</strong></span>
@@ -199,7 +232,7 @@
           <div class="pt-2 border-t border-slate-100 space-y-3">
             <div class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl">
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-              <span>Pastikan daftar <strong>KTP #1, KTP #2, dst.</strong> dan <strong>Nama AO</strong> sudah sesuai, lalu klik tombol di bawah untuk <strong>Preview Eksekusi</strong> (<strong>Gass!</strong> / <strong>Hopp!</strong>).</span>
+              <span>Data yang dikirim otomatis bertanda <strong class="text-amber-700">BELUM DISLIK</strong> di Register SLIK hingga dikonfirmasi oleh akun ADK.</span>
             </div>
 
             <button type="button" id="btn-submit-all" class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.99]">
@@ -220,7 +253,7 @@
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
-        <p class="text-xs text-slate-500">Sheet baru akan dibuat otomatis di spreadsheet Register SLIK dengan header 13 kolom &amp; format warna sesuai template.</p>
+        <p class="text-xs text-slate-500">Sheet baru akan dibuat otomatis di spreadsheet Register SLIK dengan header lengkap &amp; kolom status SLIK.</p>
         <div>
           <label for="input-new-sheet-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Sheet Baru</label>
           <input type="text" id="input-new-sheet-name" placeholder="Misal: JANUARI 2027" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white uppercase" />
@@ -312,7 +345,7 @@
 
 <script>
   // ===========================================================================
-  // SLIK INPUT MODULE (Review di Bawah KTP -> OKE -> Antrean KTP1/2 -> AO -> Simpan)
+  // SLIK INPUT MODULE (Single/Menikah -> Debitur -> Pasangan -> Validasi -> AO -> Simpan)
   // ===========================================================================
   const DEFAULT_AOS = ['DHENDY', 'ERICK', 'BINTANG', 'RANDA', 'FERMI', 'ERLIUS', 'DEDI H', 'ADE', 'INDRA'];
   let originalImageDataUrl = null;
@@ -337,6 +370,64 @@
 
   function generateId() {
     return 'ktp_' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function normalizeAddr(str) {
+    return String(str || '')
+      .toUpperCase()
+      .replace(/\b(JL|JLN|JALAN|NO|RT|RW|KEL|KELURAHAN|KEC|KECAMATAN|KOTA|KAB|BLOK)\b/g, ' ')
+      .replace(/[^A-Z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isAddressSimilar(addr1, addr2) {
+    const a1 = normalizeAddr(addr1);
+    const a2 = normalizeAddr(addr2);
+    if (!a1 || !a2) return true; // jika salah satu kosong, jangan blokir
+    if (a1 === a2) return true;
+    const t1 = a1.split(' ').filter(w => w.length >= 3);
+    const t2 = a2.split(' ').filter(w => w.length >= 3);
+    if (!t1.length || !t2.length) return a1 === a2;
+    const common = t1.filter(w => t2.includes(w));
+    const ratio = common.length / Math.max(t1.length, t2.length);
+    return ratio >= 0.45;
+  }
+
+  function checkCoupleWarnings(debitur, pasangan) {
+    const warnings = [];
+    if (!isAddressSimilar(debitur.alamat, pasangan.alamat)) {
+      warnings.push('Alamat pada KTP Debitur dan KTP Pasangan berbeda.');
+    }
+    const st1 = String(debitur.statusPerkawinan || '').toUpperCase();
+    const st2 = String(pasangan.statusPerkawinan || '').toUpperCase();
+    if (st1.includes('BELUM KAWIN') || st2.includes('BELUM KAWIN')) {
+      warnings.push('Status perkawinan pada KTP masih tertera "BELUM KAWIN".');
+    }
+    return warnings;
+  }
+
+  function updateUploadModeLabels() {
+    const isMenikah = state.maritalMode === 'MENIKAH';
+    const waitingPasangan = isMenikah && Boolean(state.draftDebitur);
+    const camLbl = document.getElementById('camera-btn-label');
+    const galLbl = document.getElementById('gallery-btn-label');
+    const banner = document.getElementById('couple-progress-banner');
+
+    if (waitingPasangan) {
+      if (camLbl) camLbl.textContent = 'Ambil Foto KTP Pasangan';
+      if (galLbl) galLbl.textContent = 'Pilih Galeri KTP Pasangan';
+      if (banner) {
+        banner.classList.remove('hidden');
+        document.getElementById('couple-debitur-name').textContent = state.draftDebitur.nama || '-';
+        document.getElementById('couple-debitur-meta').textContent =
+          'Alamat: ' + (state.draftDebitur.alamat || '-') + ' • Status: ' + (state.draftDebitur.statusPerkawinan || '-') + ' — Sekarang upload KTP Pasangan.';
+      }
+    } else {
+      if (camLbl) camLbl.textContent = isMenikah ? 'Ambil Foto KTP Debitur' : 'Ambil Foto KTP';
+      if (galLbl) galLbl.textContent = isMenikah ? 'Pilih Galeri KTP Debitur' : 'Pilih dari Galeri';
+      if (banner) banner.classList.add('hidden');
+    }
   }
 
   function loadLocalCustomAos() {
@@ -400,9 +491,11 @@
     if (cur) {
       state.lastRow = cur.lastRow || 3;
       state.nextNomor = (Number(cur.lastNomor) || 0) + 1;
+      state.noRegMode = cur.noRegMode || 'AO';
     } else {
       state.lastRow = 3;
       state.nextNomor = 1;
+      state.noRegMode = 'AO';
     }
     const lr = document.getElementById('info-last-row'); if (lr) lr.textContent = `Baris ${state.lastRow}`;
     const nn = document.getElementById('info-next-nomor'); if (nn) nn.textContent = state.nextNomor;
@@ -427,6 +520,7 @@
   function buildKtpFormFieldsHtml(item, fieldClass) {
     const nikLen = (item.nik || '').replace(/\D/g, '').length;
     const nikValid = nikLen === 16;
+    const stPerkawinan = String(item.statusPerkawinan || '').toUpperCase();
     return `
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
@@ -456,6 +550,20 @@
           </select>
         </div>
         <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Status Perkawinan (di KTP)</label>
+          <select data-field="statusPerkawinan" data-id="${item.id}" class="${fieldClass} w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white">
+            <option value="KAWIN" ${stPerkawinan === 'KAWIN' ? 'selected' : ''}>KAWIN</option>
+            <option value="BELUM KAWIN" ${stPerkawinan === 'BELUM KAWIN' ? 'selected' : ''}>BELUM KAWIN</option>
+            <option value="CERAI HIDUP" ${stPerkawinan === 'CERAI HIDUP' ? 'selected' : ''}>CERAI HIDUP</option>
+            <option value="CERAI MATI" ${stPerkawinan === 'CERAI MATI' ? 'selected' : ''}>CERAI MATI</option>
+            <option value="" ${!stPerkawinan ? 'selected' : ''}>(Belum Terbaca)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Sesuai KTP</label>
+          <input type="text" data-field="alamat" data-id="${item.id}" value="${escapeHtml(item.alamat || '')}" placeholder="Alamat sesuai KTP (untuk validasi pasangan)" class="${fieldClass} w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
+        </div>
+        <div class="sm:col-span-2">
           <label class="block text-xs font-semibold text-slate-700 mb-1">Ibu Kandung (Opsional)</label>
           <input type="text" data-field="ibuKandung" data-id="${item.id}" value="${escapeHtml(item.ibuKandung)}" placeholder="Isi jika ada" class="${fieldClass} w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
         </div>
@@ -468,6 +576,7 @@
     const container = document.getElementById('draft-cards-container');
     const badge = document.getElementById('draft-count-badge');
     const okeLabel = document.getElementById('btn-oke-label');
+    const heading = document.getElementById('draft-review-heading');
     if (!section || !container) return;
 
     if (!state.draftKtpItems.length) {
@@ -479,17 +588,29 @@
     section.classList.remove('hidden');
     badge.textContent = `${state.draftKtpItems.length} KTP Terbaca`;
 
+    const isMenikah = state.maritalMode === 'MENIKAH';
     const nextIdx = state.ktpItems.length + 1;
-    if (state.draftKtpItems.length === 1) {
-      okeLabel.textContent = `OKE — Masukkan ke KTP #${nextIdx}`;
+
+    if (isMenikah && !state.draftDebitur && state.draftKtpItems.length === 1) {
+      heading.textContent = 'Review Luaran KTP 1 (Debitur)';
+      okeLabel.textContent = 'OKE — Tetapkan Debitur & Lanjut KTP Pasangan';
+    } else if (isMenikah && state.draftDebitur && state.draftKtpItems.length === 1) {
+      heading.textContent = 'Review Luaran KTP 2 (Pasangan)';
+      okeLabel.textContent = `OKE — Gabungkan Pasangan ke KTP #${nextIdx} & #${nextIdx + 1}`;
+    } else if (isMenikah && state.draftKtpItems.length >= 2) {
+      heading.textContent = 'Review Luaran 2 KTP (Debitur & Pasangan)';
+      okeLabel.textContent = `OKE — Masukkan Pasangan ke KTP #${nextIdx} & #${nextIdx + 1}`;
     } else {
-      okeLabel.textContent = `OKE — Masukkan ke KTP #${nextIdx} s.d. #${nextIdx + state.draftKtpItems.length - 1}`;
+      heading.textContent = 'Review Luaran KTP (Single)';
+      okeLabel.textContent = state.draftKtpItems.length === 1
+        ? `OKE — Masukkan ke KTP #${nextIdx}`
+        : `OKE — Masukkan ke KTP #${nextIdx} s.d. #${nextIdx + state.draftKtpItems.length - 1}`;
     }
 
     container.innerHTML = state.draftKtpItems.map((item, idx) => `
       <div class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/40 space-y-3" data-draft-id="${item.id}">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-blue-100">
-          <span class="text-xs font-bold text-blue-700 uppercase">Hasil Scan #${idx + 1} (Akan menjadi KTP #${nextIdx + idx})</span>
+          <span class="text-xs font-bold text-blue-700 uppercase">Hasil Scan #${idx + 1}</span>
           ${state.draftKtpItems.length > 1 ? `
             <button type="button" class="btn-remove-draft p-1 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition" data-id="${item.id}" title="Hapus hasil scan ini">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -528,15 +649,19 @@
 
     container.innerHTML = state.ktpItems.map((item, idx) => {
       const previewNo = baseNomor + idx;
-      const previewReg = `065/BTM/199/KRD/${previewNo}/${namaAo}/${(item.nama || 'NAMA').toUpperCase()}`;
+      const previewReg = state.noRegMode === 'AO_NAMA'
+        ? `065/BTM/199/KRD/${previewNo}/${namaAo}/${(item.nama || 'NAMA').toUpperCase()}`
+        : `065/BTM/199/KRD/${previewNo}/${namaAo}`;
       const hasPhoto = Boolean(item.imageBase64);
+      const warnList = Array.isArray(item.coupleWarnings) ? item.coupleWarnings : [];
 
       return `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3.5" data-ktp-id="${item.id}">
+        <div class="bg-white rounded-2xl border ${warnList.length ? 'border-amber-300' : 'border-slate-200'} p-4 sm:p-5 shadow-sm space-y-3.5" data-ktp-id="${item.id}">
           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs font-bold uppercase tracking-wide text-red-600">KTP #${idx + 1}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${escapeHtml(item.ketPasangan || 'SINGLE')}</span>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${hasPhoto ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${hasPhoto ? 'Ada Foto Lampiran' : 'Tanpa Foto'}</span>
               </div>
               <p class="text-[11px] text-slate-400 font-mono mt-0.5 break-all">Rumus No. Reg: ${previewReg}</p>
@@ -545,6 +670,12 @@
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
+          ${warnList.length ? `
+            <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-0.5">
+              <p class="font-bold">Peringatan Validasi Pasangan:</p>
+              ${warnList.map(w => `<p>• ${escapeHtml(w)}</p>`).join('')}
+            </div>
+          ` : ''}
           ${buildKtpFormFieldsHtml(item, 'ktp-field')}
         </div>
       `;
@@ -562,24 +693,99 @@
       }
     }
 
-    const startNum = state.ktpItems.length + 1;
-    const added = state.draftKtpItems.map(it => ({
-      ...it,
-      id: generateId(),
-      imageBase64: currentImageBase64 || '',
-      imageMime: currentImageMime || 'image/jpeg'
-    }));
+    const isMenikah = state.maritalMode === 'MENIKAH';
 
-    state.ktpItems = [...state.ktpItems, ...added];
+    // Kasus 1: Mode Menikah, 1 KTP baru terbaca & belum ada Debitur -> simpan sebagai draftDebitur, minta KTP Pasangan
+    if (isMenikah && !state.draftDebitur && state.draftKtpItems.length === 1) {
+      const deb = {
+        ...state.draftKtpItems[0],
+        imageBase64: currentImageBase64 || '',
+        imageMime: currentImageMime || 'image/jpeg'
+      };
+      state.draftDebitur = deb;
+      state.draftKtpItems = [];
+      currentImageBase64 = null;
+      originalImageDataUrl = null;
+      document.getElementById('preview-container').classList.add('hidden');
+      document.getElementById('btn-reset-crop').classList.add('hidden');
+      updateUploadModeLabels();
+      renderDraftReviewCards();
+      showToast(`KTP Debitur (${deb.nama}) ditetapkan. Sekarang upload KTP Pasangan.`, 'info');
+      return;
+    }
+
+    // Kasus 2: Mode Menikah, sudah ada Debitur + 1 KTP Pasangan
+    if (isMenikah && state.draftDebitur && state.draftKtpItems.length === 1) {
+      const deb = state.draftDebitur;
+      const pas = {
+        ...state.draftKtpItems[0],
+        imageBase64: currentImageBase64 || '',
+        imageMime: currentImageMime || 'image/jpeg'
+      };
+      const warnings = checkCoupleWarnings(deb, pas);
+      if (warnings.length) {
+        const proceed = confirm(
+          'Perhatian Validasi Pasangan:\n- ' + warnings.join('\n- ') +
+          '\n\nApakah Anda yakin akan tetap memasukkan ke antrean?'
+        );
+        if (!proceed) return;
+      }
+
+      const debName = deb.nama.trim().toUpperCase();
+      const pasName = pas.nama.trim().toUpperCase();
+      const pairItems = [
+        { ...deb, id: generateId(), ketPasangan: `DEBITUR (PASANGAN: ${pasName})`, coupleWarnings: warnings },
+        { ...pas, id: generateId(), ketPasangan: `PASANGAN DARI ${debName}`, coupleWarnings: warnings }
+      ];
+      state.ktpItems = [...state.ktpItems, ...pairItems];
+      state.draftDebitur = null;
+    } else if (isMenikah && state.draftKtpItems.length >= 2) {
+      // Kasus 3: Mode Menikah, 1 foto langsung berisi 2 KTP (Debitur & Pasangan)
+      const deb = state.draftKtpItems[0];
+      const pas = state.draftKtpItems[1];
+      const warnings = checkCoupleWarnings(deb, pas);
+      if (warnings.length) {
+        const proceed = confirm(
+          'Perhatian Validasi Pasangan:\n- ' + warnings.join('\n- ') +
+          '\n\nApakah Anda yakin akan tetap memasukkan ke antrean?'
+        );
+        if (!proceed) return;
+      }
+      const debName = deb.nama.trim().toUpperCase();
+      const pasName = pas.nama.trim().toUpperCase();
+      const mapped = state.draftKtpItems.map((it, i) => ({
+        ...it,
+        id: generateId(),
+        imageBase64: currentImageBase64 || '',
+        imageMime: currentImageMime || 'image/jpeg',
+        ketPasangan: i === 0 ? `DEBITUR (PASANGAN: ${pasName})` : `PASANGAN DARI ${debName}`,
+        coupleWarnings: warnings
+      }));
+      state.ktpItems = [...state.ktpItems, ...mapped];
+      state.draftDebitur = null;
+    } else {
+      // Kasus 4: Mode Single (atau manual)
+      const mapped = state.draftKtpItems.map(it => ({
+        ...it,
+        id: generateId(),
+        imageBase64: currentImageBase64 || '',
+        imageMime: currentImageMime || 'image/jpeg',
+        ketPasangan: `SINGLE (DEBITUR: ${it.nama.trim().toUpperCase()})`,
+        coupleWarnings: []
+      }));
+      state.ktpItems = [...state.ktpItems, ...mapped];
+    }
+
     state.draftKtpItems = [];
     currentImageBase64 = null;
     originalImageDataUrl = null;
     document.getElementById('preview-container').classList.add('hidden');
     document.getElementById('btn-reset-crop').classList.add('hidden');
 
+    updateUploadModeLabels();
     renderDraftReviewCards();
     renderKtpReviewCards();
-    showToast(`OKE! Masuk ke Antrean KTP #${startNum}${added.length > 1 ? ' - #' + state.ktpItems.length : ''}. Tambah KTP lagi atau pilih AO di bawah.`, 'success');
+    showToast(`OKE! Masuk ke Antrean (${state.ktpItems.length} KTP siap simpan). Tambah lagi atau isi AO di bawah.`, 'success');
   }
 
   function openCropModal() {
@@ -745,7 +951,6 @@
       if (window.lucide) lucide.createIcons();
       await runOcrPipeline(processed.dataUrl, false);
     } else {
-      // Multi-file dari galeri: scan langsung dan masukkan ke antrean KTP #1, #2, dst.
       for (let i = 0; i < fileList.length; i++) {
         const dataUrl = await readFileAsDataUrl(fileList[i]);
         const processed = await preprocessCanvas(dataUrl, 0, false);
@@ -771,15 +976,15 @@
     try {
       if (IS_APPS_SCRIPT && state.hasServerKey) {
         scanTitle.textContent = 'Membaca KTP via Ardinaka Digital Server...';
-        scanDesc.textContent = 'Rotasi otomatis multi-model AI • mendukung foto miring/vertikal, B/W, & 1–2 KTP.';
+        scanDesc.textContent = 'Mendukung foto miring/vertikal, fotokopi B/W, foto layar monitor, & 1–2 KTP sekaligus.';
         const res = await runGas('scanKtpWithServer', currentImageBase64, currentImageMime);
         const rawItems = Array.isArray(res) ? res : (res.items || []);
-        const modelUsed = res && res.modelUsed ? res.modelUsed : 'AI Server';
         const mapped = rawItems.map(it => ({
           id: generateId(),
           ...it,
           imageBase64: appendMode ? (currentImageBase64 || '') : '',
-          imageMime: appendMode ? (currentImageMime || 'image/jpeg') : ''
+          imageMime: appendMode ? (currentImageMime || 'image/jpeg') : '',
+          ketPasangan: appendMode ? `SINGLE (DEBITUR: ${String(it.nama || '').toUpperCase()})` : ''
         }));
         if (appendMode) {
           state.ktpItems = [...state.ktpItems, ...mapped];
@@ -787,7 +992,7 @@
         } else {
           state.draftKtpItems = mapped;
           renderDraftReviewCards();
-          showToast(`Berhasil membaca ${mapped.length} KTP (${modelUsed}). Periksa di bawah foto lalu klik OKE.`, 'success');
+          showToast(`Berhasil membaca ${mapped.length} KTP via Ardinaka Digital Server. Periksa di bawah foto lalu klik OKE.`, 'success');
         }
       } else {
         scanTitle.textContent = 'Membaca KTP dengan Mode Lokal...';
@@ -797,7 +1002,8 @@
           id: generateId(),
           ...item,
           imageBase64: appendMode ? (currentImageBase64 || '') : '',
-          imageMime: appendMode ? (currentImageMime || 'image/jpeg') : ''
+          imageMime: appendMode ? (currentImageMime || 'image/jpeg') : '',
+          ketPasangan: appendMode ? `SINGLE (DEBITUR: ${String(item.nama || '').toUpperCase()})` : ''
         }];
         if (appendMode) {
           state.ktpItems = [...state.ktpItems, ...mapped];
@@ -898,6 +1104,18 @@
       jenisKelamin = 'PEREMPUAN';
     }
 
+    let alamat = '';
+    const alamatIdx = lines.findIndex(l => /\bALAMAT\b/i.test(l));
+    if (alamatIdx !== -1) {
+      alamat = lines[alamatIdx].replace(/.*?ALAMAT\s*[:;.,-]?\s*/i, '').trim().toUpperCase();
+    }
+
+    let statusPerkawinan = '';
+    if (/BELUM\s*KAWIN/i.test(joined)) statusPerkawinan = 'BELUM KAWIN';
+    else if (/CERAI\s*HIDUP/i.test(joined)) statusPerkawinan = 'CERAI HIDUP';
+    else if (/CERAI\s*MATI/i.test(joined)) statusPerkawinan = 'CERAI MATI';
+    else if (/\bKAWIN\b/i.test(joined)) statusPerkawinan = 'KAWIN';
+
     if (!tglLahir && nik.length === 16) {
       let dd = Number(nik.slice(6, 8));
       if (dd > 40) dd -= 40;
@@ -909,11 +1127,11 @@
       }
     }
 
-    return { nik, nama, tempatLahir, tglLahir, jenisKelamin, ibuKandung: '', npwp: '' };
+    return { nik, nama, tempatLahir, tglLahir, jenisKelamin, alamat, statusPerkawinan, ibuKandung: '', npwp: '' };
   }
 
   function createEmptyKtp() {
-    return { id: generateId(), nik: '', nama: '', ibuKandung: '', jenisKelamin: 'LAKI-LAKI', tempatLahir: '', tglLahir: '', npwp: '', imageBase64: '', imageMime: 'image/jpeg' };
+    return { id: generateId(), nik: '', nama: '', ibuKandung: '', jenisKelamin: 'LAKI-LAKI', tempatLahir: '', tglLahir: '', alamat: '', statusPerkawinan: '', npwp: '', imageBase64: '', imageMime: 'image/jpeg' };
   }
 
   function openExecutionPreview() {
@@ -941,19 +1159,27 @@
     const baseNomor = Number(state.nextNomor) || 1;
     const baseRow = Number(state.lastRow) || 3;
     const anyPhoto = state.ktpItems.some(it => Boolean(it.imageBase64)) || Boolean(currentImageBase64);
+    const allWarnings = state.ktpItems.flatMap(it => Array.isArray(it.coupleWarnings) ? it.coupleWarnings : []);
+    const uniqueWarnings = [...new Set(allWarnings)];
 
     const rowsHtml = state.ktpItems.map((it, idx) => {
       const noUrut = baseNomor + idx;
       const rowNum = baseRow + 1 + idx;
       const nama = it.nama.trim().toUpperCase();
-      const noReg = `065/BTM/199/KRD/${noUrut}/${namaAo}/${nama}`;
+      const noReg = state.noRegMode === 'AO_NAMA'
+        ? `065/BTM/199/KRD/${noUrut}/${namaAo}/${nama}`
+        : `065/BTM/199/KRD/${noUrut}/${namaAo}`;
       return `
         <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-xs font-bold text-slate-900">Baris #${rowNum} • ${escapeHtml(nama)}</span>
-            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">No. ${noUrut}</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">BELUM DISLIK</span>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">No. ${noUrut}</span>
+            </div>
           </div>
           <p class="text-[11px] font-mono text-emerald-700 break-all">${escapeHtml(noReg)}</p>
+          <p class="text-[11px] font-semibold text-indigo-700">Kolom N: ${escapeHtml(it.ketPasangan || 'SINGLE')}</p>
           <p class="text-xs text-slate-600">NIK: <strong class="font-mono">${escapeHtml(it.nik)}</strong> • TTL: ${escapeHtml(it.tempatLahir || '-')}, ${escapeHtml(it.tglLahir || '-')} • ${escapeHtml(it.jenisKelamin)}</p>
           <p class="text-[11px] text-slate-500">AO: <strong>${escapeHtml(namaAo)}</strong> • Tanggal: ${escapeHtml(tanggalSheet)} • Tujuan: ${escapeHtml(tujuan)}</p>
         </div>
@@ -961,6 +1187,13 @@
     }).join('');
 
     document.getElementById('exec-preview-body').innerHTML = `
+      ${uniqueWarnings.length ? `
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-1">
+          <p class="font-bold">Perhatian Validasi Pasangan:</p>
+          ${uniqueWarnings.map(w => `<p>• ${escapeHtml(w)}</p>`).join('')}
+          <p class="font-semibold pt-1">Apakah Anda yakin akan tetap menyimpan?</p>
+        </div>
+      ` : ''}
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
           <p class="font-semibold">Sheet Tujuan</p>
@@ -1003,6 +1236,7 @@
         tempatLahir: it.tempatLahir.trim().toUpperCase(),
         tglLahir: it.tglLahir.trim(),
         npwp: it.npwp.trim(),
+        ketPasangan: it.ketPasangan || ('SINGLE (DEBITUR: ' + it.nama.trim().toUpperCase() + ')'),
         imageBase64: saveDrive && it.imageBase64 ? it.imageBase64 : ''
       }))
     };
@@ -1010,7 +1244,7 @@
     try {
       if (IS_APPS_SCRIPT) {
         const res = await runGas('submitSlikRows', payload);
-        showToast(`Gass! ${payload.items.length} baris berhasil masuk ke "${res.sheetName}" (Baris ${res.lastRow}).`, 'success');
+        showToast(`Gass! ${payload.items.length} baris masuk ke "${res.sheetName}" (Status: BELUM DISLIK).`, 'success');
         await loadFromAppsScript(true);
       } else {
         payload.items.forEach(it => {
@@ -1019,9 +1253,10 @@
             timestamp: new Date().toLocaleString('id-ID'),
             operator: payload.operator,
             sheetName: state.selectedSheetName,
-            noRegister: `065/BTM/199/KRD/${state.nextNomor}/${namaAo}/${it.nama}`,
+            noRegister: state.noRegMode === 'AO_NAMA' ? `065/BTM/199/KRD/${state.nextNomor}/${namaAo}/${it.nama}` : `065/BTM/199/KRD/${state.nextNomor}/${namaAo}`,
             namaAo,
             ...it,
+            statusSlik: 'BELUM DISLIK',
             previewThumb,
             status: 'SIMULASI'
           });
@@ -1036,9 +1271,11 @@
       document.getElementById('modal-exec-preview').classList.add('hidden');
       state.ktpItems = [];
       state.draftKtpItems = [];
+      state.draftDebitur = null;
       currentImageBase64 = null;
       originalImageDataUrl = null;
       document.getElementById('preview-container').classList.add('hidden');
+      updateUploadModeLabels();
       renderDraftReviewCards();
       renderKtpReviewCards();
     } catch (err) {
@@ -1064,7 +1301,7 @@
         state.targetInfo.sheets.push(newSheet);
         state.selectedSheetName = newSheet.name;
       } else {
-        state.targetInfo.sheets.push({ name: sheetName, gid: Date.now(), lastRow: 3, lastNomor: 0 });
+        state.targetInfo.sheets.push({ name: sheetName, gid: Date.now(), lastRow: 3, lastNomor: 0, noRegMode: 'AO' });
         state.selectedSheetName = sheetName;
       }
       syncSheetSelectionInfo();
@@ -1085,9 +1322,26 @@
     const tglEl = document.getElementById('input-tanggal');
     if (tglEl) tglEl.value = new Date().toISOString().slice(0, 10);
     renderAoChips();
+    updateUploadModeLabels();
     renderDraftReviewCards();
     renderKtpReviewCards();
     initCropInteractions();
+
+    document.querySelectorAll('input[name="marital-mode"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        state.maritalMode = e.target.value;
+        state.draftDebitur = null;
+        updateUploadModeLabels();
+        renderDraftReviewCards();
+      });
+    });
+
+    bindEl('btn-cancel-debitur-draft', 'click', () => {
+      state.draftDebitur = null;
+      updateUploadModeLabels();
+      renderDraftReviewCards();
+      showToast('Draft KTP Debitur dibatalkan. Silakan upload ulang KTP Debitur.', 'info');
+    });
 
     bindEl('select-target-sheet', 'change', (e) => {
       state.selectedSheetName = e.target.value;
@@ -1205,19 +1459,20 @@
     bindEl('btn-demo-1', 'click', () => {
       state.draftKtpItems = [{
         id: generateId(), nik: '2171066010939007', nama: 'RITA', ibuKandung: 'MUI TJU',
-        jenisKelamin: 'PEREMPUAN', tempatLahir: 'BATAM', tglLahir: '20-10-1993', npwp: ''
+        jenisKelamin: 'PEREMPUAN', tempatLahir: 'BATAM', tglLahir: '20-10-1993',
+        alamat: 'PERUM BUKIT INDAH BLOK B NO 12 BATAM', statusPerkawinan: 'KAWIN', npwp: ''
       }];
       renderDraftReviewCards();
-      showToast('Simulasi 1 KTP dimuat di Review Luaran KTP. Klik OKE untuk masuk ke antrean.', 'info');
+      showToast('Simulasi 1 KTP dimuat di Review Luaran KTP. Klik OKE untuk lanjut.', 'info');
     });
 
     bindEl('btn-demo-2', 'click', () => {
       state.draftKtpItems = [
-        { id: generateId(), nik: '2171040312940002', nama: 'ARIEF MARCELINO', ibuKandung: 'EMMI SAFITRI', jenisKelamin: 'LAKI-LAKI', tempatLahir: 'BATAM', tglLahir: '03-12-1994', npwp: '' },
-        { id: generateId(), nik: '2171045010940004', nama: 'WINDA NELMI OCTAVIANI HS', ibuKandung: 'ASIAH', jenisKelamin: 'PEREMPUAN', tempatLahir: 'BATAM', tglLahir: '10-10-1994', npwp: '' }
+        { id: generateId(), nik: '2171040312940002', nama: 'ARIEF MARCELINO', ibuKandung: 'EMMI SAFITRI', jenisKelamin: 'LAKI-LAKI', tempatLahir: 'BATAM', tglLahir: '03-12-1994', alamat: 'PERUM BUKIT INDAH BLOK B NO 12 BATAM', statusPerkawinan: 'KAWIN', npwp: '' },
+        { id: generateId(), nik: '2171045010940004', nama: 'WINDA NELMI OCTAVIANI HS', ibuKandung: 'ASIAH', jenisKelamin: 'PEREMPUAN', tempatLahir: 'BATAM', tglLahir: '10-10-1994', alamat: 'PERUM BUKIT INDAH BLOK B NO 12 BATAM', statusPerkawinan: 'KAWIN', npwp: '' }
       ];
       renderDraftReviewCards();
-      showToast('Simulasi 2 KTP dimuat di Review Luaran KTP. Klik OKE untuk masuk ke antrean.', 'info');
+      showToast('Simulasi 2 KTP sekaligus dimuat di Review Luaran KTP. Klik OKE untuk lanjut.', 'info');
     });
 
     bindEl('btn-add-manual', 'click', () => {
