@@ -9,6 +9,135 @@
           <p id="target-error-text"></p>
         </div>
 
+        <!-- Pilihan Jenis Pengajuan SLIK: Perorangan vs Perusahaan (Badan Usaha) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4 text-red-600"></i>
+              <span>Jenis Pengajuan SLIK OJK</span>
+            </p>
+            <span id="entity-mode-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Perorangan (Individual)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-red-300 transition">
+              <input type="radio" name="entity-type" value="PERORANGAN" checked class="w-4 h-4 accent-red-600" />
+              <div>
+                <p class="text-xs font-bold text-slate-900">Perorangan (Individual)</p>
+                <p class="text-[11px] text-slate-500">KTP Debitur &amp; Pasangan (Single / Menikah)</p>
+              </div>
+            </label>
+            <label class="cursor-pointer flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50 hover:border-red-300 transition">
+              <input type="radio" name="entity-type" value="PERUSAHAAN" class="w-4 h-4 accent-red-600" />
+              <div>
+                <p class="text-xs font-bold text-slate-900">Perusahaan (Badan Usaha)</p>
+                <p class="text-[11px] text-slate-500">Akta Pendirian, Notaris &amp; KTP Pengurus</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step A (Khusus Perusahaan / Badan Usaha): Upload & Review Akta Pendirian -->
+        <div id="step-akta-card" class="hidden bg-white rounded-2xl border border-indigo-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold flex items-center justify-center"><i data-lucide="building-2" class="w-3.5 h-3.5"></i></span>
+              <span>Akta Pendirian &amp; Data Badan Usaha (Sesuai SLIK OJK)</span>
+            </h2>
+            <span id="akta-status-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Belum Diupload</span>
+          </div>
+
+          <p class="text-xs text-slate-500">
+            Upload foto <strong>halaman depan Akta Pendirian</strong> agar Ardinaka Digital Server membaca <strong>Nama Perusahaan, Nomor Akta, Tanggal/Bulan/Tahun Pendirian, Tempat Pendirian, &amp; Nama Notaris</strong>. Anda juga dapat melampirkan foto halaman akta notariil susunan pengurus.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label for="akta-camera-input" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition active:scale-[0.99]">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>Foto Akta Pendirian (Depan)</span>
+              <input type="file" id="akta-camera-input" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label for="akta-gallery-input" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-300 font-semibold text-xs sm:text-sm shadow-sm transition active:scale-[0.99]">
+              <i data-lucide="file-up" class="w-4 h-4"></i>
+              <span>Pilih Foto Akta (Galeri)</span>
+              <input type="file" id="akta-gallery-input" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <p class="text-xs font-bold text-slate-700">Foto Halaman Akta Lainnya / Susunan Pengurus (Bisa 1 per 1)</p>
+              <span id="akta-extra-count" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">0 halaman tambahan</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="akta-extra-camera-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                <span>Foto Halaman Berikutnya (1 per 1)</span>
+                <input type="file" id="akta-extra-camera-input" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <label for="akta-extra-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold transition">
+                <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+                <span>Tambah dari Galeri</span>
+                <input type="file" id="akta-extra-input" accept="image/*" multiple class="hidden" />
+              </label>
+              <button type="button" id="btn-rescan-akta-all" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold transition">
+                <i data-lucide="scan-text" class="w-3.5 h-3.5"></i>
+                <span>Baca Semua Halaman Akta</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="akta-preview-wrap" class="hidden space-y-3">
+            <div class="relative rounded-xl overflow-hidden border border-indigo-200 bg-slate-900">
+              <img id="akta-preview-img" src="" alt="Preview Akta Pendirian" class="w-full max-h-64 object-contain mx-auto" />
+              <button type="button" id="btn-clear-akta" class="absolute top-2.5 right-2.5 bg-slate-900/80 hover:bg-slate-900 text-white p-1.5 rounded-lg text-xs" title="Hapus Foto Akta">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="akta-extra-thumbs" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div id="akta-scan-status" class="hidden items-center gap-3 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm">
+            <div class="spinner shrink-0"></div>
+            <div>
+              <p class="font-semibold">Membaca Akta Pendirian &amp; Susunan Pengurus...</p>
+              <p class="text-xs text-blue-600">Mengekstrak Nama Perusahaan, Nomor Akta, Tanggal/Tempat Pendirian &amp; Nama Notaris.</p>
+            </div>
+          </div>
+
+          <!-- Form Review Data Badan Usaha (Sesuai Format SLIK OJK) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <div class="sm:col-span-2">
+              <label for="akta-nama-perusahaan" class="block text-xs font-semibold text-slate-700 mb-1">Nama Badan Usaha / Perusahaan <span class="text-red-500">*</span></label>
+              <input type="text" id="akta-nama-perusahaan" placeholder="Contoh: PT MAJU JAYA ABADI" class="w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label for="akta-nomor" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Akta <span class="text-red-500">*</span></label>
+              <input type="text" id="akta-nomor" placeholder="Contoh: 12" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label for="akta-tgl-pendirian" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pendirian (DD-MM-YYYY) <span class="text-red-500">*</span></label>
+              <input type="text" id="akta-tgl-pendirian" placeholder="Contoh: 15-08-2021" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label for="akta-tempat-pendirian" class="block text-xs font-semibold text-slate-700 mb-1">Tempat Pendirian (Kota/Kab) <span class="text-red-500">*</span></label>
+              <input type="text" id="akta-tempat-pendirian" placeholder="Contoh: BATAM" class="w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div>
+              <label for="akta-notaris" class="block text-xs font-semibold text-slate-700 mb-1">Nama Notaris <span class="text-red-500">*</span></label>
+              <input type="text" id="akta-notaris" placeholder="Contoh: H. BUDI SANTOSO, S.H., M.Kn." class="w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="akta-npwp" class="block text-xs font-semibold text-slate-700 mb-1">NPWP Badan Usaha (Opsional)</label>
+              <input type="text" id="akta-npwp" placeholder="Masukkan NPWP lengkap jika ada (untuk cek iDeb NPWP)" class="w-full px-3 py-2 text-sm font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            </div>
+          </div>
+
+          <div id="akta-pengurus-detected-wrap" class="hidden p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+            <p class="text-xs font-bold text-indigo-900">Pengurus Terbaca dari Akta Notariil (Cek silang dengan KTP yang diupload di bawah):</p>
+            <div id="akta-pengurus-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
         <!-- Step 1: Status Nikah/Single + Foto / Upload KTP + Review Luaran KTP di bawahnya -->
         <div id="step-upload-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
@@ -22,7 +151,7 @@
           </div>
 
           <!-- Pilihan Single vs Menikah -->
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div id="marital-mode-wrap" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <p class="text-xs font-bold text-slate-700">Status Pengajuan Debitur:</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <label class="cursor-pointer flex items-center gap-2.5 p-2.5 rounded-xl border bg-white hover:border-red-300 transition">
@@ -167,12 +296,12 @@
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">3</span>
-              <span>Upload Dokumen Permohonan Kredit (Wajib Bertanda Tangan)</span>
+              <span id="permohonan-step-title">Upload Dokumen Permohonan Kredit (Opsional untuk ADK)</span>
             </h2>
             <span id="permohonan-status-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Belum Diupload</span>
           </div>
 
-          <p class="text-xs text-slate-500">
+          <p id="permohonan-step-desc" class="text-xs text-slate-500">
             Ardinaka Digital Server wajib membaca <strong>Nama Pemohon</strong> dan memvalidasi <strong>coretan tanda tangan</strong> pada Formulir Permohonan Kredit serta mencocokkannya dengan KTP Debitur / Pasangan.
           </p>
 
@@ -485,6 +614,30 @@
   }
 
   function updateUploadModeLabels() {
+    const isBU = state.entityType === 'PERUSAHAAN';
+    const maritalWrap = document.getElementById('marital-mode-wrap');
+    const aktaCard = document.getElementById('step-akta-card');
+    const entityBadge = document.getElementById('entity-mode-badge');
+    const stepTitle = document.getElementById('upload-step-title');
+    if (maritalWrap) maritalWrap.classList.toggle('hidden', isBU);
+    if (aktaCard) aktaCard.classList.toggle('hidden', !isBU);
+    if (entityBadge) {
+      entityBadge.textContent = isBU ? 'Perusahaan (Badan Usaha)' : 'Perorangan (Individual)';
+      entityBadge.className = isBU
+        ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200'
+        : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+    }
+    if (isBU) {
+      if (stepTitle) stepTitle.textContent = 'Foto / Upload KTP Pengurus Perusahaan';
+      const camLblBU = document.getElementById('camera-btn-label');
+      const galLblBU = document.getElementById('gallery-btn-label');
+      const bannerBU = document.getElementById('couple-progress-banner');
+      if (camLblBU) camLblBU.textContent = 'Ambil Foto KTP Pengurus';
+      if (galLblBU) galLblBU.textContent = 'Pilih Galeri KTP Pengurus';
+      if (bannerBU) bannerBU.classList.add('hidden');
+      return;
+    }
+    if (stepTitle) stepTitle.textContent = 'Status Debitur & Foto / Upload KTP';
     const isMenikah = state.maritalMode === 'MENIKAH';
     const waitingPasangan = isMenikah && Boolean(state.draftDebitur);
     const camLbl = document.getElementById('camera-btn-label');
@@ -644,6 +797,12 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1">Ibu Kandung (Opsional)</label>
           <input type="text" data-field="ibuKandung" data-id="${item.id}" value="${escapeHtml(item.ibuKandung)}" placeholder="Isi jika ada" class="${fieldClass} w-full px-3 py-2 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
         </div>
+        ${state.entityType === 'PERUSAHAAN' ? `
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-indigo-700 mb-1">Jabatan Pengurus di Perusahaan</label>
+          <input type="text" data-field="jabatanPengurus" data-id="${item.id}" value="${escapeHtml(item.jabatanPengurus || 'PENGURUS')}" placeholder="Misal: DIREKTUR UTAMA, DIREKTUR, KOMISARIS" class="${fieldClass} w-full px-3 py-2 text-sm uppercase bg-indigo-50/40 border border-indigo-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+        </div>
+        ` : ''}
       </div>
     `;
   }
@@ -665,7 +824,8 @@
     section.classList.remove('hidden');
     badge.textContent = `${state.draftKtpItems.length} KTP Terbaca`;
 
-    const isMenikah = state.maritalMode === 'MENIKAH';
+    const isBU = state.entityType === 'PERUSAHAAN';
+    const isMenikah = !isBU && state.maritalMode === 'MENIKAH';
     const nextIdx = state.ktpItems.length + 1;
 
     if (isMenikah && !state.draftDebitur && state.draftKtpItems.length === 1) {
@@ -770,7 +930,8 @@
       }
     }
 
-    const isMenikah = state.maritalMode === 'MENIKAH';
+    const isBU = state.entityType === 'PERUSAHAAN';
+    const isMenikah = !isBU && state.maritalMode === 'MENIKAH';
 
     // Kasus 1: Mode Menikah, 1 KTP baru terbaca & belum ada Debitur -> simpan sebagai draftDebitur, minta KTP Pasangan
     if (isMenikah && !state.draftDebitur && state.draftKtpItems.length === 1) {
@@ -786,6 +947,7 @@
       document.getElementById('preview-container').classList.add('hidden');
       document.getElementById('btn-reset-crop').classList.add('hidden');
       resetPermohonanUi();
+      resetAktaUi();
       updateUploadModeLabels();
       renderDraftReviewCards();
       showToast(`KTP Debitur (${deb.nama}) ditetapkan. Sekarang upload KTP Pasangan.`, 'info');
@@ -852,13 +1014,17 @@
       state.ktpItems = [...state.ktpItems, ...mapped];
       state.draftDebitur = null;
     } else {
-      // Kasus 4: Mode Single (atau manual)
+      // Kasus 4: Mode Single atau KTP Pengurus Perusahaan
+      const ptName = (document.getElementById('akta-nama-perusahaan')?.value || '').trim().toUpperCase() || 'PERUSAHAAN';
       const mapped = state.draftKtpItems.map(it => ({
         ...it,
         id: generateId(),
         imageBase64: currentImageBase64 || '',
         imageMime: currentImageMime || 'image/jpeg',
-        ketPasangan: `SINGLE (DEBITUR: ${it.nama.trim().toUpperCase()})`,
+        jabatanPengurus: String(it.jabatanPengurus || 'PENGURUS').trim().toUpperCase(),
+        ketPasangan: isBU
+          ? `PENGURUS (${String(it.jabatanPengurus || 'PENGURUS').trim().toUpperCase()}) - ${ptName}`
+          : `SINGLE (DEBITUR: ${it.nama.trim().toUpperCase()})`,
         coupleWarnings: []
       }));
       state.ktpItems = [...state.ktpItems, ...mapped];
@@ -1435,13 +1601,186 @@
     }
   }
 
+  function getAktaFormData() {
+    const namaPerusahaan = (document.getElementById('akta-nama-perusahaan')?.value || '').trim().toUpperCase();
+    const nomorAkta = (document.getElementById('akta-nomor')?.value || '').trim();
+    const tanggalPendirian = (document.getElementById('akta-tgl-pendirian')?.value || '').trim();
+    const tempatPendirian = (document.getElementById('akta-tempat-pendirian')?.value || '').trim().toUpperCase();
+    const namaNotaris = (document.getElementById('akta-notaris')?.value || '').trim().toUpperCase();
+    const npwp = (document.getElementById('akta-npwp')?.value || '').trim();
+    return {
+      namaPerusahaan,
+      nomorAkta,
+      tanggalPendirian,
+      tempatPendirian,
+      namaNotaris,
+      npwp,
+      pengurusList: (state.aktaDoc && Array.isArray(state.aktaDoc.pengurusList)) ? state.aktaDoc.pengurusList : [],
+      base64: (state.aktaDoc && state.aktaDoc.base64) || '',
+      extraPages: (state.aktaDoc && Array.isArray(state.aktaDoc.extraPages)) ? state.aktaDoc.extraPages : []
+    };
+  }
+
+  function renderAktaPengurusChips() {
+    const wrap = document.getElementById('akta-pengurus-detected-wrap');
+    const chips = document.getElementById('akta-pengurus-chips');
+    const extraCount = document.getElementById('akta-extra-count');
+    const extraThumbs = document.getElementById('akta-extra-thumbs');
+    const pengurus = (state.aktaDoc && Array.isArray(state.aktaDoc.pengurusList)) ? state.aktaDoc.pengurusList : [];
+    const extras = (state.aktaDoc && Array.isArray(state.aktaDoc.extraPages)) ? state.aktaDoc.extraPages : [];
+    if (extraCount) extraCount.textContent = extras.length + ' halaman tambahan';
+    if (extraThumbs) {
+      extraThumbs.innerHTML = extras.map((b64, idx) =>
+        `<div class="relative w-20 h-20 rounded-xl overflow-hidden border border-indigo-200 bg-white shadow-xs">
+          <img src="data:image/jpeg;base64,${b64}" class="w-full h-full object-cover" />
+          <button type="button" class="btn-remove-akta-extra absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/90 hover:bg-red-700 text-white text-[11px] font-bold flex items-center justify-center leading-none" data-idx="${idx}" title="Hapus halaman ini">&times;</button>
+          <span class="absolute bottom-0 inset-x-0 bg-indigo-900/80 text-white text-[10px] text-center font-bold py-0.5">Hal ${idx + 2}</span>
+        </div>`
+      ).join('');
+    }
+    if (wrap && chips) {
+      if (!pengurus.length) {
+        wrap.classList.add('hidden');
+        chips.innerHTML = '';
+      } else {
+        wrap.classList.remove('hidden');
+        chips.innerHTML = pengurus.map(p =>
+          `<span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-900">${escapeHtml(p.nama)} <span class="text-indigo-500">(${escapeHtml(p.jabatan || 'PENGURUS')})</span></span>`
+        ).join('');
+      }
+    }
+  }
+
+  function resetAktaUi() {
+    state.aktaDoc = null;
+    const prevWrap = document.getElementById('akta-preview-wrap');
+    const prevImg = document.getElementById('akta-preview-img');
+    const pill = document.getElementById('akta-status-pill');
+    if (prevWrap) prevWrap.classList.add('hidden');
+    if (prevImg) prevImg.src = '';
+    if (pill) {
+      pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      pill.textContent = 'Belum Diupload';
+    }
+    ['akta-nama-perusahaan', 'akta-nomor', 'akta-tgl-pendirian', 'akta-tempat-pendirian', 'akta-notaris', 'akta-npwp'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    renderAktaPengurusChips();
+  }
+
+  async function handleAktaFileSelected(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const processed = await preprocessCanvas(ev.target.result, 0, false);
+        const dataUrl = processed.dataUrl;
+        const b64 = dataUrl.split(',')[1];
+        if (!state.aktaDoc) state.aktaDoc = { pengurusList: [], extraPages: [] };
+        state.aktaDoc.base64 = b64;
+        document.getElementById('akta-preview-img').src = dataUrl;
+        document.getElementById('akta-preview-wrap').classList.remove('hidden');
+        await runAktaScanPipeline();
+      } catch (err) {
+        await showProModal({ variant: 'error', title: 'Gagal Memuat Akta', message: err.message, showCancel: false, confirmText: 'Tutup' });
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleAktaExtraSelected(files) {
+    if (!files || !files.length) return;
+    if (!state.aktaDoc) state.aktaDoc = { base64: '', pengurusList: [], extraPages: [] };
+    for (const file of files) {
+      const rawUrl = await readFileAsDataUrl(file);
+      const processed = await preprocessCanvas(rawUrl, 0, false);
+      state.aktaDoc.extraPages.push(processed.dataUrl.split(',')[1]);
+    }
+    document.getElementById('akta-preview-wrap').classList.remove('hidden');
+    renderAktaPengurusChips();
+    const totalHal = state.aktaDoc.extraPages.length + (state.aktaDoc.base64 ? 1 : 0);
+    showToast(`Foto ditambahkan (total ${totalHal} halaman). Bisa lanjut foto lagi 1 per 1, lalu klik "Baca Semua Halaman Akta".`, 'success');
+  }
+
+  async function runAktaScanPipeline() {
+    const scanSt = document.getElementById('akta-scan-status');
+    const pill = document.getElementById('akta-status-pill');
+    if (scanSt) { scanSt.classList.remove('hidden'); scanSt.classList.add('flex'); }
+    if (pill) {
+      pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700';
+      pill.textContent = 'Membaca Akta...';
+    }
+    try {
+      const aktaB64 = (state.aktaDoc && state.aktaDoc.base64) || '';
+      const extras = (state.aktaDoc && state.aktaDoc.extraPages) || [];
+      let res = null;
+      if (IS_APPS_SCRIPT && state.hasServerKey) {
+        const resp = await runGas('scanAktaWithGemini', aktaB64, 'image/jpeg', extras);
+        res = resp.result;
+      } else {
+        res = {
+          namaPerusahaan: document.getElementById('akta-nama-perusahaan').value || 'PT CONTOH PERUSAHAAN',
+          nomorAkta: document.getElementById('akta-nomor').value || '01',
+          tanggalPendirian: document.getElementById('akta-tgl-pendirian').value || '01-01-2024',
+          tempatPendirian: document.getElementById('akta-tempat-pendirian').value || 'BATAM',
+          namaNotaris: document.getElementById('akta-notaris').value || 'NOTARIS BATAM, S.H.',
+          npwp: document.getElementById('akta-npwp').value || '',
+          pengurusList: []
+        };
+      }
+      if (res) {
+        if (res.namaPerusahaan) document.getElementById('akta-nama-perusahaan').value = res.namaPerusahaan;
+        if (res.nomorAkta) document.getElementById('akta-nomor').value = res.nomorAkta;
+        if (res.tanggalPendirian) document.getElementById('akta-tgl-pendirian').value = res.tanggalPendirian;
+        if (res.tempatPendirian) document.getElementById('akta-tempat-pendirian').value = res.tempatPendirian;
+        if (res.namaNotaris) document.getElementById('akta-notaris').value = res.namaNotaris;
+        if (res.npwp) document.getElementById('akta-npwp').value = res.npwp;
+        state.aktaDoc.pengurusList = Array.isArray(res.pengurusList) ? res.pengurusList : [];
+      }
+      renderAktaPengurusChips();
+      if (pill) {
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        pill.textContent = 'Akta Terbaca';
+      }
+      showToast('Data Akta Pendirian berhasil dibaca. Periksa kembali sebelum simpan.', 'success');
+    } catch (err) {
+      if (pill) {
+        pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        pill.textContent = 'Isi Manual';
+      }
+      await showProModal({ variant: 'error', title: 'Gagal Membaca Akta', message: err.message, showCancel: false, confirmText: 'Tutup' });
+    } finally {
+      if (scanSt) { scanSt.classList.add('hidden'); scanSt.classList.remove('flex'); }
+    }
+  }
+
   async function openExecutionPreview() {
     const namaAo = document.getElementById('input-ao').value.trim().toUpperCase();
     const tanggalSheet = formatDateForSheet(document.getElementById('input-tanggal').value);
     const tujuan = getTujuanValue();
     const saveDrive = document.getElementById('chk-save-drive').checked;
 
-    if (!state.ktpItems.length) {
+    const isBU = state.entityType === 'PERUSAHAAN';
+    const adk = isAdkUser();
+    const akta = isBU ? getAktaFormData() : null;
+
+    if (isBU) {
+      if (!akta.namaPerusahaan || !akta.nomorAkta || !akta.tanggalPendirian || !akta.tempatPendirian || !akta.namaNotaris) {
+        await showProModal({
+          variant: 'warning',
+          title: 'Data Akta Pendirian Belum Lengkap',
+          message: 'Untuk pengajuan Perusahaan (Badan Usaha), wajib isi: Nama Badan Usaha, Nomor Akta, Tanggal Pendirian, Tempat Pendirian, dan Nama Notaris.',
+          showCancel: false,
+          confirmText: 'Lengkapi Akta'
+        });
+        const card = document.getElementById('step-akta-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+
+    if (!isBU && !state.ktpItems.length) {
       await showProModal({
         variant: 'warning',
         title: 'Antrean KTP Masih Kosong',
@@ -1451,11 +1790,13 @@
       });
       return;
     }
-    if (!state.permohonanDoc || !state.permohonanDoc.verified) {
+
+    // Permohonan Kredit: OPSIONAL untuk ADK, WAJIB untuk AO
+    if (!adk && (!state.permohonanDoc || !state.permohonanDoc.verified)) {
       await showProModal({
         variant: 'warning',
-        title: 'Dokumen Permohonan Wajib Diupload',
-        message: 'Silakan upload Dokumen Permohonan Kredit yang sudah bertanda tangan pada Langkah 3 terlebih dahulu.',
+        title: 'Dokumen Permohonan Wajib Diupload (AO)',
+        message: 'Untuk akun AO, silakan upload Dokumen Permohonan Kredit yang sudah bertanda tangan pada Langkah 3 terlebih dahulu.',
         showCancel: false,
         confirmText: 'Upload Permohonan'
       });
@@ -1493,7 +1834,24 @@
     const allWarnings = state.ktpItems.flatMap(it => Array.isArray(it.coupleWarnings) ? it.coupleWarnings : []);
     const uniqueWarnings = [...new Set(allWarnings)];
 
-    const rowsHtml = state.ktpItems.map((it, idx) => {
+    const previewItems = [];
+    if (isBU && akta) {
+      previewItems.push({
+        nama: akta.namaPerusahaan,
+        nik: akta.npwp || ('AKTA NO. ' + akta.nomorAkta),
+        tempatLahir: akta.tempatPendirian,
+        tglLahir: akta.tanggalPendirian,
+        jenisKelamin: 'BADAN USAHA',
+        ketPasangan: `BADAN USAHA | AKTA NO. ${akta.nomorAkta} TGL ${akta.tanggalPendirian} | NOTARIS: ${akta.namaNotaris}`
+      });
+    }
+    state.ktpItems.forEach(it => previewItems.push(it));
+
+    const sigPreviewLabel = (state.permohonanDoc && state.permohonanDoc.signatureStatusLabel)
+      ? state.permohonanDoc.signatureStatusLabel
+      : (adk ? 'TANPA PERMOHONAN (ADK)' : 'TANDA TANGAN SESUAI KTP');
+
+    const rowsHtml = previewItems.map((it, idx) => {
       const noUrut = baseNomor + idx;
       const rowNum = baseRow + 1 + idx;
       const nama = it.nama.trim().toUpperCase();
@@ -1532,7 +1890,7 @@
         </div>
         <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
           <p class="font-semibold">Berkas PDF Gabungan &amp; TTD</p>
-          <p class="font-bold text-xs mt-0.5">${saveDrive ? 'PDF (Permohonan + Lampiran KTP)' : 'Tanpa Simpan Drive'} • <span class="${(state.permohonanDoc && state.permohonanDoc.signatureStatusLabel === 'TANDA TANGAN BELUM MIRIP') ? 'text-red-700' : 'text-emerald-700'}">${escapeHtml((state.permohonanDoc && state.permohonanDoc.signatureStatusLabel) || 'TANDA TANGAN SESUAI KTP')}</span></p>
+          <p class="font-bold text-xs mt-0.5">${saveDrive ? 'PDF (Permohonan + Lampiran KTP)' : 'Tanpa Simpan Drive'} • <span class="${(state.permohonanDoc && state.permohonanDoc.signatureStatusLabel === 'TANDA TANGAN BELUM MIRIP') ? 'text-red-700' : 'text-emerald-700'}">${escapeHtml(sigPreviewLabel)}</span></p>
         </div>
       </div>
       <div class="space-y-2.5">${rowsHtml}</div>
@@ -1551,7 +1909,57 @@
     btn.disabled = true;
     btn.classList.add('opacity-70');
 
+    const isBU = state.entityType === 'PERUSAHAAN';
+    const adk = isAdkUser();
+    const akta = isBU ? getAktaFormData() : null;
+    const submitItems = [];
+    if (isBU && akta) {
+      submitItems.push({
+        isBadanUsaha: true,
+        nik: akta.npwp || ('AKTA-' + akta.nomorAkta),
+        nama: akta.namaPerusahaan,
+        ibuKandung: 'NOTARIS: ' + akta.namaNotaris,
+        jenisKelamin: 'BADAN USAHA',
+        tempatLahir: akta.tempatPendirian,
+        tglLahir: akta.tanggalPendirian,
+        npwp: akta.npwp,
+        ketPasangan: `BADAN USAHA | AKTA NO. ${akta.nomorAkta} TGL ${akta.tanggalPendirian} | NOTARIS: ${akta.namaNotaris}`,
+        imageBase64: saveDrive && akta.base64 ? akta.base64 : ''
+      });
+    }
+    state.ktpItems.forEach(it => {
+      submitItems.push({
+        isBadanUsaha: false,
+        nik: it.nik.trim(),
+        nama: it.nama.trim().toUpperCase(),
+        ibuKandung: it.ibuKandung.trim().toUpperCase(),
+        jenisKelamin: it.jenisKelamin,
+        tempatLahir: it.tempatLahir.trim().toUpperCase(),
+        tglLahir: it.tglLahir.trim(),
+        npwp: it.npwp.trim(),
+        ketPasangan: isBU
+          ? `PENGURUS (${String(it.jabatanPengurus || 'PENGURUS').trim().toUpperCase()}) - ${akta ? akta.namaPerusahaan : 'PERUSAHAAN'}`
+          : (it.ketPasangan || ('SINGLE (DEBITUR: ' + it.nama.trim().toUpperCase() + ')')),
+        imageBase64: saveDrive && it.imageBase64 ? it.imageBase64 : ''
+      });
+    });
+
+    const sigLabel = (state.permohonanDoc && state.permohonanDoc.signatureStatusLabel)
+      ? state.permohonanDoc.signatureStatusLabel
+      : (adk ? 'TANPA PERMOHONAN (ADK)' : 'TANDA TANGAN SESUAI KTP');
+
     const payload = {
+      entityType: state.entityType || 'PERORANGAN',
+      aktaInfo: akta ? {
+        namaPerusahaan: akta.namaPerusahaan,
+        nomorAkta: akta.nomorAkta,
+        tanggalPendirian: akta.tanggalPendirian,
+        tempatPendirian: akta.tempatPendirian,
+        namaNotaris: akta.namaNotaris,
+        npwp: akta.npwp
+      } : null,
+      aktaBase64: (saveDrive && akta && akta.base64) ? akta.base64 : '',
+      aktaExtraImages: (saveDrive && akta && akta.extraPages) ? akta.extraPages : [],
       operator: state.currentUser ? state.currentUser.namaUser : 'User',
       sheetName: state.selectedSheetName || '',
       tanggal: tanggalSheet,
@@ -1560,18 +1968,8 @@
       saveDrive: saveDrive,
       imageBase64: saveDrive && currentImageBase64 ? currentImageBase64 : '',
       permohonanBase64: (saveDrive && state.permohonanDoc && state.permohonanDoc.base64) ? state.permohonanDoc.base64 : '',
-      signatureStatusLabel: (state.permohonanDoc && state.permohonanDoc.signatureStatusLabel) ? state.permohonanDoc.signatureStatusLabel : 'TANDA TANGAN SESUAI KTP',
-      items: state.ktpItems.map(it => ({
-        nik: it.nik.trim(),
-        nama: it.nama.trim().toUpperCase(),
-        ibuKandung: it.ibuKandung.trim().toUpperCase(),
-        jenisKelamin: it.jenisKelamin,
-        tempatLahir: it.tempatLahir.trim().toUpperCase(),
-        tglLahir: it.tglLahir.trim(),
-        npwp: it.npwp.trim(),
-        ketPasangan: it.ketPasangan || ('SINGLE (DEBITUR: ' + it.nama.trim().toUpperCase() + ')'),
-        imageBase64: saveDrive && it.imageBase64 ? it.imageBase64 : ''
-      }))
+      signatureStatusLabel: sigLabel,
+      items: submitItems
     };
 
     try {
@@ -1900,6 +2298,47 @@
       e.target.value = '';
     });
     bindEl('btn-clear-permohonan', 'click', resetPermohonanUi);
+    document.querySelectorAll('input[name="entity-type"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        state.entityType = e.target.value;
+        updateUploadModeLabels();
+        renderDraftReviewCards();
+        renderKtpReviewCards();
+      });
+    });
+
+    bindEl('akta-camera-input', 'change', (e) => {
+      if (e.target.files.length) handleAktaFileSelected(e.target.files[0]);
+      e.target.value = '';
+    });
+    bindEl('akta-gallery-input', 'change', (e) => {
+      if (e.target.files.length) handleAktaFileSelected(e.target.files[0]);
+      e.target.value = '';
+    });
+    bindEl('akta-extra-camera-input', 'change', (e) => {
+      if (e.target.files.length) handleAktaExtraSelected(Array.from(e.target.files));
+      e.target.value = '';
+    });
+    bindEl('akta-extra-input', 'change', (e) => {
+      if (e.target.files.length) handleAktaExtraSelected(Array.from(e.target.files));
+      e.target.value = '';
+    });
+    bindEl('btn-rescan-akta-all', 'click', () => {
+      if (!state.aktaDoc || (!state.aktaDoc.base64 && !(state.aktaDoc.extraPages && state.aktaDoc.extraPages.length))) {
+        showToast('Upload atau foto minimal 1 halaman akta terlebih dahulu.', 'warning');
+        return;
+      }
+      runAktaScanPipeline();
+    });
+    bindEl('akta-extra-thumbs', 'click', (e) => {
+      const btn = e.target.closest('.btn-remove-akta-extra');
+      if (!btn || !state.aktaDoc || !Array.isArray(state.aktaDoc.extraPages)) return;
+      const idx = Number(btn.dataset.idx);
+      state.aktaDoc.extraPages.splice(idx, 1);
+      renderAktaPengurusChips();
+    });
+    bindEl('btn-clear-akta', 'click', resetAktaUi);
+
     bindEl('btn-rescan-permohonan', 'click', () => {
       const imgSrc = document.getElementById('permohonan-preview-img').src;
       if (imgSrc) runPermohonanScanPipeline(imgSrc);

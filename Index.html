@@ -250,6 +250,8 @@
       driveQuota: null,
       dbRecords: [],
       localHistory: [],
+      entityType: 'PERORANGAN',
+      aktaDoc: null,
       maritalMode: 'MENIKAH',
       draftDebitur: null,
       draftKtpItems: [],
@@ -458,6 +460,27 @@
           if (aoChips) aoChips.classList.remove('hidden');
           if (aoBadge) aoBadge.classList.add('hidden');
         }
+      }
+
+      // Permohonan Kredit: Opsional untuk ADK, Wajib untuk AO
+      const permTitle = document.getElementById('permohonan-step-title');
+      const permPill = document.getElementById('permohonan-status-pill');
+      const permDesc = document.getElementById('permohonan-step-desc');
+      if (permTitle) {
+        permTitle.textContent = adk
+          ? 'Upload Dokumen Permohonan Kredit (Opsional untuk ADK)'
+          : 'Upload Dokumen Permohonan Kredit (Wajib Bertanda Tangan)';
+      }
+      if (permDesc) {
+        permDesc.innerHTML = adk
+          ? 'Khusus akun <strong>ADK</strong>, dokumen permohonan bersifat <strong>opsional</strong> (boleh langsung simpan tanpa upload). Jika diupload, server tetap memvalidasi nama pemohon &amp; coretan tanda tangan.'
+          : 'Wajib untuk akun <strong>AO</strong>. Ardinaka Digital Server membaca <strong>Nama Pemohon</strong> dan memvalidasi <strong>coretan tanda tangan</strong> pada Formulir Permohonan Kredit serta mencocokkannya dengan KTP.';
+      }
+      if (permPill && (!state.permohonanDoc || !state.permohonanDoc.verified)) {
+        permPill.className = adk
+          ? 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600'
+          : 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
+        permPill.textContent = adk ? 'Opsional (ADK)' : 'Wajib Diupload (AO)';
       }
     }
 
