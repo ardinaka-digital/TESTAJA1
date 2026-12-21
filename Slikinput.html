@@ -1692,34 +1692,43 @@
   async function handleAktaExtraSelected(files) {
     if (!files || !files.length) return;
     if (!state.aktaDoc) state.aktaDoc = { base64: '', pengurusList: [], extraPages: [] };
+    const newlyAddedB64 = [];
     for (const file of files) {
       const rawUrl = await readFileAsDataUrl(file);
       const processed = await preprocessCanvas(rawUrl, 0, false);
-      state.aktaDoc.extraPages.push(processed.dataUrl.split(',')[1]);
+      const b64 = processed.dataUrl.split(',')[1];
+      state.aktaDoc.extraPages.push(b64);
+      newlyAddedB64.push(b64);
     }
     document.getElementById('akta-preview-wrap').classList.remove('hidden');
     renderAktaPengurusChips();
-    const totalHal = state.aktaDoc.extraPages.length + (state.aktaDoc.base64 ? 1 : 0);
-    showToast(`Foto ditambahkan (total ${totalHal} halaman). Bisa lanjut foto lagi 1 per 1, lalu klik "Baca Semua Halaman Akta".`, 'success');
+    if (IS_APPS_SCRIPT && state.hasServerKey && newlyAddedB64.length) {
+      await runAktaScanPipeline(newlyAddedB64);
+    } else {
+      const totalHal = state.aktaDoc.extraPages.length + (state.aktaDoc.base64 ? 1 : 0);
+      showToast(`Foto ditambahkan (total ${totalHal} halaman). Klik "Baca Semua Halaman Akta" bila perlu.`, 'success');
+    }
   }
 
-  async function runAktaScanPipeline() {
+  async function runAktaScanPipeline(onlyImagesList) {
     const scanSt = document.getElementById('akta-scan-status');
     const pill = document.getElementById('akta-status-pill');
     if (scanSt) { scanSt.classList.remove('hidden'); scanSt.classList.add('flex'); }
     if (pill) {
       pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700';
-      pill.textContent = 'Membaca Akta...';
+      pill.textContent = 'Membaca Dokumen...';
     }
     try {
-      const aktaB64 = (state.aktaDoc && state.aktaDoc.base64) || '';
-      const extras = (state.aktaDoc && state.aktaDoc.extraPages) || [];
+      const useSubset = Array.isArray(onlyImagesList) && onlyImagesList.length > 0;
+      const mainImg = useSubset ? onlyImagesList[0] : ((state.aktaDoc && state.aktaDoc.base64) || '');
+      const extraImgs = useSubset ? onlyImagesList.slice(1) : ((state.aktaDoc && state.aktaDoc.extraPages) || []);
       let res = null;
       if (IS_APPS_SCRIPT && state.hasServerKey) {
-        const resp = await runGas('scanAktaWithGemini', aktaB64, 'image/jpeg', extras);
+        const resp = await runGas('scanAktaWithGemini', mainImg, 'image/jpeg', extraImgs);
         res = resp.result;
       } else {
         res = {
+          detectedDocType: 'DOKUMEN PERUSAHAAN',
           namaPerusahaan: document.getElementById('akta-nama-perusahaan').value || 'PT CONTOH PERUSAHAAN',
           nomorAkta: document.getElementById('akta-nomor').value || '01',
           tanggalPendirian: document.getElementById('akta-tgl-pendirian').value || '01-01-2024',
@@ -1729,21 +1738,49 @@
           pengurusList: []
         };
       }
+      const updatedFields = [];
       if (res) {
-        if (res.namaPerusahaan) document.getElementById('akta-nama-perusahaan').value = res.namaPerusahaan;
-        if (res.nomorAkta) document.getElementById('akta-nomor').value = res.nomorAkta;
-        if (res.tanggalPendirian) document.getElementById('akta-tgl-pendirian').value = res.tanggalPendirian;
-        if (res.tempatPendirian) document.getElementById('akta-tempat-pendirian').value = res.tempatPendirian;
-        if (res.namaNotaris) document.getElementById('akta-notaris').value = res.namaNotaris;
-        if (res.npwp) document.getElementById('akta-npwp').value = res.npwp;
-        state.aktaDoc.pengurusList = Array.isArray(res.pengurusList) ? res.pengurusList : [];
+        const applyIfFound = (id, val, label) => {
+          const clean = String(val || '').trim();
+          if (clean) {
+            const el = document.getElementById(id);
+            if (el) { el.value = clean; updatedFields.push(label); }
+          }
+        };
+        applyIfFound('akta-nama-perusahaan', res.namaPerusahaan, 'Nama Perusahaan');
+        applyIfFound('akta-nomor', res.nomorAkta, 'No. Akta');
+        applyIfFound('akta-tgl-pendirian', res.tanggalPendirian, 'Tgl Pendirian');
+        applyIfFound('akta-tempat-pendirian', res.tempatPendirian, 'Tempat');
+        applyIfFound('akta-notaris', res.namaNotaris, 'Notaris');
+        applyIfFound('akta-npwp', res.npwp, 'NPWP');
+
+        // Gabungkan daftar pengurus tanpa menghapus yang sudah terbaca sebelumnya
+        const existingP = (state.aktaDoc && Array.isArray(state.aktaDoc.pengurusList)) ? state.aktaDoc.pengurusList : [];
+        const newP = Array.isArray(res.pengurusList) ? res.pengurusList : [];
+        const seenNames = new Set(existingP.map(p => String(p.nama || '').toUpperCase().trim()));
+        newP.forEach(p => {
+          const n = String(p.nama || '').toUpperCase().trim();
+          if (n && !seenNames.has(n)) {
+            seenNames.add(n);
+            existingP.push({ nama: n, jabatan: String(p.jabatan || 'PENGURUS').toUpperCase().trim() });
+            if (!updatedFields.includes('Pengurus')) updatedFields.push('Pengurus');
+          }
+        });
+        if (!state.aktaDoc) state.aktaDoc = { base64: '', extraPages: [], pengurusList: [] };
+        state.aktaDoc.pengurusList = existingP;
       }
       renderAktaPengurusChips();
+      const docTypeLabel = (res && res.detectedDocType) || 'Dokumen';
       if (pill) {
         pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
-        pill.textContent = 'Akta Terbaca';
+        pill.textContent = docTypeLabel + ' Terbaca';
       }
-      showToast('Data Akta Pendirian berhasil dibaca. Periksa kembali sebelum simpan.', 'success');
+      showToast(
+        updatedFields.length
+          ? `${docTypeLabel} terbaca — mengisi: ${updatedFields.join(', ')}.`
+          : `${docTypeLabel} tersimpan (tidak ada field baru yang terbaca).`,
+        'success'
+      );
     } catch (err) {
       if (pill) {
         pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
@@ -1838,10 +1875,12 @@
     if (isBU && akta) {
       previewItems.push({
         nama: akta.namaPerusahaan,
-        nik: akta.npwp || ('AKTA NO. ' + akta.nomorAkta),
+        nik: '',
+        ibuKandung: '',
+        jenisKelamin: '',
         tempatLahir: akta.tempatPendirian,
         tglLahir: akta.tanggalPendirian,
-        jenisKelamin: 'BADAN USAHA',
+        npwp: akta.npwp || '',
         ketPasangan: `BADAN USAHA | AKTA NO. ${akta.nomorAkta} TGL ${akta.tanggalPendirian} | NOTARIS: ${akta.namaNotaris}`
       });
     }
@@ -1869,7 +1908,7 @@
           </div>
           <p class="text-[11px] font-mono text-emerald-700 break-all">${escapeHtml(noReg)}</p>
           <p class="text-[11px] font-semibold text-indigo-700">Kolom N: ${escapeHtml(it.ketPasangan || 'SINGLE')}</p>
-          <p class="text-xs text-slate-600">NIK: <strong class="font-mono">${escapeHtml(it.nik)}</strong> • TTL: ${escapeHtml(it.tempatLahir || '-')}, ${escapeHtml(it.tglLahir || '-')} • ${escapeHtml(it.jenisKelamin)}</p>
+          <p class="text-xs text-slate-600">${it.nik ? `NIK: <strong class="font-mono">${escapeHtml(it.nik)}</strong> • ` : (it.npwp ? `NPWP: <strong class="font-mono">${escapeHtml(it.npwp)}</strong> • ` : '')}${it.tempatLahir || it.tglLahir ? `Tempat/Tgl: ${escapeHtml(it.tempatLahir || '-')}, ${escapeHtml(it.tglLahir || '-')}` : ''}${it.jenisKelamin ? ` • ${escapeHtml(it.jenisKelamin)}` : ''}</p>
           <p class="text-[11px] text-slate-500">AO: <strong>${escapeHtml(namaAo)}</strong> • Tanggal: ${escapeHtml(tanggalSheet)} • Tujuan: ${escapeHtml(tujuan)}</p>
         </div>
       `;
@@ -1916,13 +1955,13 @@
     if (isBU && akta) {
       submitItems.push({
         isBadanUsaha: true,
-        nik: akta.npwp || ('AKTA-' + akta.nomorAkta),
+        nik: '',
         nama: akta.namaPerusahaan,
-        ibuKandung: 'NOTARIS: ' + akta.namaNotaris,
-        jenisKelamin: 'BADAN USAHA',
+        ibuKandung: '',
+        jenisKelamin: '',
         tempatLahir: akta.tempatPendirian,
         tglLahir: akta.tanggalPendirian,
-        npwp: akta.npwp,
+        npwp: akta.npwp || '',
         ketPasangan: `BADAN USAHA | AKTA NO. ${akta.nomorAkta} TGL ${akta.tanggalPendirian} | NOTARIS: ${akta.namaNotaris}`,
         imageBase64: saveDrive && akta.base64 ? akta.base64 : ''
       });

@@ -692,25 +692,24 @@ function scanAktaWithGemini(aktaBase64, mimeType, extraImagesBase64) {
     throw new Error('Gambar akta pendirian kosong.');
   }
 
-  const prompt = `Anda adalah sistem pembaca dokumen legal perbankan Bank Jatim untuk pendaftaran SLIK OJK Badan Usaha.
-Ekstrak informasi penting dari foto AKTA PENDIRIAN PERUSAHAAN (halaman depan / sampul dan halaman lanjutan/susunan pengurus jika ada).
+  const prompt = `Anda adalah sistem pembaca dokumen perbankan Bank Jatim untuk pendaftaran SLIK OJK Badan Usaha.
+Foto yang dikirim bisa berupa DOKUMEN APAPUN terkait perusahaan: Akta Pendirian, Akta Perubahan / Susunan Pengurus, Kartu NPWP Badan Usaha, SK Kemenkumham / AHU, NIB, atau dokumen legal lainnya.
 
-TUGAS ANDA:
-1. Nama Badan Usaha / Perusahaan lengkap (misal: PT MAJU JAYA ABADI, CV BERKAH MANDIRI).
-2. Nomor Akta (hanya nomor/kode akta, misal: 12 atau 05).
-3. Tanggal Pendirian dalam format DD-MM-YYYY (tanggal, bulan, tahun akta).
-4. Tempat Pendirian / Kota atau Kabupaten kedudukan notaris/perusahaan (HURUF KAPITAL, misal: BATAM, SURABAYA).
-5. Nama Notaris lengkap beserta gelar jika terbaca (HURUF KAPITAL).
-6. NPWP Badan Usaha jika tercantum (angka saja atau kosong).
-7. Daftar pengurus / direksi / komisaris / persero yang terbaca dari halaman akta notariil (jika ada).
+ATURAN PENTING:
+- Deteksi jenis dokumen secara otomatis ke field "detectedDocType" (misal: "AKTA PENDIRIAN", "NPWP BADAN USAHA", "SK AHU / NIB", "SUSUNAN PENGURUS", atau "DOKUMEN PERUSAHAAN").
+- Isi HANYA field yang benar-benar terbaca pada foto ini! Jika suatu field tidak tercantum di foto (misal foto hanya kartu NPWP tanpa akta), kembalikan string kosong "" untuk field lain. JANGAN menebak data yang tidak tertulis di gambar.
+- Format tanggalPendirian: DD-MM-YYYY (jika ada).
+- Format npwp: angka saja tanpa titik/strip (jika ada).
+- Jika ada daftar pengurus/direksi/komisaris/persero, masukkan ke pengurusList.
 
 Kembalikan HANYA JSON object valid tanpa markdown:
 {
-  "namaPerusahaan": "NAMA BADAN USAHA HURUF KAPITAL",
-  "nomorAkta": "NOMOR AKTA",
-  "tanggalPendirian": "DD-MM-YYYY",
-  "tempatPendirian": "KOTA/KABUPATEN HURUF KAPITAL",
-  "namaNotaris": "NAMA NOTARIS HURUF KAPITAL",
+  "detectedDocType": "AKTA PENDIRIAN / NPWP BADAN USAHA / SK AHU / SUSUNAN PENGURUS",
+  "namaPerusahaan": "",
+  "nomorAkta": "",
+  "tanggalPendirian": "",
+  "tempatPendirian": "",
+  "namaNotaris": "",
   "npwp": "",
   "pengurusList": [
     { "nama": "NAMA PENGURUS HURUF KAPITAL", "jabatan": "DIREKTUR / KOMISARIS / PERSERO" }
@@ -799,6 +798,7 @@ function tryCallGeminiAktaModel_(modelName, apiKey, requestPayload) {
     return {
       ok: true,
       result: {
+        detectedDocType: String(obj.detectedDocType || 'DOKUMEN PERUSAHAAN').toUpperCase().trim(),
         namaPerusahaan: String(obj.namaPerusahaan || '').toUpperCase().trim(),
         nomorAkta: String(obj.nomorAkta || '').trim(),
         tanggalPendirian: String(obj.tanggalPendirian || '').trim(),
@@ -1112,13 +1112,13 @@ function submitSlikRows(payload) {
       formulaNoReg,
       payload.tanggal || '',
       ao,
-      "'" + String(item.nik || '').trim(),
+      String(item.nik || '').trim() ? ("'" + String(item.nik || '').trim()) : '',
       nama,
       String(item.ibuKandung || '').toUpperCase(),
       String(item.jenisKelamin || '').toUpperCase(),
       String(item.tempatLahir || '').toUpperCase(),
       String(item.tglLahir || '').trim(),
-      String(item.npwp || '').trim(),
+      String(item.npwp || '').trim() ? ("'" + String(item.npwp || '').trim()) : '',
       '=D' + targetRow,
       String(payload.tujuan || 'PENGAJUAN KREDIT').toUpperCase(),
       ketPasangan,
@@ -1142,7 +1142,7 @@ function submitSlikRows(payload) {
       sheet.getName(),
       noRegText,
       ao,
-      "'" + String(item.nik || '').trim(),
+      String(item.nik || '').trim() ? ("'" + String(item.nik || '').trim()) : '',
       nama,
       driveRes.fileUrl,
       driveRes.fileId,
