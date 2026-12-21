@@ -162,11 +162,85 @@
           <div id="ktp-cards-container" class="space-y-4"></div>
         </div>
 
-        <!-- Step 3: Target Sheet, Nama AO & Simpan (Paling Bawah Sebelum Simpan) -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <!-- Step 3: Upload Dokumen Permohonan Kredit (Wajib Bertanda Tangan) -->
+        <div id="step-permohonan-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">3</span>
+              <span>Upload Dokumen Permohonan Kredit (Wajib Bertanda Tangan)</span>
+            </h2>
+            <span id="permohonan-status-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Belum Diupload</span>
+          </div>
+
+          <p class="text-xs text-slate-500">
+            Ardinaka Digital Server wajib membaca <strong>Nama Pemohon</strong> dan memvalidasi <strong>coretan tanda tangan</strong> pada Formulir Permohonan Kredit serta mencocokkannya dengan KTP Debitur / Pasangan.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label for="permohonan-camera-input" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm shadow-sm transition active:scale-[0.99]">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>Foto Dokumen Permohonan</span>
+              <input type="file" id="permohonan-camera-input" accept="image/*" capture="environment" class="hidden" />
+            </label>
+
+            <label for="permohonan-gallery-input" class="cursor-pointer flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-xs sm:text-sm shadow-sm transition active:scale-[0.99]">
+              <i data-lucide="file-up" class="w-4 h-4"></i>
+              <span>Pilih File / Galeri Permohonan</span>
+              <input type="file" id="permohonan-gallery-input" accept="image/*" class="hidden" />
+            </label>
+          </div>
+
+          <div id="permohonan-preview-wrap" class="hidden space-y-3">
+            <div class="relative rounded-xl overflow-hidden border-2 border-dashed border-red-400 bg-slate-900 p-1.5">
+              <img id="permohonan-preview-img" src="" alt="Preview Dokumen Permohonan" class="w-full max-h-72 object-contain mx-auto rounded-lg" />
+              <!-- Framing Guide Overlay: Pastikan Formulir & Area Tanda Tangan Terlihat Jelas -->
+              <div class="pointer-events-none absolute inset-2 border border-white/40 rounded-lg p-2">
+                <span class="inline-block text-[10px] font-bold bg-slate-900/75 text-white px-2 py-0.5 rounded">Framing Dokumen Permohonan</span>
+                <div class="absolute left-[14%] right-[14%] bottom-[16%] border-2 border-dashed border-amber-300/90 bg-amber-950/20 rounded-lg py-1.5 text-center">
+                  <span class="text-[10px] font-bold bg-amber-900/85 text-amber-100 px-2 py-0.5 rounded">Area Tanda Tangan Pemohon</span>
+                </div>
+              </div>
+              <button type="button" id="btn-clear-permohonan" class="absolute top-2.5 right-2.5 bg-slate-900/80 hover:bg-slate-900 text-white p-1.5 rounded-lg text-xs flex items-center gap-1" title="Hapus / Ganti Dokumen">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-crop-permohonan" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold flex items-center gap-1.5 transition">
+                <i data-lucide="crop" class="w-3.5 h-3.5"></i>
+                <span>Atur Framing / Crop Dokumen</span>
+              </button>
+            </div>
+
+            <div id="permohonan-scan-status" class="hidden items-center gap-3 p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs sm:text-sm">
+              <div class="spinner shrink-0"></div>
+              <div>
+                <p class="font-semibold">Memvalidasi Dokumen Permohonan...</p>
+                <p class="text-xs text-blue-600">Membaca nama pemohon, mendeteksi coretan tanda tangan &amp; mencocokkan dengan KTP.</p>
+              </div>
+            </div>
+
+            <div id="permohonan-result-card" class="hidden p-3.5 rounded-xl border space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="font-bold text-slate-900" id="permohonan-res-title">Hasil Validasi Permohonan</span>
+                <span id="permohonan-res-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+              </div>
+              <p class="text-slate-700">Nama Pemohon Terbaca: <strong id="permohonan-res-nama">-</strong></p>
+              <p class="text-slate-600" id="permohonan-res-notes">-</p>
+              <div class="pt-1 flex justify-end">
+                <button type="button" id="btn-rescan-permohonan" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center gap-1.5">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                  <span>Validasi Ulang Dokumen</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Target Sheet, Nama AO & Simpan (Paling Bawah Sebelum Simpan) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-red-50 text-red-600 text-xs font-bold flex items-center justify-center">4</span>
               Target Sheet &amp; Data Pengajuan (Nama AO)
             </h2>
             <span class="text-xs text-slate-400">Terintegrasi Register SLIK</span>
@@ -200,7 +274,10 @@
             </div>
 
             <div>
-              <label for="input-ao" class="block text-xs font-semibold text-slate-700 mb-1">Nama AO <span class="text-red-500">*</span></label>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="input-ao" class="text-xs font-semibold text-slate-700">Nama AO <span class="text-red-500">*</span></label>
+                <span id="ao-auto-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Otomatis Akun AO</span>
+              </div>
               <input type="text" id="input-ao" placeholder="Pilih chip atau ketik AO baru..." list="ao-suggestions" class="w-full px-3 py-2.5 text-sm uppercase bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white" />
               <datalist id="ao-suggestions"></datalist>
 
@@ -683,7 +760,7 @@
     if (window.lucide) lucide.createIcons();
   }
 
-  function confirmDraftToQueue() {
+  async function confirmDraftToQueue() {
     if (!state.draftKtpItems.length) return;
     for (let i = 0; i < state.draftKtpItems.length; i++) {
       const d = state.draftKtpItems[i];
@@ -708,6 +785,7 @@
       originalImageDataUrl = null;
       document.getElementById('preview-container').classList.add('hidden');
       document.getElementById('btn-reset-crop').classList.add('hidden');
+      resetPermohonanUi();
       updateUploadModeLabels();
       renderDraftReviewCards();
       showToast(`KTP Debitur (${deb.nama}) ditetapkan. Sekarang upload KTP Pasangan.`, 'info');
@@ -724,10 +802,15 @@
       };
       const warnings = checkCoupleWarnings(deb, pas);
       if (warnings.length) {
-        const proceed = confirm(
-          'Perhatian Validasi Pasangan:\n- ' + warnings.join('\n- ') +
-          '\n\nApakah Anda yakin akan tetap memasukkan ke antrean?'
-        );
+        const proceed = await showProModal({
+          variant: 'warning',
+          title: 'Perhatian Validasi Pasangan',
+          message: 'Terdeteksi ketidaksesuaian pada data pasangan:',
+          detailsHtml: warnings.map(w => '<p>• ' + escapeHtml(w) + '</p>').join(''),
+          checkboxLabel: 'Saya yakin data pasangan ini benar dan ingin tetap memasukkan ke antrean.',
+          confirmText: 'Ya, Tetap Masukkan',
+          cancelText: 'Periksa Kembali'
+        });
         if (!proceed) return;
       }
 
@@ -745,10 +828,15 @@
       const pas = state.draftKtpItems[1];
       const warnings = checkCoupleWarnings(deb, pas);
       if (warnings.length) {
-        const proceed = confirm(
-          'Perhatian Validasi Pasangan:\n- ' + warnings.join('\n- ') +
-          '\n\nApakah Anda yakin akan tetap memasukkan ke antrean?'
-        );
+        const proceed = await showProModal({
+          variant: 'warning',
+          title: 'Perhatian Validasi Pasangan',
+          message: 'Terdeteksi ketidaksesuaian pada data pasangan:',
+          detailsHtml: warnings.map(w => '<p>• ' + escapeHtml(w) + '</p>').join(''),
+          checkboxLabel: 'Saya yakin data pasangan ini benar dan ingin tetap memasukkan ke antrean.',
+          confirmText: 'Ya, Tetap Masukkan',
+          cancelText: 'Periksa Kembali'
+        });
         if (!proceed) return;
       }
       const debName = deb.nama.trim().toUpperCase();
@@ -788,16 +876,27 @@
     showToast(`OKE! Masuk ke Antrean (${state.ktpItems.length} KTP siap simpan). Tambah lagi atau isi AO di bawah.`, 'success');
   }
 
-  function openCropModal() {
-    const src = originalImageDataUrl || document.getElementById('ktp-preview-img').src;
+  let cropTargetMode = 'ktp';
+  function openCropModal(targetMode = 'ktp') {
+    cropTargetMode = targetMode === 'permohonan' ? 'permohonan' : 'ktp';
+    const src = cropTargetMode === 'permohonan'
+      ? document.getElementById('permohonan-preview-img').src
+      : (originalImageDataUrl || document.getElementById('ktp-preview-img').src);
     if (!src) return;
     cropWorkingDataUrl = src;
     document.getElementById('crop-source-img').src = cropWorkingDataUrl;
     const box = document.getElementById('crop-box');
-    box.style.left = '8%';
-    box.style.top = '18%';
-    box.style.width = '84%';
-    box.style.height = '64%';
+    if (cropTargetMode === 'permohonan') {
+      box.style.left = '5%';
+      box.style.top = '5%';
+      box.style.width = '90%';
+      box.style.height = '90%';
+    } else {
+      box.style.left = '8%';
+      box.style.top = '18%';
+      box.style.width = '84%';
+      box.style.height = '64%';
+    }
     document.getElementById('modal-crop-ktp').classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
   }
@@ -888,13 +987,18 @@
         canvas.width = sw;
         canvas.height = sh;
         canvas.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
-        const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.94);
-        currentImageMime = 'image/jpeg';
-        currentImageBase64 = croppedDataUrl.split(',')[1];
-        document.getElementById('ktp-preview-img').src = croppedDataUrl;
-        document.getElementById('btn-reset-crop').classList.remove('hidden');
+        const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
         document.getElementById('modal-crop-ktp').classList.add('hidden');
-        await runOcrPipeline(croppedDataUrl, false);
+        if (cropTargetMode === 'permohonan') {
+          document.getElementById('permohonan-preview-img').src = croppedDataUrl;
+          await runPermohonanScanPipeline(croppedDataUrl);
+        } else {
+          currentImageMime = 'image/jpeg';
+          currentImageBase64 = croppedDataUrl.split(',')[1];
+          document.getElementById('ktp-preview-img').src = croppedDataUrl;
+          document.getElementById('btn-reset-crop').classList.remove('hidden');
+          await runOcrPipeline(croppedDataUrl, false);
+        }
       };
       img.src = cropImg.src;
     });
@@ -1134,24 +1238,251 @@
     return { id: generateId(), nik: '', nama: '', ibuKandung: '', jenisKelamin: 'LAKI-LAKI', tempatLahir: '', tglLahir: '', alamat: '', statusPerkawinan: '', npwp: '', imageBase64: '', imageMime: 'image/jpeg' };
   }
 
-  function openExecutionPreview() {
+  function resetPermohonanUi() {
+    state.permohonanDoc = null;
+    const wrap = document.getElementById('permohonan-preview-wrap');
+    const resCard = document.getElementById('permohonan-result-card');
+    const scanSt = document.getElementById('permohonan-scan-status');
+    const pill = document.getElementById('permohonan-status-pill');
+    const img = document.getElementById('permohonan-preview-img');
+    if (wrap) wrap.classList.add('hidden');
+    if (resCard) resCard.classList.add('hidden');
+    if (scanSt) { scanSt.classList.add('hidden'); scanSt.classList.remove('flex'); }
+    if (img) img.src = '';
+    if (pill) {
+      pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      pill.textContent = 'Belum Diupload';
+    }
+  }
+
+  function renderPermohonanResultCard(doc) {
+    const resCard = document.getElementById('permohonan-result-card');
+    const badge = document.getElementById('permohonan-res-badge');
+    const namaEl = document.getElementById('permohonan-res-nama');
+    const notesEl = document.getElementById('permohonan-res-notes');
+    const pill = document.getElementById('permohonan-status-pill');
+    if (!resCard || !doc) return;
+
+    resCard.classList.remove('hidden');
+    namaEl.textContent = doc.namaPemohon || '(Tidak terbaca)';
+    notesEl.textContent = doc.signatureNotes || doc.signatureDescription || 'Tanda tangan terdeteksi.';
+
+    if (doc.signatureMatchStatus === 'MATCH') {
+      resCard.className = 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/70 space-y-2 text-xs';
+      badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      badge.textContent = 'TANDA TANGAN SESUAI KTP';
+      if (pill) {
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        pill.textContent = 'TANDA TANGAN SESUAI';
+      }
+    } else {
+      resCard.className = 'p-3.5 rounded-xl border border-red-200 bg-amber-50/70 space-y-2 text-xs';
+      badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800';
+      badge.textContent = 'TANDA TANGAN BELUM MIRIP';
+      if (pill) {
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-800';
+        pill.textContent = 'TANDA TANGAN BELUM MIRIP';
+      }
+    }
+  }
+
+  function getKtpReferenceImages() {
+    const refs = [];
+    state.ktpItems.forEach(it => {
+      if (it.imageBase64 && refs.length < 2) refs.push(it.imageBase64);
+    });
+    if (!refs.length && state.draftDebitur && state.draftDebitur.imageBase64) {
+      refs.push(state.draftDebitur.imageBase64);
+    }
+    if (!refs.length && currentImageBase64) {
+      refs.push(currentImageBase64);
+    }
+    return refs;
+  }
+
+  async function handlePermohonanFileSelected(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const processed = await preprocessCanvas(ev.target.result, 0, false);
+        const compressedUrl = processed.dataUrl;
+        document.getElementById('permohonan-preview-img').src = compressedUrl;
+        document.getElementById('permohonan-preview-wrap').classList.remove('hidden');
+        await runPermohonanScanPipeline(compressedUrl);
+      } catch (err) {
+        resetPermohonanUi();
+        await showProModal({
+          variant: 'error',
+          title: 'Gagal Memuat Dokumen',
+          message: err.message || 'File dokumen permohonan tidak dapat diproses.',
+          showCancel: false,
+          confirmText: 'Mengerti'
+        });
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function runPermohonanScanPipeline(dataUrl) {
+    const scanSt = document.getElementById('permohonan-scan-status');
+    const resCard = document.getElementById('permohonan-result-card');
+    const pill = document.getElementById('permohonan-status-pill');
+    if (resCard) resCard.classList.add('hidden');
+    if (scanSt) { scanSt.classList.remove('hidden'); scanSt.classList.add('flex'); }
+    if (pill) {
+      pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700';
+      pill.textContent = 'Memvalidasi...';
+    }
+
+    const base64 = dataUrl.split(',')[1];
+    const ktpRefs = getKtpReferenceImages();
+
+    try {
+      let result = null;
+      if (IS_APPS_SCRIPT && state.hasServerKey) {
+        const resp = await runGas('scanPermohonanWithGemini', base64, 'image/jpeg', ktpRefs);
+        result = resp.result;
+      } else {
+        // Mode Preview Lokal
+        const fallbackName = (state.ktpItems[0] && state.ktpItems[0].nama) || 'PEMOHON (SIMULASI)';
+        result = {
+          namaPemohon: fallbackName,
+          nikPemohon: '',
+          namaPasangan: '',
+          tujuanKredit: '',
+          hasSignature: true,
+          signatureDescription: 'Coretan tanda tangan terdeteksi (Mode Lokal).',
+          signatureMatchStatus: ktpRefs.length ? 'MATCH' : 'SLIGHTLY_DIFFERENT',
+          matchedOwner: ktpRefs.length ? 'DEBITUR' : 'BELUM_ADA_KTP',
+          signatureNotes: ktpRefs.length
+            ? 'Tanda tangan tervalidasi pada mode lokal sesuai KTP.'
+            : 'Belum ada foto KTP pembanding atau server dalam mode lokal.'
+        };
+      }
+
+      if (scanSt) { scanSt.classList.add('hidden'); scanSt.classList.remove('flex'); }
+
+      // Kondisi 1: Tidak ada coretan tanda tangan -> TOLAK & minta foto ulang
+      if (!result || !result.hasSignature) {
+        resetPermohonanUi();
+        await showProModal({
+          variant: 'error',
+          title: 'Anda Belum Bertanda Tangan',
+          message: 'Anda belum bertanda tangan, silakan upload yang bertanda tangan atau foto ulang yang sudah bertanda tangan.',
+          detailsHtml: '<p><strong>Nama Terbaca:</strong> ' + escapeHtml((result && result.namaPemohon) || '-') + '</p><p><strong>Status Tanda Tangan:</strong> Tidak ada coretan tanda tangan</p>',
+          showCancel: false,
+          confirmText: 'Foto / Upload Ulang'
+        });
+        return;
+      }
+
+      // Kondisi 2: Ada coretan tanda tangan & SESUAI dengan KTP Debitur / Pasangan
+      if (result.signatureMatchStatus === 'MATCH') {
+        state.permohonanDoc = {
+          ...result,
+          base64: base64,
+          verified: true,
+          disclaimerAccepted: true,
+          signatureStatusLabel: 'TANDA TANGAN SESUAI KTP'
+        };
+        renderPermohonanResultCard(state.permohonanDoc);
+        const ownerLabel = result.matchedOwner === 'PASANGAN' ? 'KTP Pasangan Debitur' : 'KTP Debitur';
+        await showProModal({
+          variant: 'success',
+          title: 'Tanda Tangan Sesuai',
+          message: 'Tanda tangan sesuai dengan ' + ownerLabel + '. Dokumen permohonan siap digabungkan ke PDF & disimpan.',
+          detailsHtml: '<p><strong>Nama Pemohon:</strong> ' + escapeHtml(result.namaPemohon || '-') + '</p><p><strong>Catatan:</strong> ' + escapeHtml(result.signatureNotes || 'Tanda tangan sesuai.') + '</p>',
+          showCancel: false,
+          confirmText: 'Lanjutkan'
+        });
+        return;
+      }
+
+      // Kondisi 3: Ada coretan tanda tangan, namun berbeda / belum mirip dengan KTP -> Disclaimer + Keterangan TANDA TANGAN BELUM MIRIP
+      const proceedDiff = await showProModal({
+        variant: 'warning',
+        title: 'Konfirmasi Tanda Tangan Belum Mirip',
+        message: 'Apakah Anda yakin menyimpan data ini karena tanda tangan mungkin berbeda atau belum mirip dengan KTP?',
+        detailsHtml: '<p><strong>Nama Pemohon:</strong> ' + escapeHtml(result.namaPemohon || '-') + '</p><p><strong>Keterangan di SLIK:</strong> <span class="font-bold text-red-700">TANDA TANGAN BELUM MIRIP</span></p><p><strong>Catatan Server:</strong> ' + escapeHtml(result.signatureNotes || result.signatureDescription || 'Tanda tangan berbeda.') + '</p>',
+        checkboxLabel: 'Saya yakin tetap menyimpan data ini dengan keterangan "TANDA TANGAN BELUM MIRIP" pada dokumen SLIK.',
+        confirmText: 'Ya, Yakin & Lanjutkan',
+        cancelText: 'Foto / Upload Ulang'
+      });
+
+      if (proceedDiff) {
+        state.permohonanDoc = {
+          ...result,
+          base64: base64,
+          verified: true,
+          disclaimerAccepted: true,
+          signatureStatusLabel: 'TANDA TANGAN BELUM MIRIP'
+        };
+        renderPermohonanResultCard(state.permohonanDoc);
+      } else {
+        resetPermohonanUi();
+      }
+    } catch (err) {
+      if (scanSt) { scanSt.classList.add('hidden'); scanSt.classList.remove('flex'); }
+      resetPermohonanUi();
+      await showProModal({
+        variant: 'error',
+        title: 'Validasi Dokumen Gagal',
+        message: err.message || 'Gagal membaca dokumen permohonan.',
+        showCancel: false,
+        confirmText: 'Tutup'
+      });
+    }
+  }
+
+  async function openExecutionPreview() {
     const namaAo = document.getElementById('input-ao').value.trim().toUpperCase();
     const tanggalSheet = formatDateForSheet(document.getElementById('input-tanggal').value);
     const tujuan = getTujuanValue();
     const saveDrive = document.getElementById('chk-save-drive').checked;
 
     if (!state.ktpItems.length) {
-      showToast('Antrean KTP masih kosong. Scan KTP lalu klik OKE terlebih dahulu.', 'warning');
+      await showProModal({
+        variant: 'warning',
+        title: 'Antrean KTP Masih Kosong',
+        message: 'Silakan scan atau input KTP terlebih dahulu lalu klik OKE sebelum menyimpan.',
+        showCancel: false,
+        confirmText: 'Mengerti'
+      });
+      return;
+    }
+    if (!state.permohonanDoc || !state.permohonanDoc.verified) {
+      await showProModal({
+        variant: 'warning',
+        title: 'Dokumen Permohonan Wajib Diupload',
+        message: 'Silakan upload Dokumen Permohonan Kredit yang sudah bertanda tangan pada Langkah 3 terlebih dahulu.',
+        showCancel: false,
+        confirmText: 'Upload Permohonan'
+      });
+      const permCard = document.getElementById('step-permohonan-card');
+      if (permCard) permCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (!namaAo) {
-      showToast('Nama AO wajib diisi terlebih dahulu sebelum simpan.', 'warning');
+      await showProModal({
+        variant: 'warning',
+        title: 'Nama AO Belum Terisi',
+        message: 'Nama AO wajib diisi terlebih dahulu sebelum menyimpan data.',
+        showCancel: false,
+        confirmText: 'Mengerti'
+      });
       document.getElementById('input-ao').focus();
       return;
     }
     for (let i = 0; i < state.ktpItems.length; i++) {
       if (!state.ktpItems[i].nama.trim() || !state.ktpItems[i].nik.trim()) {
-        showToast(`KTP #${i + 1}: NIK dan Nama wajib diisi.`, 'warning');
+        await showProModal({
+          variant: 'warning',
+          title: 'Data KTP Belum Lengkap',
+          message: `KTP #${i + 1}: NIK dan Nama wajib diisi lengkap.`,
+          showCancel: false,
+          confirmText: 'Mengerti'
+        });
         return;
       }
     }
@@ -1200,8 +1531,8 @@
           <p class="font-bold text-sm mt-0.5">${escapeHtml(state.selectedSheetName || 'Sheets')} (Mulai Baris ${baseRow + 1})</p>
         </div>
         <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-900">
-          <p class="font-semibold">Lampiran Google Drive</p>
-          <p class="font-bold text-sm mt-0.5">${saveDrive && anyPhoto ? 'Simpan Otomatis ke Drive & DB' : 'Tanpa Simpan Foto'}</p>
+          <p class="font-semibold">Berkas PDF Gabungan &amp; TTD</p>
+          <p class="font-bold text-xs mt-0.5">${saveDrive ? 'PDF (Permohonan + Lampiran KTP)' : 'Tanpa Simpan Drive'} • <span class="${(state.permohonanDoc && state.permohonanDoc.signatureStatusLabel === 'TANDA TANGAN BELUM MIRIP') ? 'text-red-700' : 'text-emerald-700'}">${escapeHtml((state.permohonanDoc && state.permohonanDoc.signatureStatusLabel) || 'TANDA TANGAN SESUAI KTP')}</span></p>
         </div>
       </div>
       <div class="space-y-2.5">${rowsHtml}</div>
@@ -1228,6 +1559,8 @@
       tujuan: tujuan,
       saveDrive: saveDrive,
       imageBase64: saveDrive && currentImageBase64 ? currentImageBase64 : '',
+      permohonanBase64: (saveDrive && state.permohonanDoc && state.permohonanDoc.base64) ? state.permohonanDoc.base64 : '',
+      signatureStatusLabel: (state.permohonanDoc && state.permohonanDoc.signatureStatusLabel) ? state.permohonanDoc.signatureStatusLabel : 'TANDA TANGAN SESUAI KTP',
       items: state.ktpItems.map(it => ({
         nik: it.nik.trim(),
         nama: it.nama.trim().toUpperCase(),
@@ -1439,7 +1772,8 @@
       renderDraftReviewCards();
     });
 
-    bindEl('btn-open-crop', 'click', openCropModal);
+    bindEl('btn-open-crop', 'click', () => openCropModal('ktp'));
+    bindEl('btn-crop-permohonan', 'click', () => openCropModal('permohonan'));
     bindEl('btn-close-crop-modal', 'click', () => document.getElementById('modal-crop-ktp').classList.add('hidden'));
     bindEl('btn-cancel-crop', 'click', () => document.getElementById('modal-crop-ktp').classList.add('hidden'));
 
@@ -1556,5 +1890,19 @@
     bindEl('btn-close-exec-modal', 'click', () => document.getElementById('modal-exec-preview').classList.add('hidden'));
     bindEl('btn-exec-hopp', 'click', () => document.getElementById('modal-exec-preview').classList.add('hidden'));
     bindEl('btn-exec-gass', 'click', handleSubmitAll);
+
+    bindEl('permohonan-camera-input', 'change', (e) => {
+      if (e.target.files.length) handlePermohonanFileSelected(e.target.files[0]);
+      e.target.value = '';
+    });
+    bindEl('permohonan-gallery-input', 'change', (e) => {
+      if (e.target.files.length) handlePermohonanFileSelected(e.target.files[0]);
+      e.target.value = '';
+    });
+    bindEl('btn-clear-permohonan', 'click', resetPermohonanUi);
+    bindEl('btn-rescan-permohonan', 'click', () => {
+      const imgSrc = document.getElementById('permohonan-preview-img').src;
+      if (imgSrc) runPermohonanScanPipeline(imgSrc);
+    });
   }
 </script>

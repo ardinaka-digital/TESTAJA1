@@ -222,7 +222,7 @@ function getAppBootstrapData(userType) {
     }
 
     const startRow = Math.max(2, dbLast - 149);
-    const vals = db.getRange(startRow, 1, dbLast - startRow + 1, 15).getValues();
+    const vals = db.getRange(startRow, 1, dbLast - startRow + 1, 17).getValues();
     dbRecords = vals.map((r, idx) => ({
       rowIndex: startRow + idx,
       timestamp: String(r[0]),
@@ -239,7 +239,9 @@ function getAppBootstrapData(userType) {
       statusSlik: String(r[11] || 'BELUM DISLIK'),
       ketPasangan: String(r[12] || ''),
       targetRow: Number(r[13]) || 0,
-      targetSsId: String(r[14] || targetSsId)
+      targetSsId: String(r[14] || targetSsId),
+      pdfUrl: String(r[15] || ''),
+      signatureStatus: String(r[16] || '')
     })).reverse();
   }
 
@@ -538,6 +540,144 @@ function discoverAvailableGeminiModels_(apiKey) {
   }
 }
 
+
+// 4B. SCAN DOKUMEN PERMOHONAN KREDIT & VALIDASI TANDA TANGAN DENGAN KTP
+function scanPermohonanWithGemini(permohonanBase64, mimeType, ktpBase64List) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty(PROP_SERVER_KEY);
+  if (!apiKey) {
+    throw new Error('Kunci Akses Ardinaka Digital Server belum diatur. Silakan hubungi akun ADK.');
+  }
+
+  const cleanPermohonan = String(permohonanBase64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+  if (!cleanPermohonan) throw new Error('Gambar dokumen permohonan kosong.');
+
+  const ktpList = Array.isArray(ktpBase64List) ? ktpBase64List.slice(0, 2) : [];
+  const parts = [];
+
+  const prompt = `Anda adalah sistem verifikasi dokumen kredit perbankan Bank Jatim.
+Gambar PERTAMA adalah DOKUMEN FORMULIR PERMOHONAN KREDIT.
+${ktpList.length > 0 ? 'Gambar berikutnya (' + ktpList.length + ' gambar) adalah foto KTP DEBITUR' + (ktpList.length > 1 ? ' dan KTP PASANGAN DEBITUR' : '') + ' sebagai pembanding tanda tangan.' : 'Tidak ada foto KTP pembanding yang dilampirkan.'}
+
+TUGAS ANDA:
+1. Baca NAMA PEMOHON / NAMA TERANG pada Formulir Permohonan Kredit (bagian Data Calon Debitur dan/atau di bawah kolom tanda tangan Pemohon).
+2. Periksa secara teliti area tanda tangan Pemohon pada Formulir Permohonan Kredit: apakah ada CORETAN TANDA TANGAN (tulisan tangan/goresan pena/tanda tangan digital) atau kosong/hanya garis/nama ketikan?
+   - hasSignature = true HANYA jika benar-benar terlihat coretan/goresan tanda tangan pada area Pemohon.
+   - hasSignature = false jika area tanda tangan kosong, hanya titik-titik, atau tidak ada coretan tanda tangan.
+3. Jika hasSignature = true dan ada gambar KTP pembanding: bandingkan bentuk/pola goresan tanda tangan pada Formulir Permohonan Kredit dengan tanda tangan yang tertera pada KTP Debitur (atau KTP Pasangan Debitur jika ada).
+   - "MATCH": goresan tanda tangan terlihat mirip/sesuai dengan tanda tangan pada KTP Debitur atau KTP Pasangan.
+   - "SLIGHTLY_DIFFERENT": ada kemiripan parsial namun terdapat perbedaan tarikan garis/detail dengan KTP.
+   - "DIFFERENT": tanda tangan berbeda jelas dengan tanda tangan di KTP (atau tanda tangan di KTP buram/tidak terbaca).
+   - "NO_KTP_REF": jika tidak ada foto KTP pembanding.
+
+Kembalikan HANYA JSON object valid tanpa markdown:
+{
+  "namaPemohon": "NAMA PEMOHON HURUF KAPITAL",
+  "nikPemohon": "16 digit NIK jika terbaca atau string kosong",
+  "namaPasangan": "NAMA PASANGAN JIKA ADA atau string kosong",
+  "tujuanKredit": "TUJUAN KREDIT JIKA ADA atau string kosong",
+  "hasSignature": true,
+  "signatureDescription": "deskripsi singkat coretan tanda tangan yang terlihat",
+  "signatureMatchStatus": "MATCH",
+  "matchedOwner": "DEBITUR",
+  "signatureNotes": "alasan singkat hasil pencocokan tanda tangan"
+}`;
+
+  parts.push({ text: prompt });
+  parts.push({ inlineData: { mimeType: mimeType || 'image/jpeg', data: cleanPermohonan } });
+
+  ktpList.forEach(function(ktpB64) {
+    const cleanKtp = String(ktpB64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+    if (cleanKtp) {
+      parts.push({ inlineData: { mimeType: 'image/jpeg', data: cleanKtp } });
+    }
+  });
+
+  const requestPayload = JSON.stringify({
+    contents: [{ parts: parts }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: 'application/json'
+    }
+  });
+
+  const errors = [];
+  const triedModels = {};
+
+  for (let i = 0; i < GEMINI_OCR_MODELS.length; i++) {
+    const model = GEMINI_OCR_MODELS[i];
+    triedModels[model] = true;
+    const attempt = tryCallGeminiPermohonanModel_(model, apiKey, requestPayload);
+    if (attempt.ok) return { modelUsed: model, result: attempt.result };
+    if (attempt.fatalAuth) {
+      throw new Error('Ardinaka Digital Server merespons kode ' + attempt.status + ' — ' + attempt.error);
+    }
+    errors.push(model + ' (' + attempt.status + '): ' + attempt.error);
+  }
+
+  const discovered = discoverAvailableGeminiModels_(apiKey);
+  for (let j = 0; j < discovered.length; j++) {
+    const dynModel = discovered[j];
+    if (triedModels[dynModel]) continue;
+    triedModels[dynModel] = true;
+    const attempt = tryCallGeminiPermohonanModel_(dynModel, apiKey, requestPayload);
+    if (attempt.ok) return { modelUsed: dynModel, result: attempt.result };
+    errors.push(dynModel + ' (' + attempt.status + '): ' + attempt.error);
+  }
+
+  throw new Error('Ardinaka Digital Server sedang sibuk (' + errors.slice(0, 3).join(' | ') + ')');
+}
+
+function tryCallGeminiPermohonanModel_(modelName, apiKey, requestPayload) {
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey);
+
+  const response = UrlFetchApp.fetch(endpoint, {
+    method: 'post',
+    contentType: 'application/json',
+    muteHttpExceptions: true,
+    payload: requestPayload
+  });
+
+  const statusCode = response.getResponseCode();
+  const rawBody = response.getContentText();
+  if (statusCode !== 200) {
+    let detail = '';
+    try {
+      const errJson = JSON.parse(rawBody);
+      detail = errJson && errJson.error && errJson.error.message ? errJson.error.message : rawBody;
+    } catch (e) {
+      detail = rawBody;
+    }
+    const isAuthError = statusCode === 401 || statusCode === 403 ||
+      (statusCode === 400 && /API key not valid|API_KEY_INVALID/i.test(detail));
+    return { ok: false, fatalAuth: isAuthError, status: statusCode, error: detail };
+  }
+
+  try {
+    const json = JSON.parse(rawBody);
+    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const cleaned = rawText.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+    const obj = Array.isArray(parsed) ? (parsed[0] || {}) : parsed;
+    return {
+      ok: true,
+      result: {
+        namaPemohon: String(obj.namaPemohon || '').toUpperCase().trim(),
+        nikPemohon: String(obj.nikPemohon || '').replace(/\D/g, '').slice(0, 16),
+        namaPasangan: String(obj.namaPasangan || '').toUpperCase().trim(),
+        tujuanKredit: String(obj.tujuanKredit || '').toUpperCase().trim(),
+        hasSignature: Boolean(obj.hasSignature),
+        signatureDescription: String(obj.signatureDescription || '').trim(),
+        signatureMatchStatus: String(obj.signatureMatchStatus || 'DIFFERENT').toUpperCase().trim(),
+        matchedOwner: String(obj.matchedOwner || 'TIDAK_COCOK').toUpperCase().trim(),
+        signatureNotes: String(obj.signatureNotes || '').trim()
+      }
+    };
+  } catch (parseErr) {
+    return { ok: false, fatalAuth: false, status: 200, error: 'Format respons dokumen tidak valid: ' + parseErr.message };
+  }
+}
+
 // 5. BUAT SHEET BARU DI TARGET SPREADSHEET DENGAN TEMPLATE PERSIS LAMPIRAN + KOLOM N & O
 function createNewSlikSheet(sheetName) {
   const props = PropertiesService.getScriptProperties();
@@ -551,17 +691,17 @@ function createNewSlikSheet(sheetName) {
   const newSheet = targetSs.insertSheet(newName);
 
   // Template Persis Lampiran: Baris 1-3 Dusty Mauve (#d5a6bd), Border Hitam, Bold Centered
-  newSheet.getRange(1, 1, 3, 15).setBackground('#d5a6bd');
+  newSheet.getRange(1, 1, 3, 17).setBackground('#d5a6bd');
   newSheet.getRange(1, 1, 2, 1).setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
-  newSheet.getRange(1, 2, 2, 14).merge().setBorder(true, true, true, true, false, false, '#000000', SpreadsheetApp.BorderStyle.SOLID);
+  newSheet.getRange(1, 2, 2, 16).merge().setBorder(true, true, true, true, false, false, '#000000', SpreadsheetApp.BorderStyle.SOLID);
 
   const headers = [[
     'nomor', 'NO REGISTER', 'tanggal', 'NAMA AO', 'NIK', 'NAMA',
     'IBU KANDUNG', 'JENIS KELAMIN', 'TEMPAT LAHIR', 'TGL LAHIR',
     'NPWP', 'NAMA AO', 'PERUNTUKAN INFORMASI DEBITUR',
-    'KETERANGAN PASANGAN', 'STATUS SLIK'
+    'KETERANGAN PASANGAN', 'STATUS SLIK', 'LINK DOKUMEN (PDF)', 'STATUS TANDA TANGAN'
   ]];
-  newSheet.getRange(3, 1, 1, 15)
+  newSheet.getRange(3, 1, 1, 17)
     .setValues(headers)
     .setFontWeight('bold')
     .setFontSize(11)
@@ -572,10 +712,67 @@ function createNewSlikSheet(sheetName) {
   newSheet.setRowHeight(3, 28);
   newSheet.setFrozenRows(3);
 
-  const widths = [75, 230, 95, 95, 155, 210, 175, 115, 145, 105, 115, 95, 240, 230, 140];
+  const widths = [75, 230, 95, 95, 155, 210, 175, 115, 145, 105, 115, 95, 240, 230, 140, 220, 210];
   widths.forEach((w, idx) => newSheet.setColumnWidth(idx + 1, w));
 
   return { name: newSheet.getName(), gid: newSheet.getSheetId(), lastRow: 3, lastNomor: 0, noRegMode: 'AO' };
+}
+
+
+function createCombinedSlikPdf_(folder, meta) {
+  const permB64 = String(meta.permohonanBase64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+  const ktpList = Array.isArray(meta.ktpImages) ? meta.ktpImages.filter(k => k && k.base64) : [];
+  if (!permB64 && !ktpList.length) {
+    return { fileUrl: '-', fileId: '', sizeKb: 0 };
+  }
+
+  let html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' +
+    'body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;margin:20px;font-size:12px;}' +
+    '.hdr{border-bottom:2px solid #dc2626;padding-bottom:8px;margin-bottom:14px;}' +
+    '.hdr h1{font-size:16px;margin:0;color:#991b1b;}' +
+    '.meta{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11px;}' +
+    '.meta td{padding:4px 6px;border:1px solid #cbd5e1;}' +
+    '.sec-title{font-size:13px;font-weight:bold;background:#f1f5f9;padding:6px 10px;border-left:4px solid #dc2626;margin:12px 0 8px 0;}' +
+    '.doc-img{max-width:100%;max-height:760px;display:block;margin:0 auto;border:1px solid #cbd5e1;}' +
+    '.ktp-box{margin-bottom:14px;page-break-inside:avoid;}' +
+    '.ktp-lbl{font-size:11px;font-weight:bold;margin-bottom:4px;color:#334155;}' +
+    '.ktp-img{max-width:100%;max-height:340px;border:1px solid #cbd5e1;display:block;}' +
+    '.page-break{page-break-before:always;}' +
+    '</style></head><body>';
+
+  html += '<div class="hdr"><h1>BERKAS PENGAJUAN SLIK OJK — BANK JATIM CABANG BATAM</h1></div>';
+  html += '<table class="meta">' +
+    '<tr><td><strong>Nama Debitur</strong></td><td>' + (meta.debiturNama || '-') + '</td><td><strong>Nama AO</strong></td><td>' + (meta.namaAo || '-') + '</td></tr>' +
+    '<tr><td><strong>Tanggal</strong></td><td>' + (meta.tanggal || '-') + '</td><td><strong>Status Tanda Tangan</strong></td><td><strong>' + (meta.signatureStatus || '-') + '</strong></td></tr>' +
+    '</table>';
+
+  if (permB64) {
+    html += '<div class="sec-title">1. FORMULIR PERMOHONAN KREDIT (BERTANDA TANGAN)</div>';
+    html += '<img class="doc-img" src="data:image/jpeg;base64,' + permB64 + '" />';
+  }
+
+  if (ktpList.length) {
+    if (permB64) html += '<div class="page-break"></div>';
+    html += '<div class="sec-title">2. LAMPIRAN FOTO KTP</div>';
+    ktpList.forEach(function(k, idx) {
+      const cleanK = String(k.base64).replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+      if (!cleanK) return;
+      html += '<div class="ktp-box"><div class="ktp-lbl">KTP #' + (idx + 1) + ': ' + (k.nama || '-') + ' (NIK: ' + (k.nik || '-') + ')</div>';
+      html += '<img class="ktp-img" src="data:image/jpeg;base64,' + cleanK + '" /></div>';
+    });
+  }
+
+  html += '</body></html>';
+
+  const pdfBlob = Utilities.newBlob(html, 'text/html', 'berkas.html').getAs(MimeType.PDF);
+  const safeName = String(meta.debiturNama || 'DEBITUR').replace(/[^A-Z0-9]/gi, '_');
+  const fileName = 'BERKAS_SLIK_' + Utilities.formatDate(new Date(), 'GMT+7', 'yyyyMMdd_HHmmss') + '_' + safeName + '.pdf';
+  pdfBlob.setName(fileName);
+
+  const savedPdf = folder.createFile(pdfBlob);
+  savedPdf.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  const sizeKb = Math.round(pdfBlob.getBytes().length / 1024);
+  return { fileUrl: savedPdf.getUrl(), fileId: savedPdf.getId(), sizeKb: sizeKb };
 }
 
 // 6. SUBMIT BARIS KE TARGET SPREADSHEET + KOLOM N (PASANGAN) + KOLOM O (BELUM DISLIK) + DRIVE + DB
@@ -614,12 +811,12 @@ function submitSlikRows(payload) {
   const uploadedCache = {};
   let folder = null;
 
-  function uploadBase64ToDrive_(b64, labelNama) {
+  function uploadBase64ToDrive_(b64, labelNama, prefix) {
     const cleanB64 = String(b64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
     if (!saveDrive || !cleanB64) {
       return { fileUrl: '-', fileId: '', sizeKb: 0 };
     }
-    const cacheKey = cleanB64.slice(0, 64) + '_' + cleanB64.length;
+    const cacheKey = (prefix || 'KTP') + '_' + cleanB64.slice(0, 64) + '_' + cleanB64.length;
     if (uploadedCache[cacheKey]) return uploadedCache[cacheKey];
 
     const bytes = Utilities.base64Decode(cleanB64);
@@ -633,8 +830,9 @@ function submitSlikRows(payload) {
     }
 
     if (!folder) folder = getOrCreateMonthFolder_();
-    const firstNama = String(labelNama || 'KTP').replace(/[^A-Z0-9]/gi, '_');
-    const fileName = 'KTP_' + Utilities.formatDate(new Date(), 'GMT+7', 'yyyyMMdd_HHmmss') + '_' + firstNama + '.jpg';
+    const firstNama = String(labelNama || 'DOKUMEN').replace(/[^A-Z0-9]/gi, '_');
+    const filePrefix = prefix || 'KTP';
+    const fileName = filePrefix + '_' + Utilities.formatDate(new Date(), 'GMT+7', 'yyyyMMdd_HHmmss') + '_' + firstNama + '.jpg';
     const blob = Utilities.newBlob(bytes, 'image/jpeg', fileName);
     const savedFile = folder.createFile(blob);
     savedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -658,12 +856,18 @@ function submitSlikRows(payload) {
     }
   }
 
-  // Pastikan header Kolom N & O ada jika sheet belum memilikinya
+  // Pastikan header Kolom N, O, P, Q ada jika sheet belum memilikinya
   if (String(sheet.getRange(3, 14).getValue()).trim() === '') {
     sheet.getRange(3, 14).setValue('KETERANGAN PASANGAN').setFontWeight('bold').setHorizontalAlignment('center');
   }
   if (String(sheet.getRange(3, 15).getValue()).trim() === '') {
     sheet.getRange(3, 15).setValue('STATUS SLIK').setFontWeight('bold').setHorizontalAlignment('center');
+  }
+  if (String(sheet.getRange(3, 16).getValue()).trim() === '') {
+    sheet.getRange(3, 16).setValue('LINK DOKUMEN (PDF)').setFontWeight('bold').setHorizontalAlignment('center');
+  }
+  if (String(sheet.getRange(3, 17).getValue()).trim() === '') {
+    sheet.getRange(3, 17).setValue('STATUS TANDA TANGAN').setFontWeight('bold').setHorizontalAlignment('center');
   }
 
   const initialLastRow = currentLastRow;
@@ -676,6 +880,33 @@ function submitSlikRows(payload) {
   const operatorName = String(payload.operator || 'User').trim();
   const inserted = [];
   let lastFileUrl = '-';
+  const signatureStatus = String(payload.signatureStatusLabel || 'TANDA TANGAN SESUAI KTP').trim().toUpperCase();
+
+  // Kumpulkan KTP unik untuk digabung dengan Dokumen Permohonan menjadi 1 PDF
+  let combinedPdfRes = { fileUrl: '-', fileId: '', sizeKb: 0 };
+  if (saveDrive && (payload.permohonanBase64 || rows.some(r => r.imageBase64))) {
+    if (!folder) folder = getOrCreateMonthFolder_();
+    const seenKtp = {};
+    const ktpImagesForPdf = [];
+    rows.forEach(function(r) {
+      const b64 = r.imageBase64 || payload.imageBase64 || '';
+      if (b64) {
+        const key = b64.slice(0, 48) + '_' + b64.length;
+        if (!seenKtp[key]) {
+          seenKtp[key] = true;
+          ktpImagesForPdf.push({ nama: r.nama, nik: r.nik, base64: b64 });
+        }
+      }
+    });
+    combinedPdfRes = createCombinedSlikPdf_(folder, {
+      debiturNama: (rows[0] && rows[0].nama) || 'DEBITUR',
+      namaAo: String(payload.namaAo || '').trim(),
+      tanggal: payload.tanggal || '',
+      signatureStatus: signatureStatus,
+      permohonanBase64: payload.permohonanBase64 || '',
+      ktpImages: ktpImagesForPdf
+    });
+  }
 
   rows.forEach((item) => {
     const itemImg = item.imageBase64 || payload.imageBase64 || '';
@@ -698,7 +929,7 @@ function submitSlikRows(payload) {
       ? prevFormula.replace(new RegExp('(\\$?[A-Z]{1,3})' + initialLastRow + '(?!\\d)', 'g'), '$1' + targetRow)
       : ('="065/BTM/199/KRD/"&A' + targetRow + '&"/"&D' + targetRow);
 
-    const range = sheet.getRange(targetRow, 1, 1, 15);
+    const range = sheet.getRange(targetRow, 1, 1, 17);
     range.setValues([[
       lastNomor,
       formulaNoReg,
@@ -714,10 +945,17 @@ function submitSlikRows(payload) {
       '=D' + targetRow,
       String(payload.tujuan || 'PENGAJUAN KREDIT').toUpperCase(),
       ketPasangan,
-      statusSlik
+      statusSlik,
+      combinedPdfRes.fileUrl,
+      signatureStatus
     ]]);
     range.setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
     sheet.getRange(targetRow, 15).setBackground('#fef3c7').setFontColor('#92400e').setFontWeight('bold').setHorizontalAlignment('center');
+    if (signatureStatus.includes('BELUM MIRIP')) {
+      sheet.getRange(targetRow, 17).setBackground('#fee2e2').setFontColor('#991b1b').setFontWeight('bold').setHorizontalAlignment('center');
+    } else {
+      sheet.getRange(targetRow, 17).setBackground('#d1fae5').setFontColor('#065f46').setFontWeight('bold').setHorizontalAlignment('center');
+    }
 
     db.appendRow([
       nowStr,
@@ -734,7 +972,9 @@ function submitSlikRows(payload) {
       statusSlik,
       ketPasangan,
       targetRow,
-      targetSsId
+      targetSsId,
+      combinedPdfRes.fileUrl,
+      signatureStatus
     ]);
 
     inserted.push({ row: targetRow, nomor: lastNomor, noRegister: noRegText, nama: nama, fileUrl: driveRes.fileUrl, statusSlik: statusSlik });
@@ -834,16 +1074,22 @@ function getOrCreateDbSheet_(ss) {
   let db = ss.getSheetByName(DB_SHEET_NAME);
   if (!db) {
     db = ss.insertSheet(DB_SHEET_NAME);
-    db.getRange(1, 1, 1, 15).setValues([[
+    db.getRange(1, 1, 1, 17).setValues([[
       'TIMESTAMP', 'OPERATOR LOGIN', 'SHEET TUJUAN', 'NO REGISTER', 'NAMA AO',
       'NIK', 'NAMA', 'LINK LAMPIRAN KTP', 'FILE ID', 'UKURAN (KB)', 'STATUS FOTO',
-      'STATUS SLIK', 'KETERANGAN PASANGAN', 'TARGET ROW', 'TARGET SS ID'
+      'STATUS SLIK', 'KETERANGAN PASANGAN', 'TARGET ROW', 'TARGET SS ID', 'LINK BERKAS PDF', 'STATUS TANDA TANGAN'
     ]]).setFontWeight('bold');
   } else {
     if (String(db.getRange(1, 12).getValue()).trim() === '') {
       db.getRange(1, 12, 1, 4).setValues([[
         'STATUS SLIK', 'KETERANGAN PASANGAN', 'TARGET ROW', 'TARGET SS ID'
       ]]).setFontWeight('bold');
+    }
+    if (String(db.getRange(1, 16).getValue()).trim() === '') {
+      db.getRange(1, 16).setValue('LINK BERKAS PDF').setFontWeight('bold');
+    }
+    if (String(db.getRange(1, 17).getValue()).trim() === '') {
+      db.getRange(1, 17).setValue('STATUS TANDA TANGAN').setFontWeight('bold');
     }
   }
   return db;

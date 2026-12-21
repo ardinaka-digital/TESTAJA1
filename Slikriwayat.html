@@ -134,9 +134,15 @@
           ? '<button type="button" class="btn-preview-ktp px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span></button>'
           : '';
 
-        const permohonanBtn = (r.permohonanUrl && r.permohonanUrl !== '-')
-          ? '<a href="' + escapeHtml(r.permohonanUrl) + '" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 inline-flex items-center gap-1"><i data-lucide="file-check" class="w-3.5 h-3.5"></i><span>Permohonan</span></a>'
+        const pdfLink = r.pdfUrl || r.permohonanUrl || '';
+        const permohonanBtn = (pdfLink && pdfLink !== '-')
+          ? '<a href="' + escapeHtml(pdfLink) + '" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 inline-flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Berkas PDF</span></a>'
           : '';
+
+        const sigStatus = String(r.signatureStatus || '').toUpperCase();
+        const sigBadge = sigStatus.includes('BELUM MIRIP')
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">TANDA TANGAN BELUM MIRIP</span>'
+          : (sigStatus ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">TTD SESUAI</span>' : '');
 
         const markSlikBtn = adk && !slikDone && IS_APPS_SCRIPT
           ? '<button type="button" class="btn-mark-slik-done px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1" data-row-index="' + r.rowIndex + '" data-sheet="' + escapeHtml(r.sheetName || '') + '" data-target-row="' + (r.targetRow || 0) + '" data-target-ss="' + escapeHtml(r.targetSsId || '') + '"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span>Sudah Di-SLIK</span></button>'
@@ -152,6 +158,7 @@
               '<div class="flex items-center gap-1.5 flex-wrap">' +
                 '<span class="text-xs font-bold text-slate-900">' + escapeHtml(r.nama) + '</span>' +
                 slikBadge +
+                sigBadge +
                 statusBadge +
                 '<span class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">' + escapeHtml(r.sheetName || state.selectedSheetName) + '</span>' +
               '</div>' +
