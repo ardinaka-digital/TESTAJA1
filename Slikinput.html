@@ -1702,7 +1702,7 @@
     }
     document.getElementById('akta-preview-wrap').classList.remove('hidden');
     renderAktaPengurusChips();
-    if (IS_APPS_SCRIPT && state.hasServerKey && newlyAddedB64.length) {
+    if (IS_APPS_SCRIPT && newlyAddedB64.length) {
       await runAktaScanPipeline(newlyAddedB64);
     } else {
       const totalHal = state.aktaDoc.extraPages.length + (state.aktaDoc.base64 ? 1 : 0);
@@ -1723,21 +1723,23 @@
       const mainImg = useSubset ? onlyImagesList[0] : ((state.aktaDoc && state.aktaDoc.base64) || '');
       const extraImgs = useSubset ? onlyImagesList.slice(1) : ((state.aktaDoc && state.aktaDoc.extraPages) || []);
       let res = null;
-      if (IS_APPS_SCRIPT && state.hasServerKey) {
-        const resp = await runGas('scanAktaWithGemini', mainImg, 'image/jpeg', extraImgs);
-        res = resp.result;
-      } else {
-        res = {
-          detectedDocType: 'DOKUMEN PERUSAHAAN',
-          namaPerusahaan: document.getElementById('akta-nama-perusahaan').value || 'PT CONTOH PERUSAHAAN',
-          nomorAkta: document.getElementById('akta-nomor').value || '01',
-          tanggalPendirian: document.getElementById('akta-tgl-pendirian').value || '01-01-2024',
-          tempatPendirian: document.getElementById('akta-tempat-pendirian').value || 'BATAM',
-          namaNotaris: document.getElementById('akta-notaris').value || 'NOTARIS BATAM, S.H.',
-          npwp: document.getElementById('akta-npwp').value || '',
-          pengurusList: []
-        };
+      if (!IS_APPS_SCRIPT) {
+        if (pill) {
+          pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+          pill.textContent = 'Mode Preview';
+        }
+        await showProModal({
+          variant: 'warning',
+          title: 'Pembacaan Otomatis Hanya di Server Apps Script',
+          message: 'File saat ini berjalan di mode preview lokal (bukan Web App Google Apps Script). Deploy ke Apps Script & aktifkan Kunci Akses Ardinaka Digital Server di Tab Pengaturan agar dokumen terbaca otomatis secara real.',
+          showCancel: false,
+          confirmText: 'Mengerti'
+        });
+        return;
       }
+
+      const resp = await runGas('scanAktaWithGemini', mainImg, 'image/jpeg', extraImgs);
+      res = resp.result;
       const updatedFields = [];
       if (res) {
         const applyIfFound = (id, val, label) => {
