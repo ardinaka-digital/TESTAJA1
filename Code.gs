@@ -818,6 +818,122 @@ function tryCallGeminiAktaModel_(modelName, apiKey, requestPayload) {
   }
 }
 
+
+// 4D. SCAN FOTO KARTU KELUARGA (KK) UNTUK VALIDASI PASANGAN
+function scanKkWithGemini(kkBase64, mimeType, coupleNames) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty(PROP_SERVER_KEY);
+  if (!apiKey) {
+    throw new Error('Kunci Akses Ardinaka Digital Server belum diatur. Silakan hubungi akun ADK.');
+  }
+  const cleanKk = String(kkBase64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+  if (!cleanKk) throw new Error('Gambar Kartu Keluarga (KK) kosong.');
+
+  const namesList = Array.isArray(coupleNames) ? coupleNames.filter(Boolean) : [];
+  const prompt = `Anda adalah sistem verifikasi dokumen perbankan Bank Jatim.
+Baca foto KARTU KELUARGA (KK) Indonesia ini secara akurat.
+${namesList.length ? 'Periksa apakah nama-nama berikut tercatat dalam KK ini: ' + namesList.join(', ') + '.' : ''}
+
+Kembalikan HANYA JSON object valid tanpa markdown:
+{
+  "noKk": "16 digit Nomor KK jika terbaca",
+  "kepalaKeluarga": "NAMA KEPALA KELUARGA HURUF KAPITAL",
+  "alamatKk": "ALAMAT LENGKAP KK HURUF KAPITAL",
+  "anggotaList": [
+    {
+      "nama": "NAMA ANGGOTA HURUF KAPITAL",
+      "nik": "16 digit NIK",
+      "statusHubungan": "KEPALA KELUARGA / ISTRI / ANAK / LAINNYA",
+      "statusPerkawinan": "KAWIN / BELUM KAWIN / CERAI HIDUP / CERAI MATI"
+    }
+  ],
+  "matchNotes": "ringkasan singkat apakah pasangan tercatat dalam 1 KK ini"
+}`;
+
+  const requestPayload = JSON.stringify({
+    contents: [{
+      parts: [
+        { text: prompt },
+        { inlineData: { mimeType: mimeType || 'image/jpeg', data: cleanKk } }
+      ]
+    }],
+    generationConfig: {
+      temperature: 0.1,
+      responseMimeType: 'application/json'
+    }
+  });
+
+  const errors = [];
+  const triedModels = {};
+  for (let i = 0; i < GEMINI_OCR_MODELS.length; i++) {
+    const model = GEMINI_OCR_MODELS[i];
+    triedModels[model] = true;
+    const attempt = tryCallGeminiKkModel_(model, apiKey, requestPayload);
+    if (attempt.ok) return { modelUsed: model, result: attempt.result };
+    if (attempt.fatalAuth) {
+      throw new Error('Ardinaka Digital Server merespons kode ' + attempt.status + ' — ' + attempt.error);
+    }
+    errors.push(model + ' (' + attempt.status + '): ' + attempt.error);
+  }
+  const discovered = discoverAvailableGeminiModels_(apiKey);
+  for (let j = 0; j < discovered.length; j++) {
+    const dynModel = discovered[j];
+    if (triedModels[dynModel]) continue;
+    triedModels[dynModel] = true;
+    const attempt = tryCallGeminiKkModel_(dynModel, apiKey, requestPayload);
+    if (attempt.ok) return { modelUsed: dynModel, result: attempt.result };
+    errors.push(dynModel + ' (' + attempt.status + '): ' + attempt.error);
+  }
+  throw new Error('Ardinaka Digital Server sedang sibuk (' + errors.slice(0, 3).join(' | ') + ')');
+}
+
+function tryCallGeminiKkModel_(modelName, apiKey, requestPayload) {
+  const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(modelName) + ':generateContent?key=' + encodeURIComponent(apiKey);
+  const response = UrlFetchApp.fetch(endpoint, {
+    method: 'post',
+    contentType: 'application/json',
+    muteHttpExceptions: true,
+    payload: requestPayload
+  });
+  const statusCode = response.getResponseCode();
+  const rawBody = response.getContentText();
+  if (statusCode !== 200) {
+    let detail = '';
+    try {
+      const errJson = JSON.parse(rawBody);
+      detail = errJson && errJson.error && errJson.error.message ? errJson.error.message : rawBody;
+    } catch (e) { detail = rawBody; }
+    const isAuthError = statusCode === 401 || statusCode === 403 ||
+      (statusCode === 400 && /API key not valid|API_KEY_INVALID/i.test(detail));
+    return { ok: false, fatalAuth: isAuthError, status: statusCode, error: detail };
+  }
+  try {
+    const json = JSON.parse(rawBody);
+    const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const cleaned = rawText.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+    const obj = Array.isArray(parsed) ? (parsed[0] || {}) : parsed;
+    const rawAnggota = Array.isArray(obj.anggotaList) ? obj.anggotaList : [];
+    return {
+      ok: true,
+      result: {
+        noKk: String(obj.noKk || '').replace(/\D/g, '').slice(0, 16),
+        kepalaKeluarga: String(obj.kepalaKeluarga || '').toUpperCase().trim(),
+        alamatKk: String(obj.alamatKk || '').toUpperCase().trim(),
+        anggotaList: rawAnggota.map(a => ({
+          nama: String((a && a.nama) || '').toUpperCase().trim(),
+          nik: String((a && a.nik) || '').replace(/\D/g, '').slice(0, 16),
+          statusHubungan: String((a && a.statusHubungan) || '').toUpperCase().trim(),
+          statusPerkawinan: String((a && a.statusPerkawinan) || '').toUpperCase().trim()
+        })).filter(a => a.nama !== ''),
+        matchNotes: String(obj.matchNotes || '').trim()
+      }
+    };
+  } catch (parseErr) {
+    return { ok: false, fatalAuth: false, status: 200, error: 'Format respons KK tidak valid: ' + parseErr.message };
+  }
+}
+
 // 5. BUAT SHEET BARU DI TARGET SPREADSHEET DENGAN TEMPLATE PERSIS LAMPIRAN + KOLOM N & O
 function createNewSlikSheet(sheetName) {
   const props = PropertiesService.getScriptProperties();
@@ -863,74 +979,112 @@ function createCombinedSlikPdf_(folder, meta) {
   const permB64 = String(meta.permohonanBase64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
   const aktaB64 = String(meta.aktaBase64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
   const aktaExtras = Array.isArray(meta.aktaExtraImages) ? meta.aktaExtraImages.filter(Boolean) : [];
+  const kkB64 = String(meta.kkBase64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
   const ktpList = Array.isArray(meta.ktpImages) ? meta.ktpImages.filter(k => k && k.base64) : [];
-  if (!permB64 && !aktaB64 && !aktaExtras.length && !ktpList.length) {
+  if (!permB64 && !aktaB64 && !aktaExtras.length && !kkB64 && !ktpList.length) {
     return { fileUrl: '-', fileId: '', sizeKb: 0 };
   }
 
   const isBU = String(meta.entityType || '').toUpperCase() === 'PERUSAHAAN';
+  const summaryItems = Array.isArray(meta.summaryItems) ? meta.summaryItems : [];
+
   let html = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' +
-    'body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;margin:20px;font-size:12px;}' +
-    '.hdr{border-bottom:2px solid #dc2626;padding-bottom:8px;margin-bottom:14px;}' +
-    '.hdr h1{font-size:16px;margin:0;color:#991b1b;}' +
-    '.meta{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11px;}' +
-    '.meta td{padding:4px 6px;border:1px solid #cbd5e1;}' +
-    '.sec-title{font-size:13px;font-weight:bold;background:#f1f5f9;padding:6px 10px;border-left:4px solid #dc2626;margin:12px 0 8px 0;}' +
-    '.doc-img{max-width:100%;max-height:760px;display:block;margin:0 auto 12px auto;border:1px solid #cbd5e1;}' +
-    '.ktp-box{margin-bottom:14px;page-break-inside:avoid;}' +
-    '.ktp-lbl{font-size:11px;font-weight:bold;margin-bottom:4px;color:#334155;}' +
-    '.ktp-img{max-width:100%;max-height:340px;border:1px solid #cbd5e1;display:block;}' +
+    'body{font-family:Arial,Helvetica,sans-serif;color:#1e293b;margin:16px;font-size:12px;}' +
+    '.full-img{max-width:100%;max-height:960px;display:block;margin:0 auto;}' +
+    '.ktp-box{margin-bottom:14px;page-break-inside:avoid;text-align:center;}' +
+    '.ktp-name{font-size:11px;font-weight:bold;color:#1e293b;margin:0 0 4px 0;text-align:left;}' +
+    '.ktp-img{max-width:100%;max-height:420px;border:1px solid #e2e8f0;display:block;margin:0 auto;}' +
     '.page-break{page-break-before:always;}' +
+    '.hdr{border-bottom:2px solid #dc2626;padding-bottom:8px;margin-bottom:14px;}' +
+    '.hdr h1{font-size:15px;margin:0;color:#991b1b;}' +
+    '.hdr p{font-size:11px;margin:3px 0 0 0;color:#64748b;}' +
+    '.meta{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:11px;}' +
+    '.meta td{padding:6px 8px;border:1px solid #cbd5e1;vertical-align:top;}' +
+    '.meta .lbl{background:#f8fafc;font-weight:bold;width:22%;color:#334155;}' +
+    '.tbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:11px;}' +
+    '.tbl th{background:#f1f5f9;padding:6px 8px;border:1px solid #cbd5e1;text-align:left;color:#1e293b;}' +
+    '.tbl td{padding:6px 8px;border:1px solid #cbd5e1;vertical-align:top;}' +
+    '.sec-h{font-size:12px;font-weight:bold;color:#0f172a;margin:14px 0 4px 0;border-left:3px solid #dc2626;padding-left:8px;}' +
+    '.box-kk{padding:8px 10px;border:1px solid #cbd5e1;background:#f8fafc;font-size:11px;margin-top:8px;}' +
     '</style></head><body>';
 
-  html += '<div class="hdr"><h1>BERKAS PENGAJUAN SLIK OJK (' + (isBU ? 'BADAN USAHA / PERUSAHAAN' : 'PERORANGAN') + ') — BANK JATIM CABANG BATAM</h1></div>';
-  if (isBU && meta.aktaInfo) {
-    html += '<table class="meta">' +
-      '<tr><td><strong>Nama Badan Usaha</strong></td><td>' + (meta.aktaInfo.namaPerusahaan || meta.debiturNama || '-') + '</td><td><strong>Nomor Akta</strong></td><td>' + (meta.aktaInfo.nomorAkta || '-') + '</td></tr>' +
-      '<tr><td><strong>Tempat / Tgl Pendirian</strong></td><td>' + (meta.aktaInfo.tempatPendirian || '-') + ', ' + (meta.aktaInfo.tanggalPendirian || '-') + '</td><td><strong>Notaris</strong></td><td>' + (meta.aktaInfo.namaNotaris || '-') + '</td></tr>' +
-      '<tr><td><strong>Nama AO</strong></td><td>' + (meta.namaAo || '-') + '</td><td><strong>Status Tanda Tangan</strong></td><td><strong>' + (meta.signatureStatus || '-') + '</strong></td></tr>' +
-      '</table>';
-  } else {
-    html += '<table class="meta">' +
-      '<tr><td><strong>Nama Debitur</strong></td><td>' + (meta.debiturNama || '-') + '</td><td><strong>Nama AO</strong></td><td>' + (meta.namaAo || '-') + '</td></tr>' +
-      '<tr><td><strong>Tanggal</strong></td><td>' + (meta.tanggal || '-') + '</td><td><strong>Status Tanda Tangan</strong></td><td><strong>' + (meta.signatureStatus || '-') + '</strong></td></tr>' +
-      '</table>';
-  }
-
-  let sectionNum = 1;
   let hasPrevPage = false;
 
+  // LEMBAR 1: Foto Formulir Permohonan (bersih, tanpa caption/header)
   if (permB64) {
-    html += '<div class="sec-title">' + sectionNum + '. FORMULIR PERMOHONAN KREDIT (BERTANDA TANGAN)</div>';
-    html += '<img class="doc-img" src="data:image/jpeg;base64,' + permB64 + '" />';
-    sectionNum++;
+    html += '<img class="full-img" src="data:image/jpeg;base64,' + permB64 + '" />';
     hasPrevPage = true;
   }
 
-  if (aktaB64 || aktaExtras.length) {
-    if (hasPrevPage) html += '<div class="page-break"></div>';
-    html += '<div class="sec-title">' + sectionNum + '. AKTA PENDIRIAN &amp; SUSUNAN PENGURUS PERUSAHAAN</div>';
-    if (aktaB64) {
-      html += '<div class="ktp-box"><div class="ktp-lbl">Halaman Depan Akta Pendirian</div><img class="doc-img" src="data:image/jpeg;base64,' + aktaB64 + '" /></div>';
-    }
-    aktaExtras.forEach(function(eb64, idx) {
-      const cleanE = String(eb64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
-      if (!cleanE) return;
-      html += '<div class="ktp-box"><div class="ktp-lbl">Halaman Akta Notariil / Pengurus #' + (idx + 1) + '</div><img class="doc-img" src="data:image/jpeg;base64,' + cleanE + '" /></div>';
-    });
-    sectionNum++;
-    hasPrevPage = true;
-  }
-
+  // LEMBAR BERIKUTNYA: Lampiran Foto KTP (hanya nama singkat di atas gambar)
   if (ktpList.length) {
     if (hasPrevPage) html += '<div class="page-break"></div>';
-    html += '<div class="sec-title">' + sectionNum + '. ' + (isBU ? 'LAMPIRAN FOTO KTP PENGURUS PERUSAHAAN' : 'LAMPIRAN FOTO KTP') + '</div>';
-    ktpList.forEach(function(k, idx) {
+    ktpList.forEach(function(k) {
       const cleanK = String(k.base64).replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
       if (!cleanK) return;
-      html += '<div class="ktp-box"><div class="ktp-lbl">KTP #' + (idx + 1) + ': ' + (k.nama || '-') + ' (NIK: ' + (k.nik || '-') + ')</div>';
-      html += '<img class="ktp-img" src="data:image/jpeg;base64,' + cleanK + '" /></div>';
+      html += '<div class="ktp-box"><p class="ktp-name">' + (k.nama || '-') + '</p>' +
+        '<img class="ktp-img" src="data:image/jpeg;base64,' + cleanK + '" /></div>';
     });
+    hasPrevPage = true;
+  }
+
+  // LEMBAR BERIKUTNYA: Foto KK (jika dilampirkan)
+  if (kkB64) {
+    if (hasPrevPage) html += '<div class="page-break"></div>';
+    html += '<div class="ktp-box"><p class="ktp-name">KARTU KELUARGA (KK)</p>' +
+      '<img class="full-img" src="data:image/jpeg;base64,' + kkB64 + '" /></div>';
+    hasPrevPage = true;
+  }
+
+  // LEMBAR BERIKUTNYA: Foto Akta Pendirian & Halaman Notariil (bersih, 1 gambar per lembar bila banyak)
+  if (aktaB64) {
+    if (hasPrevPage) html += '<div class="page-break"></div>';
+    html += '<img class="full-img" src="data:image/jpeg;base64,' + aktaB64 + '" />';
+    hasPrevPage = true;
+  }
+  aktaExtras.forEach(function(eb64) {
+    const cleanE = String(eb64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+    if (!cleanE) return;
+    if (hasPrevPage) html += '<div class="page-break"></div>';
+    html += '<img class="full-img" src="data:image/jpeg;base64,' + cleanE + '" />';
+    hasPrevPage = true;
+  });
+
+  // LEMBAR TERAKHIR: RANGKUMAN & KETERANGAN (TERMASUK NAMA AO)
+  if (hasPrevPage) html += '<div class="page-break"></div>';
+  html += '<div class="hdr">' +
+    '<h1>RANGKUMAN &amp; KETERANGAN BERKAS SLIK OJK</h1>' +
+    '<p>Bank Jatim Cabang Batam • ' + (isBU ? 'Badan Usaha / Perusahaan' : 'Perorangan') + '</p>' +
+    '</div>';
+
+  html += '<table class="meta">' +
+    '<tr><td class="lbl">Nama AO</td><td><strong>' + (meta.namaAo || '-') + '</strong></td><td class="lbl">Operator Login</td><td>' + (meta.operator || '-') + '</td></tr>' +
+    '<tr><td class="lbl">Tanggal Pengajuan</td><td>' + (meta.tanggal || '-') + '</td><td class="lbl">Status Tanda Tangan</td><td><strong>' + (meta.signatureStatus || '-') + '</strong></td></tr>' +
+    '<tr><td class="lbl">Tujuan / Peruntukan</td><td colspan="3">' + (meta.tujuan || 'PENGAJUAN KREDIT') + '</td></tr>';
+  if (isBU && meta.aktaInfo) {
+    html += '<tr><td class="lbl">Nama Badan Usaha</td><td><strong>' + (meta.aktaInfo.namaPerusahaan || meta.debiturNama || '-') + '</strong></td><td class="lbl">Nomor Akta</td><td>' + (meta.aktaInfo.nomorAkta || '-') + '</td></tr>' +
+      '<tr><td class="lbl">Tempat / Tgl Pendirian</td><td>' + (meta.aktaInfo.tempatPendirian || '-') + ', ' + (meta.aktaInfo.tanggalPendirian || '-') + '</td><td class="lbl">Nama Notaris</td><td>' + (meta.aktaInfo.namaNotaris || '-') + '</td></tr>' +
+      '<tr><td class="lbl">NPWP Badan Usaha</td><td colspan="3">' + (meta.aktaInfo.npwp || '-') + '</td></tr>';
+  }
+  html += '</table>';
+
+  if (summaryItems.length) {
+    html += '<div class="sec-h">Daftar Subjek Pengajuan SLIK</div>';
+    html += '<table class="tbl"><thead><tr><th style="width:6%;">No</th><th>Nama</th><th>NIK / NPWP</th><th>Keterangan</th></tr></thead><tbody>';
+    summaryItems.forEach(function(it, idx) {
+      html += '<tr><td>' + (idx + 1) + '</td><td><strong>' + (it.nama || '-') + '</strong></td><td>' + (it.nik || it.npwp || '-') + '</td><td>' + (it.ketPasangan || '-') + '</td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+
+  if (meta.kkInfo && (meta.kkInfo.noKk || meta.kkInfo.kepalaKeluarga || meta.kkInfo.matchNotes)) {
+    html += '<div class="sec-h">Verifikasi Kartu Keluarga (KK)</div>';
+    html += '<div class="box-kk">' +
+      '<strong>No. KK:</strong> ' + (meta.kkInfo.noKk || '-') +
+      ' &nbsp;|&nbsp; <strong>Kepala Keluarga:</strong> ' + (meta.kkInfo.kepalaKeluarga || '-') + '<br/>' +
+      '<strong>Alamat KK:</strong> ' + (meta.kkInfo.alamatKk || '-') + '<br/>' +
+      '<strong>Catatan:</strong> ' + (meta.kkInfo.matchNotes || 'Foto KK terlampir pada berkas ini.') +
+      '</div>';
   }
 
   html += '</body></html>';
@@ -1055,7 +1209,7 @@ function submitSlikRows(payload) {
 
   // Kumpulkan KTP unik (dan Akta jika Badan Usaha) untuk digabung menjadi 1 PDF
   let combinedPdfRes = { fileUrl: '-', fileId: '', sizeKb: 0 };
-  const hasAnyDocForPdf = payload.permohonanBase64 || payload.aktaBase64 || (payload.aktaExtraImages && payload.aktaExtraImages.length) || rows.some(r => r.imageBase64);
+  const hasAnyDocForPdf = payload.permohonanBase64 || payload.aktaBase64 || payload.kkBase64 || (payload.aktaExtraImages && payload.aktaExtraImages.length) || rows.some(r => r.imageBase64);
   if (saveDrive && hasAnyDocForPdf) {
     if (!folder) folder = getOrCreateMonthFolder_();
     const seenKtp = {};
@@ -1080,6 +1234,11 @@ function submitSlikRows(payload) {
       namaAo: String(payload.namaAo || '').trim(),
       tanggal: payload.tanggal || '',
       signatureStatus: signatureStatus,
+      operator: operatorName,
+      tujuan: String(payload.tujuan || 'PENGAJUAN KREDIT').toUpperCase(),
+      kkBase64: payload.kkBase64 || '',
+      kkInfo: payload.kkInfo || null,
+      summaryItems: rows.map(function(r) { return { nama: r.nama, nik: r.nik, npwp: r.npwp, ketPasangan: r.ketPasangan }; }),
       permohonanBase64: payload.permohonanBase64 || '',
       ktpImages: ktpImagesForPdf
     });
@@ -1126,6 +1285,18 @@ function submitSlikRows(payload) {
       combinedPdfRes.fileUrl,
       signatureStatus
     ]]);
+    // Warna pembeda halus (pastel) pada kolom A-N agar tidak menutupi teks
+    let rowBg = '#ffffff';
+    if (item.isBadanUsaha || ketPasangan.indexOf('BADAN USAHA') === 0) {
+      rowBg = '#eff6ff'; // Biru muda lembut: Perusahaan / Badan Usaha
+    } else if (ketPasangan.indexOf('PENGURUS') === 0) {
+      rowBg = '#f5f3ff'; // Lavender lembut: Pengurus Perusahaan
+    } else if (ketPasangan.indexOf('PASANGAN DARI') === 0) {
+      rowBg = '#fffbeb'; // Kuning krem lembut: Pasangan Debitur
+    } else if (ketPasangan.indexOf('DEBITUR (PASANGAN:') === 0) {
+      rowBg = '#f0fdf4'; // Hijau mint lembut: Debitur Utama (Menikah)
+    }
+    sheet.getRange(targetRow, 1, 1, 14).setBackground(rowBg);
     range.setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
     sheet.getRange(targetRow, 15).setBackground('#fef3c7').setFontColor('#92400e').setFontWeight('bold').setHorizontalAlignment('center');
     if (signatureStatus.includes('BELUM MIRIP')) {

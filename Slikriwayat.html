@@ -112,62 +112,114 @@
       }
 
       const adk = isAdkUser();
-      container.innerHTML = filtered.map(r => {
-        const isDriveActive = r.status === 'AKTIF' && r.fileId;
-        const thumbUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w400') : (r.previewThumb || '');
-        const fullUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w1200') : (r.previewThumb || '');
-        const slikDone = String(r.statusSlik || '').toUpperCase() === 'SUDAH DISLIK';
 
-        const slikBadge = slikDone
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">SUDAH DISLIK</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">BELUM DISLIK</span>';
-
-        const statusBadge = r.status === 'AKTIF'
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">Foto Aktif</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200 text-slate-600">' + escapeHtml(r.status || 'LOKAL') + '</span>';
-
-        const thumbBlock = thumbUrl
-          ? '<button type="button" class="btn-preview-ktp w-20 h-14 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 shrink-0 hover:opacity-90 transition" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><img src="' + escapeHtml(thumbUrl) + '" alt="KTP ' + escapeHtml(r.nama) + '" class="w-full h-full object-cover" /></button>'
-          : '<div class="w-20 h-14 rounded-lg border border-dashed border-slate-300 bg-slate-100 shrink-0 flex items-center justify-center text-[10px] text-slate-400 text-center px-1">' + (String(r.status || '').includes('DIHAPUS') ? 'Dihapus Permanen' : 'Tanpa Foto') + '</div>';
-
-        const previewBtn = fullUrl
-          ? '<button type="button" class="btn-preview-ktp px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold inline-flex items-center gap-1" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="NIK: ' + escapeHtml(r.nik) + ' • ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><i data-lucide="eye" class="w-3.5 h-3.5"></i><span>Preview</span></button>'
-          : '';
-
+      // Kelompokkan baris berdasarkan Berkas PDF atau timestamp+sheet+AO
+      const groupsMap = new Map();
+      filtered.forEach(r => {
         const pdfLink = r.pdfUrl || r.permohonanUrl || '';
-        const permohonanBtn = (pdfLink && pdfLink !== '-')
-          ? '<a href="' + escapeHtml(pdfLink) + '" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-xs font-semibold text-indigo-700 inline-flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Berkas PDF</span></a>'
-          : '';
+        const key = (pdfLink && pdfLink !== '-')
+          ? ('PDF|' + pdfLink)
+          : ('BATCH|' + (r.timestamp || '') + '|' + (r.sheetName || '') + '|' + (r.namaAo || '') + '|' + (r.operator || ''));
+        if (!groupsMap.has(key)) groupsMap.set(key, []);
+        groupsMap.get(key).push(r);
+      });
 
-        const sigStatus = String(r.signatureStatus || '').toUpperCase();
+      const groups = Array.from(groupsMap.values());
+      container.innerHTML = groups.map(items => {
+        // Urutkan agar Badan Usaha / Debitur Utama selalu di baris pertama dalam grup
+        const sorted = [...items].sort((a, b) => {
+          const score = (x) => {
+            const k = String(x.ketPasangan || '').toUpperCase();
+            if (k.startsWith('BADAN USAHA')) return 0;
+            if (k.startsWith('DEBITUR (PASANGAN')) return 0;
+            if (k.startsWith('SINGLE')) return 0;
+            if (k.startsWith('PASANGAN DARI')) return 1;
+            if (k.startsWith('PENGURUS')) return 1;
+            return 2;
+          };
+          return score(a) - score(b);
+        });
+        const lead = sorted[0];
+        const hasBU = sorted.some(x => String(x.ketPasangan || '').toUpperCase().startsWith('BADAN USAHA') || String(x.ketPasangan || '').toUpperCase().startsWith('PENGURUS'));
+        const hasPair = sorted.some(x => String(x.ketPasangan || '').toUpperCase().startsWith('PASANGAN DARI') || String(x.ketPasangan || '').toUpperCase().startsWith('DEBITUR (PASANGAN'));
+
+        const groupBadge = hasBU
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">PERUSAHAAN &amp; PENGURUS (' + sorted.length + ')</span>'
+          : (hasPair
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">PASANGAN (' + sorted.length + ')</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-700">SINGLE</span>');
+
+        const allDone = sorted.every(x => String(x.statusSlik || '').toUpperCase() === 'SUDAH DISLIK');
+        const groupSlikBadge = allDone
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">SUDAH DISLIK</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">BELUM DISLIK</span>';
+
+        const sigStatus = String(lead.signatureStatus || '').toUpperCase();
         const sigBadge = sigStatus.includes('BELUM MIRIP')
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">TANDA TANGAN BELUM MIRIP</span>'
-          : (sigStatus ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">TTD SESUAI</span>' : '');
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800 border border-red-200">TTD BELUM MIRIP</span>'
+          : (sigStatus.includes('TANPA PERMOHONAN')
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">TANPA PERMOHONAN (ADK)</span>'
+            : (sigStatus ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">TTD SESUAI</span>' : ''));
 
-        const markSlikBtn = adk && !slikDone && IS_APPS_SCRIPT
-          ? '<button type="button" class="btn-mark-slik-done px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1" data-row-index="' + r.rowIndex + '" data-sheet="' + escapeHtml(r.sheetName || '') + '" data-target-row="' + (r.targetRow || 0) + '" data-target-ss="' + escapeHtml(r.targetSsId || '') + '"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span>Sudah Di-SLIK</span></button>'
+        const pdfLink = lead.pdfUrl || lead.permohonanUrl || '';
+        const pdfBtn = (pdfLink && pdfLink !== '-')
+          ? '<a href="' + escapeHtml(pdfLink) + '" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold inline-flex items-center gap-1"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span>Berkas PDF</span></a>'
           : '';
 
-        const delBtn = adk && isDriveActive && IS_APPS_SCRIPT
-          ? '<button type="button" class="btn-delete-drive-file px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold inline-flex items-center gap-1" data-file-id="' + escapeHtml(r.fileId) + '" data-row-index="' + r.rowIndex + '"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Permanen</span></button>'
-          : '';
+        const headerCls = hasBU ? 'bg-blue-50/70 border-blue-200' : (hasPair ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-100/80 border-slate-200');
 
-        return '<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
-          '<div class="flex items-center gap-3 min-w-0">' + thumbBlock +
+        const membersHtml = sorted.map(r => {
+          const isDriveActive = r.status === 'AKTIF' && r.fileId;
+          const thumbUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w400') : (r.previewThumb || '');
+          const fullUrl = isDriveActive ? ('https://drive.google.com/thumbnail?id=' + encodeURIComponent(r.fileId) + '&sz=w1200') : (r.previewThumb || '');
+          const slikDone = String(r.statusSlik || '').toUpperCase() === 'SUDAH DISLIK';
+          const ketUp = String(r.ketPasangan || '').toUpperCase();
+
+          const memberBg = ketUp.startsWith('BADAN USAHA') ? 'bg-blue-50/40'
+            : (ketUp.startsWith('PENGURUS') ? 'bg-indigo-50/30'
+            : (ketUp.startsWith('PASANGAN DARI') ? 'bg-amber-50/40'
+            : (ketUp.startsWith('DEBITUR (PASANGAN') ? 'bg-emerald-50/30' : 'bg-white')));
+
+          const thumbBlock = thumbUrl
+            ? '<button type="button" class="btn-preview-ktp w-14 h-10 rounded-lg overflow-hidden border border-slate-300 bg-slate-200 shrink-0 hover:opacity-90 transition" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="' + escapeHtml(r.nik ? 'NIK: ' + r.nik : '') + ' ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><img src="' + escapeHtml(thumbUrl) + '" alt="' + escapeHtml(r.nama) + '" class="w-full h-full object-cover" /></button>'
+            : '<div class="w-14 h-10 rounded-lg border border-dashed border-slate-300 bg-slate-100 shrink-0 flex items-center justify-center text-[9px] text-slate-400 text-center px-1">' + (String(r.status || '').includes('DIHAPUS') ? 'Dihapus' : '-') + '</div>';
+
+          const previewBtn = fullUrl
+            ? '<button type="button" class="btn-preview-ktp px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-semibold inline-flex items-center gap-1" data-img="' + escapeHtml(fullUrl) + '" data-title="' + escapeHtml(r.nama) + '" data-sub="' + escapeHtml(r.nik ? 'NIK: ' + r.nik : '') + ' ' + escapeHtml(r.noRegister || '') + '" data-drive="' + escapeHtml(r.fileUrl || '') + '"><i data-lucide="eye" class="w-3 h-3"></i><span>Foto</span></button>'
+            : '';
+
+          const markSlikBtn = adk && !slikDone && IS_APPS_SCRIPT
+            ? '<button type="button" class="btn-mark-slik-done px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold inline-flex items-center gap-1" data-row-index="' + r.rowIndex + '" data-sheet="' + escapeHtml(r.sheetName || '') + '" data-target-row="' + (r.targetRow || 0) + '" data-target-ss="' + escapeHtml(r.targetSsId || '') + '"><i data-lucide="check-check" class="w-3 h-3"></i><span>Sudah Di-SLIK</span></button>'
+            : (slikDone ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">OK SLIK</span>' : '');
+
+          const delBtn = adk && isDriveActive && IS_APPS_SCRIPT
+            ? '<button type="button" class="btn-delete-drive-file p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700" data-file-id="' + escapeHtml(r.fileId) + '" data-row-index="' + r.rowIndex + '" title="Hapus Permanen"><i data-lucide="trash-2" class="w-3 h-3"></i></button>'
+            : '';
+
+          return '<div class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-slate-100 ' + memberBg + '">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' + thumbBlock +
+              '<div class="min-w-0 space-y-0.5">' +
+                '<p class="text-xs font-bold text-slate-900 truncate">' + escapeHtml(r.nama) + '</p>' +
+                (r.ketPasangan ? '<p class="text-[11px] font-semibold text-indigo-700 truncate">' + escapeHtml(r.ketPasangan) + '</p>' : '') +
+                '<p class="text-[11px] text-slate-500 font-mono truncate">' + (r.nik ? 'NIK: ' + escapeHtml(r.nik) + ' • ' : '') + escapeHtml(r.noRegister || '') + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0 flex-wrap">' + markSlikBtn + previewBtn + delBtn + '</div>' +
+          '</div>';
+        }).join('');
+
+        return '<div class="rounded-2xl border border-slate-200 overflow-hidden shadow-xs">' +
+          '<div class="px-3.5 py-2.5 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-2 ' + headerCls + '">' +
             '<div class="space-y-0.5 min-w-0">' +
               '<div class="flex items-center gap-1.5 flex-wrap">' +
-                '<span class="text-xs font-bold text-slate-900">' + escapeHtml(r.nama) + '</span>' +
-                slikBadge +
-                sigBadge +
-                statusBadge +
-                '<span class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">' + escapeHtml(r.sheetName || state.selectedSheetName) + '</span>' +
+                '<span class="text-xs font-bold text-slate-900">' + escapeHtml(lead.nama) + '</span>' +
+                groupBadge + groupSlikBadge + sigBadge +
               '</div>' +
-              (r.ketPasangan ? '<p class="text-[11px] font-semibold text-indigo-700">' + escapeHtml(r.ketPasangan) + '</p>' : '') +
-              '<p class="text-xs text-slate-600 font-mono">NIK: ' + escapeHtml(r.nik) + ' • AO: <strong>' + escapeHtml(r.namaAo) + '</strong> (' + escapeHtml(r.operator || '-') + ')</p>' +
-              '<p class="text-[11px] text-slate-400 font-mono truncate">' + escapeHtml(r.noRegister || '') + ' • ' + escapeHtml(r.timestamp || '') + '</p>' +
+              '<p class="text-[11px] text-slate-600">AO: <strong>' + escapeHtml(lead.namaAo) + '</strong> (' + escapeHtml(lead.operator || '-') + ') • Sheet: <strong>' + escapeHtml(lead.sheetName || state.selectedSheetName) + '</strong> • ' + escapeHtml(lead.timestamp || '') + '</p>' +
             '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' + pdfBtn + '</div>' +
           '</div>' +
-          '<div class="flex items-center gap-2 shrink-0 flex-wrap">' + markSlikBtn + previewBtn + permohonanBtn + delBtn + '</div>' +
+          '<div>' + membersHtml + '</div>' +
         '</div>';
       }).join('');
       if (window.lucide) lucide.createIcons();

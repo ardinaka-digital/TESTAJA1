@@ -291,6 +291,49 @@
           <div id="ktp-cards-container" class="space-y-4"></div>
         </div>
 
+        <!-- Lampiran & Pembacaan Foto KK (Opsional — Direkomendasikan jika alamat/status KTP pasangan belum sesuai) -->
+        <div id="step-kk-card" class="hidden bg-white rounded-2xl border border-amber-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-amber-50 text-amber-700 text-xs font-bold flex items-center justify-center"><i data-lucide="users" class="w-3.5 h-3.5"></i></span>
+              <span>Lampiran Foto Kartu Keluarga / KK (Pendukung Pasangan)</span>
+            </h2>
+            <span id="kk-status-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Opsional</span>
+          </div>
+          <p id="kk-warning-hint" class="text-xs text-slate-600">
+            Jika status perkawinan di KTP masih <strong>BELUM KAWIN</strong> atau <strong>alamat pasangan berbeda</strong>, silakan lampirkan foto <strong>KK</strong> agar ikut dibaca server &amp; dilampirkan dalam Berkas PDF.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label for="kk-camera-input" class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+              <i data-lucide="camera" class="w-4 h-4"></i>
+              <span>Foto KK (Kamera)</span>
+              <input type="file" id="kk-camera-input" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <label for="kk-gallery-input" class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 font-semibold text-xs sm:text-sm shadow-sm transition">
+              <i data-lucide="file-up" class="w-4 h-4"></i>
+              <span>Pilih Foto KK (Galeri)</span>
+              <input type="file" id="kk-gallery-input" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <div id="kk-preview-wrap" class="hidden space-y-2.5">
+            <div class="relative rounded-xl overflow-hidden border border-amber-200 bg-slate-900">
+              <img id="kk-preview-img" src="" alt="Preview Foto KK" class="w-full max-h-60 object-contain mx-auto" />
+              <button type="button" id="btn-clear-kk" class="absolute top-2.5 right-2.5 bg-slate-900/80 hover:bg-slate-900 text-white p-1.5 rounded-lg text-xs" title="Hapus Foto KK">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="kk-scan-status" class="hidden items-center gap-3 p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-xs">
+              <div class="spinner shrink-0"></div>
+              <span>Membaca data Kartu Keluarga (No. KK, Kepala Keluarga, Alamat &amp; Anggota)...</span>
+            </div>
+            <div id="kk-result-box" class="hidden p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs space-y-1 text-slate-800">
+              <p><strong>No. KK:</strong> <span id="kk-res-no" class="font-mono">-</span> &nbsp;|&nbsp; <strong>Kepala Keluarga:</strong> <span id="kk-res-kepala">-</span></p>
+              <p><strong>Alamat KK:</strong> <span id="kk-res-alamat">-</span></p>
+              <p class="text-emerald-800 font-semibold" id="kk-res-notes">-</p>
+            </div>
+          </div>
+        </div>
+
         <!-- Step 3: Upload Dokumen Permohonan Kredit (Wajib Bertanda Tangan) -->
         <div id="step-permohonan-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-2">
@@ -635,10 +678,14 @@
       if (camLblBU) camLblBU.textContent = 'Ambil Foto KTP Pengurus';
       if (galLblBU) galLblBU.textContent = 'Pilih Galeri KTP Pengurus';
       if (bannerBU) bannerBU.classList.add('hidden');
+      const kkCardBU = document.getElementById('step-kk-card');
+      if (kkCardBU) kkCardBU.classList.add('hidden');
       return;
     }
     if (stepTitle) stepTitle.textContent = 'Status Debitur & Foto / Upload KTP';
     const isMenikah = state.maritalMode === 'MENIKAH';
+    const kkCard = document.getElementById('step-kk-card');
+    if (kkCard) kkCard.classList.toggle('hidden', !isMenikah);
     const waitingPasangan = isMenikah && Boolean(state.draftDebitur);
     const camLbl = document.getElementById('camera-btn-label');
     const galLbl = document.getElementById('gallery-btn-label');
@@ -948,6 +995,7 @@
       document.getElementById('btn-reset-crop').classList.add('hidden');
       resetPermohonanUi();
       resetAktaUi();
+      resetKkUi();
       updateUploadModeLabels();
       renderDraftReviewCards();
       showToast(`KTP Debitur (${deb.nama}) ditetapkan. Sekarang upload KTP Pasangan.`, 'info');
@@ -969,7 +1017,7 @@
           title: 'Perhatian Validasi Pasangan',
           message: 'Terdeteksi ketidaksesuaian pada data pasangan:',
           detailsHtml: warnings.map(w => '<p>• ' + escapeHtml(w) + '</p>').join(''),
-          checkboxLabel: 'Saya yakin data pasangan ini benar dan ingin tetap memasukkan ke antrean.',
+          checkboxLabel: 'Saya yakin data pasangan ini benar dan ingin tetap memasukkan ke antrean (bisa lampirkan foto KK di bawah).',
           confirmText: 'Ya, Tetap Masukkan',
           cancelText: 'Periksa Kembali'
         });
@@ -995,7 +1043,7 @@
           title: 'Perhatian Validasi Pasangan',
           message: 'Terdeteksi ketidaksesuaian pada data pasangan:',
           detailsHtml: warnings.map(w => '<p>• ' + escapeHtml(w) + '</p>').join(''),
-          checkboxLabel: 'Saya yakin data pasangan ini benar dan ingin tetap memasukkan ke antrean.',
+          checkboxLabel: 'Saya yakin data pasangan ini benar dan ingin tetap memasukkan ke antrean (bisa lampirkan foto KK di bawah).',
           confirmText: 'Ya, Tetap Masukkan',
           cancelText: 'Periksa Kembali'
         });
@@ -1794,6 +1842,85 @@
     }
   }
 
+  function resetKkUi() {
+    state.kkDoc = null;
+    const prevWrap = document.getElementById('kk-preview-wrap');
+    const prevImg = document.getElementById('kk-preview-img');
+    const resBox = document.getElementById('kk-result-box');
+    const scanSt = document.getElementById('kk-scan-status');
+    const pill = document.getElementById('kk-status-pill');
+    if (prevWrap) prevWrap.classList.add('hidden');
+    if (prevImg) prevImg.src = '';
+    if (resBox) resBox.classList.add('hidden');
+    if (scanSt) { scanSt.classList.add('hidden'); scanSt.classList.remove('flex'); }
+    if (pill) {
+      pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+      pill.textContent = 'Opsional';
+    }
+  }
+
+  async function handleKkFileSelected(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const processed = await preprocessCanvas(ev.target.result, 0, false);
+        const dataUrl = processed.dataUrl;
+        const b64 = dataUrl.split(',')[1];
+        document.getElementById('kk-preview-img').src = dataUrl;
+        document.getElementById('kk-preview-wrap').classList.remove('hidden');
+        state.kkDoc = { base64: b64, noKk: '', kepalaKeluarga: '', alamatKk: '', matchNotes: '' };
+        await runKkScanPipeline(b64);
+      } catch (err) {
+        await showProModal({ variant: 'error', title: 'Gagal Memuat Foto KK', message: err.message, showCancel: false, confirmText: 'Tutup' });
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function runKkScanPipeline(base64) {
+    const scanSt = document.getElementById('kk-scan-status');
+    const resBox = document.getElementById('kk-result-box');
+    const pill = document.getElementById('kk-status-pill');
+    if (resBox) resBox.classList.add('hidden');
+    if (scanSt) { scanSt.classList.remove('hidden'); scanSt.classList.add('flex'); }
+    if (pill) {
+      pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700';
+      pill.textContent = 'Membaca KK...';
+    }
+    try {
+      if (!IS_APPS_SCRIPT) {
+        if (pill) {
+          pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+          pill.textContent = 'Foto Terlampir (Preview)';
+        }
+        return;
+      }
+      const coupleNames = state.ktpItems.map(it => it.nama).filter(Boolean);
+      const resp = await runGas('scanKkWithGemini', base64, 'image/jpeg', coupleNames);
+      const r = resp.result || {};
+      state.kkDoc = { base64, ...r };
+      document.getElementById('kk-res-no').textContent = r.noKk || '-';
+      document.getElementById('kk-res-kepala').textContent = r.kepalaKeluarga || '-';
+      document.getElementById('kk-res-alamat').textContent = r.alamatKk || '-';
+      document.getElementById('kk-res-notes').textContent = r.matchNotes || 'KK berhasil dibaca & siap dilampirkan ke PDF.';
+      if (resBox) resBox.classList.remove('hidden');
+      if (pill) {
+        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        pill.textContent = 'KK Terbaca';
+      }
+      showToast('Foto KK berhasil dibaca & siap digabungkan ke Berkas PDF.', 'success');
+    } catch (err) {
+      if (pill) {
+        pill.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        pill.textContent = 'Terlampir (Gagal OCR)';
+      }
+      showToast('Foto KK tetap terlampir, namun gagal dibaca otomatis: ' + err.message, 'warning');
+    } finally {
+      if (scanSt) { scanSt.classList.add('hidden'); scanSt.classList.remove('flex'); }
+    }
+  }
+
   async function openExecutionPreview() {
     const namaAo = document.getElementById('input-ao').value.trim().toUpperCase();
     const tanggalSheet = formatDateForSheet(document.getElementById('input-tanggal').value);
@@ -2008,6 +2135,8 @@
       tujuan: tujuan,
       saveDrive: saveDrive,
       imageBase64: saveDrive && currentImageBase64 ? currentImageBase64 : '',
+      kkBase64: (saveDrive && state.kkDoc && state.kkDoc.base64) ? state.kkDoc.base64 : '',
+      kkInfo: state.kkDoc ? { noKk: state.kkDoc.noKk || '', kepalaKeluarga: state.kkDoc.kepalaKeluarga || '', alamatKk: state.kkDoc.alamatKk || '', matchNotes: state.kkDoc.matchNotes || '' } : null,
       permohonanBase64: (saveDrive && state.permohonanDoc && state.permohonanDoc.base64) ? state.permohonanDoc.base64 : '',
       signatureStatusLabel: sigLabel,
       items: submitItems
@@ -2379,6 +2508,15 @@
       renderAktaPengurusChips();
     });
     bindEl('btn-clear-akta', 'click', resetAktaUi);
+    bindEl('kk-camera-input', 'change', (e) => {
+      if (e.target.files.length) handleKkFileSelected(e.target.files[0]);
+      e.target.value = '';
+    });
+    bindEl('kk-gallery-input', 'change', (e) => {
+      if (e.target.files.length) handleKkFileSelected(e.target.files[0]);
+      e.target.value = '';
+    });
+    bindEl('btn-clear-kk', 'click', resetKkUi);
 
     bindEl('btn-rescan-permohonan', 'click', () => {
       const imgSrc = document.getElementById('permohonan-preview-img').src;
