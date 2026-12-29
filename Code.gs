@@ -1287,18 +1287,25 @@ function submitSlikRows(payload) {
       combinedPdfRes.fileUrl,
       signatureStatus
     ]]);
-    // Warna pembeda halus (pastel) pada kolom A-N agar tidak menutupi teks
-    let rowBg = '#ffffff';
+    // Warna pembeda jelas & lembut per entitas (kolom A-N) + BOLD untuk Debitur/Badan Usaha
+    let rowBg = '#e0f2fe'; // Biru langit lembut: Debitur Utama (Single)
+    let isBoldPrimary = true;
     if (item.isBadanUsaha || ketPasangan.indexOf('BADAN USAHA') === 0) {
-      rowBg = '#eff6ff'; // Biru muda lembut: Perusahaan / Badan Usaha
+      rowBg = '#dbeafe'; // Biru muda: Perusahaan / Badan Usaha (BOLD)
+      isBoldPrimary = true;
     } else if (ketPasangan.indexOf('PENGURUS') === 0) {
-      rowBg = '#f5f3ff'; // Lavender lembut: Pengurus Perusahaan
+      rowBg = '#ede9fe'; // Ungu lavender lembut: Pengurus Perusahaan
+      isBoldPrimary = false;
     } else if (ketPasangan.indexOf('PASANGAN DARI') === 0) {
-      rowBg = '#fffbeb'; // Kuning krem lembut: Pasangan Debitur
+      rowBg = '#fef3c7'; // Kuning krem lembut: Pasangan Debitur
+      isBoldPrimary = false;
     } else if (ketPasangan.indexOf('DEBITUR (PASANGAN:') === 0) {
-      rowBg = '#f0fdf4'; // Hijau mint lembut: Debitur Utama (Menikah)
+      rowBg = '#dcfce7'; // Hijau mint lembut: Debitur Utama Menikah (BOLD)
+      isBoldPrimary = true;
     }
-    sheet.getRange(targetRow, 1, 1, 14).setBackground(rowBg);
+    sheet.getRange(targetRow, 1, 1, 14)
+      .setBackground(rowBg)
+      .setFontWeight(isBoldPrimary ? 'bold' : 'normal');
     range.setBorder(true, true, true, true, true, true, '#000000', SpreadsheetApp.BorderStyle.SOLID);
     sheet.getRange(targetRow, 15).setBackground('#fef3c7').setFontColor('#92400e').setFontWeight('bold').setHorizontalAlignment('center');
     if (signatureStatus.includes('BELUM MIRIP')) {

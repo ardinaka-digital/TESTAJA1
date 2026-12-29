@@ -42,6 +42,99 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.45);
       touch-action: none;
     }
+
+    /* Animasi Air Mengalir Kiri -> Kanan + Persentase Real-Time pada Semua Tombol */
+    .btn-water-active {
+      position: relative !important;
+      overflow: hidden !important;
+      isolation: isolate;
+      cursor: wait !important;
+    }
+    .btn-water-track {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.22);
+      overflow: hidden;
+    }
+    .btn-water-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+      background: linear-gradient(
+        90deg,
+        #0284c7 0%,
+        #0ea5e9 25%,
+        #38bdf8 50%,
+        #0ea5e9 75%,
+        #0369a1 100%
+      );
+      background-size: 200% 100%;
+      animation: waterFlowLR 1.25s linear infinite;
+      border-right: 2px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+    .btn-water-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.34) 45%,
+        rgba(255, 255, 255, 0.08) 60%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      background-size: 180% 100%;
+      animation: waterShimmerLR 1.05s linear infinite;
+    }
+    .btn-water-fill.is-done {
+      background: linear-gradient(90deg, #059669 0%, #10b981 50%, #34d399 100%);
+      border-right-color: transparent;
+      box-shadow: none;
+    }
+    .btn-water-fill.is-error {
+      background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
+      border-right-color: transparent;
+      box-shadow: none;
+    }
+    .btn-water-label {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      color: #ffffff !important;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+      font-weight: 700;
+    }
+    .btn-water-pct {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      line-height: 1.4;
+      min-width: 34px;
+      text-align: center;
+    }
+    @keyframes waterFlowLR {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes waterShimmerLR {
+      0% { transform: translateX(-60%); }
+      100% { transform: translateX(60%); }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -270,11 +363,143 @@
       if (el) el.addEventListener(evt, handler);
     }
 
+    // -------------------------------------------------------------------------
+    // SISTEM ANIMASI AIR MENGALIR (KIRI -> KANAN) + PERSENTASE REAL-TIME
+    // -------------------------------------------------------------------------
+    const WATER_TASK_META = {
+      loginUser: { label: 'Memverifikasi akun...', estMs: 2200 },
+      getAppBootstrapData: { label: 'Sinkron data...', estMs: 2800 },
+      scanKtpWithServer: { label: 'Membaca KTP...', estMs: 5500 },
+      scanPermohonanWithGemini: { label: 'Validasi permohonan...', estMs: 6500 },
+      scanKkWithGemini: { label: 'Membaca KK...', estMs: 6000 },
+      scanAktaWithGemini: { label: 'Membaca Akta/Perusahaan...', estMs: 7500 },
+      submitSlikRows: { label: 'Upload & simpan berkas...', estMs: 8500 },
+      createNewSlikSheet: { label: 'Membuat sheet baru...', estMs: 3200 },
+      saveCustomAo: { label: 'Menyimpan AO...', estMs: 2000 },
+      removeCustomAo: { label: 'Menghapus AO...', estMs: 2000 },
+      markSlikCompleted: { label: 'Menandai selesai...', estMs: 2600 },
+      deleteDriveAttachment: { label: 'Menghapus lampiran...', estMs: 2800 },
+      updateAppSettings: { label: 'Menyimpan pengaturan...', estMs: 3000 },
+      createAoUser: { label: 'Menambah akun AO...', estMs: 2600 },
+      toggleAoUserStatus: { label: 'Memperbarui status AO...', estMs: 2400 },
+      deleteAoUser: { label: 'Menghapus akun AO...', estMs: 2400 },
+      checkTargetDriveFolder: { label: 'Mengecek akses folder...', estMs: 3000 },
+      saveTargetDriveFolder: { label: 'Menyimpan folder...', estMs: 2800 },
+      migrateAttachmentsToFolder: { label: 'Migrasi lampiran...', estMs: 12000 },
+      getSlikRekapHtml: { label: 'Memuat Rekap...', estMs: 2500 }
+    };
+
+    let _lastClickedBtn = null;
+    let _lastClickedAt = 0;
+    const _btnWaterStates = new WeakMap();
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (btn && !btn.disabled) {
+        _lastClickedBtn = btn;
+        _lastClickedAt = Date.now();
+      }
+    }, true);
+
+    function startBtnWater(btn, label, estMs) {
+      if (!btn || btn.dataset.noWater === '1') return null;
+      let st = _btnWaterStates.get(btn);
+      if (st) {
+        st.refCount += 1;
+        return st;
+      }
+      const origHtml = btn.innerHTML;
+      const origDisabled = btn.disabled;
+      const origMinW = btn.style.minWidth;
+      const rect = btn.getBoundingClientRect();
+      if (rect.width > 0) btn.style.minWidth = Math.ceil(rect.width) + 'px';
+
+      btn.classList.add('btn-water-active');
+      btn.disabled = true;
+      btn.innerHTML =
+        '<span class="btn-water-track"><span class="btn-water-fill" style="width:4%"></span></span>' +
+        '<span class="btn-water-label">' +
+          '<span class="btn-water-text">' + escapeHtml(label || 'Memproses...') + '</span>' +
+          '<span class="btn-water-pct">4%</span>' +
+        '</span>';
+
+      const fillEl = btn.querySelector('.btn-water-fill');
+      const pctEl = btn.querySelector('.btn-water-pct');
+      const textEl = btn.querySelector('.btn-water-text');
+      const startedAt = Date.now();
+      const targetEst = Math.max(1500, Number(estMs) || 3500);
+
+      st = {
+        btn, origHtml, origDisabled, origMinW, fillEl, pctEl, textEl,
+        pct: 4, startedAt, targetEst, refCount: 1, timer: null, finished: false
+      };
+      // Persentase berbasis waktu tunggu nyata (asymptotic maks 95% hingga respon server benar-benar kembali)
+      st.timer = setInterval(() => {
+        if (st.finished) return;
+        const elapsed = Date.now() - st.startedAt;
+        const ratio = elapsed / st.targetEst;
+        const nextPct = Math.min(95, Math.max(st.pct, Math.round(4 + 91 * (1 - Math.exp(-ratio * 1.45)))));
+        st.pct = nextPct;
+        if (st.fillEl) st.fillEl.style.width = nextPct + '%';
+        if (st.pctEl) st.pctEl.textContent = nextPct + '%';
+      }, 120);
+
+      _btnWaterStates.set(btn, st);
+      return st;
+    }
+
+    function setBtnWater(btn, pct, label) {
+      const st = btn ? _btnWaterStates.get(btn) : null;
+      if (!st || st.finished) return;
+      const clamped = Math.max(0, Math.min(99, Math.round(pct)));
+      st.pct = clamped;
+      if (st.fillEl) st.fillEl.style.width = clamped + '%';
+      if (st.pctEl) st.pctEl.textContent = clamped + '%';
+      if (label && st.textEl) st.textEl.textContent = label;
+    }
+
+    function finishBtnWater(btn, ok, doneLabel) {
+      const st = btn ? _btnWaterStates.get(btn) : null;
+      if (!st) return;
+      st.refCount = Math.max(0, st.refCount - 1);
+      if (st.refCount > 0) return;
+      st.finished = true;
+      clearInterval(st.timer);
+      if (st.fillEl) {
+        st.fillEl.style.width = '100%';
+        st.fillEl.classList.add(ok ? 'is-done' : 'is-error');
+      }
+      if (st.pctEl) st.pctEl.textContent = ok ? '100%' : '!';
+      if (st.textEl) st.textEl.textContent = doneLabel || (ok ? 'Selesai' : 'Gagal');
+
+      setTimeout(() => {
+        btn.classList.remove('btn-water-active');
+        btn.innerHTML = st.origHtml;
+        btn.disabled = st.origDisabled;
+        btn.style.minWidth = st.origMinW;
+        _btnWaterStates.delete(btn);
+        if (window.lucide) lucide.createIcons();
+      }, ok ? 550 : 850);
+    }
+
+    window.waterProgress = { start: startBtnWater, set: setBtnWater, finish: finishBtnWater };
+
     function runGas(fnName, ...args) {
+      const meta = WATER_TASK_META[fnName] || { label: 'Memproses...', estMs: 3500 };
+      const shouldAttach = _lastClickedBtn && document.body.contains(_lastClickedBtn) && (Date.now() - _lastClickedAt < 1800) && (fnName !== 'getAppBootstrapData' || _lastClickedBtn.id === 'btn-refresh-db');
+      const activeBtn = shouldAttach ? _lastClickedBtn : null;
+      if (activeBtn) startBtnWater(activeBtn, meta.label, meta.estMs);
+
       return new Promise((resolve, reject) => {
         google.script.run
-          .withSuccessHandler(resolve)
-          .withFailureHandler((err) => reject(new Error(err?.message || String(err))))[fnName](...args);
+          .withSuccessHandler((res) => {
+            if (activeBtn) finishBtnWater(activeBtn, true, 'Selesai');
+            resolve(res);
+          })
+          .withFailureHandler((err) => {
+            if (activeBtn) finishBtnWater(activeBtn, false, 'Gagal');
+            reject(new Error(err?.message || String(err)));
+          })[fnName](...args);
       });
     }
 
