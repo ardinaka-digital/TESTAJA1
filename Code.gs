@@ -977,6 +977,16 @@ function createNewSlikSheet(sheetName) {
 }
 
 
+function safeSetFileSharing_(file) {
+  try {
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (shareErr) {
+    // Abaikan jika folder tujuan adalah Shared Folder lintas akun / Workspace yang membatasi setSharing;
+    // file tetap mewarisi izin akses dari folder tujuan.
+    Logger.log('safeSetFileSharing_ skipped: ' + shareErr.message);
+  }
+}
+
 function createCombinedSlikPdf_(folder, meta) {
   const permB64 = String(meta.permohonanBase64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
   const aktaB64 = String(meta.aktaBase64 || '').replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
@@ -1097,7 +1107,7 @@ function createCombinedSlikPdf_(folder, meta) {
   pdfBlob.setName(fileName);
 
   const savedPdf = folder.createFile(pdfBlob);
-  savedPdf.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  safeSetFileSharing_(savedPdf);
   const sizeKb = Math.round(pdfBlob.getBytes().length / 1024);
   return { fileUrl: savedPdf.getUrl(), fileId: savedPdf.getId(), sizeKb: sizeKb };
 }
@@ -1162,7 +1172,7 @@ function submitSlikRows(payload) {
     const fileName = filePrefix + '_' + Utilities.formatDate(new Date(), 'GMT+7', 'yyyyMMdd_HHmmss') + '_' + firstNama + '.jpg';
     const blob = Utilities.newBlob(bytes, 'image/jpeg', fileName);
     const savedFile = folder.createFile(blob);
-    savedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    safeSetFileSharing_(savedFile);
 
     currentActiveKb += sizeKb;
     const res = { fileUrl: savedFile.getUrl(), fileId: savedFile.getId(), sizeKb: sizeKb };
