@@ -41,6 +41,48 @@
           </div>
         </div>
 
+        <!-- MIGRASI & FOLDER PENYIMPANAN LAMPIRAN (LINTAS AKUN) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="folder-sync" class="w-4 h-4 text-blue-600"></i>
+              Folder Penyimpanan &amp; Migrasi Lampiran (Lintas Akun)
+            </h3>
+            <p class="text-xs text-slate-500 mt-1">
+              Masukkan link atau ID folder Google Drive tujuan (boleh dari akun Google lain yang sudah di-share sebagai <strong>Editor</strong>). Hanya file lampiran SLIK (foto KTP, KK, Akta, Permohonan, &amp; PDF berkas) yang dipindahkan. Subfolder bulan terbaru (<code class="bg-slate-100 px-1 rounded">yyyy-MM</code>) otomatis dibuat mengikuti pergantian bulan.
+            </p>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <p id="active-folder-status" class="text-[11px] font-medium text-slate-600">Folder Aktif (Default): GARI_SLIK_LAMPIRAN_KTP</p>
+          </div>
+
+          <div class="space-y-2">
+            <label for="input-target-folder" class="block text-xs font-semibold text-slate-700">Link / ID Folder Google Drive Tujuan</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="text" id="input-target-folder" placeholder="https://drive.google.com/drive/folders/..." class="flex-1 px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white" />
+              <button type="button" id="btn-check-folder" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 transition">
+                <i data-lucide="search-check" class="w-4 h-4"></i>
+                <span>Cek Folder</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="folder-check-result" class="hidden p-3.5 rounded-xl border text-xs space-y-1"></div>
+          <div id="folder-migrate-result" class="hidden p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs space-y-1"></div>
+
+          <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <button type="button" id="btn-save-folder" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Simpan Folder Default</span>
+            </button>
+            <button type="button" id="btn-migrate-folder" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+              <span>Migrasi Semua Lampiran &amp; Aktifkan</span>
+            </button>
+          </div>
+        </div>
+
         <!-- MASTER USER AKUN AO (SHEET akun_slip_AO) -->
         <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
           <div>
@@ -93,6 +135,10 @@
             <a id="open-target-ss-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline">
               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               <span>Buka Register SLIK Target</span>
+            </a>
+            <a id="open-target-folder-link" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700 hover:underline">
+              <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+              <span>Buka Folder Lampiran Aktif</span>
             </a>
           </div>
         </div>
@@ -182,6 +228,142 @@
           } catch (err) {
             showToast('Gagal hapus akun AO: ' + err.message, 'error');
           }
+        }
+      });
+
+      function renderFolderCheckBanner(res) {
+        const box = document.getElementById('folder-check-result');
+        if (!box) return;
+        box.classList.remove('hidden');
+        if (res && res.ok && res.canEdit) {
+          box.className = 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-xs space-y-1';
+          box.innerHTML =
+            '<div class="font-bold flex items-center gap-1.5"><span>Folder Siap (Akses Editor Aktif)</span></div>' +
+            '<div>Nama Folder: <strong>' + escapeHtml(res.folderName) + '</strong></div>' +
+            '<div class="text-[11px] text-emerald-800">' + escapeHtml(res.message || '') + '</div>' +
+            (res.folderUrl ? '<a href="' + escapeHtml(res.folderUrl) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 underline">Buka Folder di Google Drive</a>' : '');
+        } else if (res && res.ok && !res.canEdit) {
+          box.className = 'p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs space-y-1';
+          box.innerHTML =
+            '<div class="font-bold">Akses Belum Editor</div>' +
+            '<div>Nama Folder: <strong>' + escapeHtml(res.folderName) + '</strong></div>' +
+            '<div class="text-[11px]">' + escapeHtml(res.message || '') + '</div>';
+        } else {
+          box.className = 'p-3.5 rounded-xl border border-red-200 bg-red-50 text-red-900 text-xs space-y-1';
+          box.innerHTML =
+            '<div class="font-bold">Folder Tidak Valid / Tidak Dapat Diakses</div>' +
+            '<div class="text-[11px]">' + escapeHtml((res && res.message) || 'Periksa kembali link folder Google Drive.') + '</div>';
+        }
+      }
+
+      bindEl('input-target-folder', 'input', (e) => {
+        e.target.dataset.dirty = '1';
+      });
+
+      bindEl('btn-check-folder', 'click', async () => {
+        const input = document.getElementById('input-target-folder');
+        const val = input ? input.value.trim() : '';
+        if (!val) {
+          showToast('Masukkan link atau ID folder Google Drive terlebih dahulu.', 'warning');
+          return;
+        }
+        const btn = document.getElementById('btn-check-folder');
+        if (btn) btn.disabled = true;
+        if (IS_APPS_SCRIPT) {
+          try {
+            const res = await runGas('checkTargetDriveFolder', val);
+            renderFolderCheckBanner(res);
+            showToast(res.ok && res.canEdit ? ('Folder "' + res.folderName + '" valid & Editor aktif.') : (res.message || 'Cek akses folder.'), res.ok && res.canEdit ? 'success' : 'warning');
+          } catch (err) {
+            renderFolderCheckBanner({ ok: false, message: err.message });
+            showToast('Gagal cek folder: ' + err.message, 'error');
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        } else {
+          if (btn) btn.disabled = false;
+          renderFolderCheckBanner({ ok: true, canEdit: true, folderName: 'PREVIEW FOLDER TUJUAN', folderUrl: val, message: 'Simulasi mode preview berhasil.' });
+        }
+      });
+
+      bindEl('btn-save-folder', 'click', async () => {
+        const input = document.getElementById('input-target-folder');
+        const val = input ? input.value.trim() : '';
+        if (IS_APPS_SCRIPT) {
+          try {
+            if (!val) {
+              const okReset = await showProModal({
+                variant: 'warning',
+                title: 'Kembalikan ke Folder Default?',
+                message: 'Input folder kosong. Lampiran baru akan kembali disimpan ke folder default GARI_SLIK_LAMPIRAN_KTP.',
+                confirmText: 'Ya, Kembalikan',
+                cancelText: 'Batal'
+              });
+              if (!okReset) return;
+            }
+            const data = await runGas('saveTargetDriveFolder', val);
+            if (input) input.dataset.dirty = '';
+            applyBootstrapResponse(data);
+            showToast(val ? 'Folder penyimpanan default berhasil diperbarui.' : 'Folder kembali ke default.', 'success');
+          } catch (err) {
+            showToast('Gagal simpan folder: ' + err.message, 'error');
+          }
+        } else {
+          showToast('Folder default disimpan di mode preview.', 'info');
+        }
+      });
+
+      bindEl('btn-migrate-folder', 'click', async () => {
+        const input = document.getElementById('input-target-folder');
+        const val = input ? input.value.trim() : '';
+        if (!val) {
+          showToast('Masukkan link atau ID folder tujuan terlebih dahulu.', 'warning');
+          return;
+        }
+        if (!IS_APPS_SCRIPT) {
+          showToast('Migrasi hanya berjalan di Google Apps Script.', 'info');
+          return;
+        }
+
+        const btn = document.getElementById('btn-migrate-folder');
+        const migBox = document.getElementById('folder-migrate-result');
+        try {
+          if (btn) btn.disabled = true;
+          const check = await runGas('checkTargetDriveFolder', val);
+          renderFolderCheckBanner(check);
+          if (!check.ok || !check.canEdit) {
+            showToast(check.message || 'Folder belum siap dimigrasi.', 'warning');
+            return;
+          }
+
+          const confirmed = await showProModal({
+            variant: 'info',
+            title: 'Konfirmasi Migrasi Lampiran SLIK',
+            message: 'Semua file lampiran SLIK (KTP, KK, Akta, Permohonan, & PDF berkas) dari folder lama akan dipindahkan ke folder "' + check.folderName + '" sesuai subfolder bulan (yyyy-MM). Upload berikutnya juga otomatis masuk ke folder ini dan mengikuti bulan terbaru. Lanjutkan?',
+            confirmText: 'Ya, Migrasi Sekarang',
+            cancelText: 'Batal'
+          });
+          if (!confirmed) return;
+
+          showToast('Sedang memigrasi lampiran ke "' + check.folderName + '"...', 'info');
+          const res = await runGas('migrateAttachmentsToFolder', val);
+          if (input) input.dataset.dirty = '';
+          if (res.bootstrap) applyBootstrapResponse(res.bootstrap);
+
+          if (migBox) {
+            migBox.classList.remove('hidden');
+            migBox.innerHTML =
+              '<div class="font-bold">Migrasi Selesai — Folder Baru Aktif</div>' +
+              '<div>Tujuan: <strong>' + escapeHtml(res.folderName) + '</strong> (Subfolder bulan aktif: <code class="bg-emerald-100 px-1 rounded">' + escapeHtml(res.currentMonth) + '</code>)</div>' +
+              '<div>Dipindahkan: <strong>' + res.movedCount + '</strong> • Disalin (lintas akun): <strong>' + res.copiedCount + '</strong> • Dilewati: <strong>' + res.skippedCount + '</strong> • Gagal: <strong>' + res.failedCount + '</strong></div>' +
+              (res.copiedCount > 0 ? '<div class="text-[11px] text-emerald-800">Sebagian file disalin karena batasan kepemilikan lintas akun Google; link pada DB_MONITORING otomatis diperbarui.</div>' : '') +
+              (res.errors && res.errors.length ? '<div class="text-[11px] text-red-700 pt-1">Catatan error: ' + escapeHtml(res.errors.join(' | ')) + '</div>' : '');
+          }
+          showToast('Migrasi selesai: ' + res.movedCount + ' dipindah, ' + res.copiedCount + ' disalin.', 'success');
+        } catch (err) {
+          showToast('Migrasi gagal: ' + err.message, 'error');
+        } finally {
+          if (btn) btn.disabled = false;
         }
       });
 

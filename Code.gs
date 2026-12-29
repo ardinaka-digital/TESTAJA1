@@ -17,6 +17,7 @@ const PROP_CUSTOM_AOS = 'CUSTOM_AO_LIST';
 const PROP_MAX_STORAGE_MB = 'MAX_STORAGE_MB';
 const PROP_MAX_STORAGE_INPUT = 'MAX_STORAGE_INPUT';
 const PROP_MAX_STORAGE_UNIT = 'MAX_STORAGE_UNIT';
+const PROP_TARGET_FOLDER_ID = 'TARGET_DRIVE_FOLDER_ID';
 
 // Daftar model Vision mumpuni untuk rotasi otomatis jika limit/error
 const GEMINI_OCR_MODELS = [
@@ -306,6 +307,7 @@ function getAppBootstrapData(userType) {
       maxStorageUnit: maxStorageUnit,
       appUsedMb: Number((activeLampiranKb / 1024).toFixed(2))
     },
+    targetFolderInfo: getTargetFolderInfo_(),
     driveQuota: {
       usedMb: Math.round(usedBytes / (1024 * 1024)),
       limitMb: Math.round(limitBytes / (1024 * 1024))
@@ -1445,9 +1447,339 @@ function getOrCreateDbSheet_(ss) {
   return db;
 }
 
-function getOrCreateMonthFolder_() {
+function extractDriveFolderId_(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+  const m1 = raw.match(/\/folders\/([a-zA-Z0-9_-]{15,})/);
+  if (m1) return m1[1];
+  const m2 = raw.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+  if (m2) return m2[1];
+  const m3 = raw.match(/^[a-zA-Z0-9_-]{15,}$/);
+  if (m3) return raw;
+  return '';
+}
+
+function getTargetFolderInfo_() {
+  const props = PropertiesService.getScriptProperties();
+  const customId = String(props.getProperty(PROP_TARGET_FOLDER_ID) || '').trim();
+  if (customId) {
+    try {
+      const f = DriveApp.getFolderById(customId);
+      return {
+        ok: true,
+        isCustom: true,
+        folderId: customId,
+        folderName: f.getName(),
+        folderUrl: f.getUrl(),
+        errorMsg: ''
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        isCustom: true,
+        folderId: customId,
+        folderName: '',
+        folderUrl: 'https://drive.google.com/drive/folders/' + customId,
+        errorMsg: 'Folder tujuan tidak dapat diakses (' + err.message + '). Pastikan masih di-share sebagai Editor.'
+      };
+    }
+  }
+  const iter = DriveApp.getFoldersByName(FOLDER_LAMPIRAN);
+  if (iter.hasNext()) {
+    const f = iter.next();
+    return {
+      ok: true,
+      isCustom: false,
+      folderId: f.getId(),
+      folderName: f.getName(),
+      folderUrl: f.getUrl(),
+      errorMsg: ''
+    };
+  }
+  return {
+    ok: true,
+    isCustom: false,
+    folderId: '',
+    folderName: FOLDER_LAMPIRAN + ' (Otomatis dibuat saat upload)',
+    folderUrl: '',
+    errorMsg: ''
+  };
+}
+
+function checkTargetDriveFolder(folderInput) {
+  const folderId = extractDriveFolderId_(folderInput);
+  if (!folderId) {
+    return {
+      ok: false,
+      folderId: '',
+      folderName: '',
+      folderUrl: '',
+      canEdit: false,
+      message: 'Format link atau ID folder Google Drive tidak valid.'
+    };
+  }
+
+  try {
+    const url = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(folderId) +
+      '?fields=id,name,mimeType,trashed,capabilities(canAddChildren,canEdit)&supportsAllDrives=true';
+    const resp = UrlFetchApp.fetch(url, {
+      method: 'get',
+      headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+      muteHttpExceptions: true
+    });
+    const code = resp.getResponseCode();
+    if (code >= 400) {
+      let detail = 'Akses ditolak atau folder tidak ditemukan (HTTP ' + code + ').';
+      try {
+        const errJson = JSON.parse(resp.getContentText() || '{}');
+        if (errJson.error && errJson.error.message) detail = errJson.error.message;
+      } catch (e) {}
+      return {
+        ok: false,
+        folderId: folderId,
+        folderName: '',
+        folderUrl: 'https://drive.google.com/drive/folders/' + folderId,
+        canEdit: false,
+        message: 'Tidak dapat mengakses folder: ' + detail + ' Pastikan link sudah di-share ke akun script sebagai Editor.'
+      };
+    }
+
+    const meta = JSON.parse(resp.getContentText() || '{}');
+    if (meta.trashed) {
+      return {
+        ok: false,
+        folderId: folderId,
+        folderName: meta.name || '',
+        folderUrl: 'https://drive.google.com/drive/folders/' + folderId,
+        canEdit: false,
+        message: 'Folder berada di Sampah (Trash). Pulihkan folder terlebih dahulu.'
+      };
+    }
+    if (meta.mimeType !== 'application/vnd.google-apps.folder') {
+      return {
+        ok: false,
+        folderId: folderId,
+        folderName: meta.name || '',
+        folderUrl: '',
+        canEdit: false,
+        message: 'Link yang dimasukkan bukan Folder Google Drive (' + (meta.mimeType || 'unknown') + ').'
+      };
+    }
+
+    const caps = meta.capabilities || {};
+    const canEdit = Boolean(caps.canAddChildren || caps.canEdit);
+    const folderUrl = 'https://drive.google.com/drive/folders/' + folderId;
+    return {
+      ok: true,
+      folderId: folderId,
+      folderName: String(meta.name || 'Folder Tanpa Nama'),
+      folderUrl: folderUrl,
+      canEdit: canEdit,
+      message: canEdit
+        ? 'Folder valid & akses Editor aktif. Siap digunakan untuk penyimpanan dan migrasi.'
+        : 'Folder ditemukan, tetapi akun script belum memiliki akses Editor (hanya Lihat/Komentar).'
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      folderId: folderId,
+      folderName: '',
+      folderUrl: 'https://drive.google.com/drive/folders/' + folderId,
+      canEdit: false,
+      message: 'Gagal memeriksa folder: ' + err.message
+    };
+  }
+}
+
+function saveTargetDriveFolder(folderInput) {
+  const props = PropertiesService.getScriptProperties();
+  const raw = String(folderInput || '').trim();
+  if (!raw) {
+    props.deleteProperty(PROP_TARGET_FOLDER_ID);
+    return getAppBootstrapData('ADK');
+  }
+  const check = checkTargetDriveFolder(raw);
+  if (!check.ok || !check.canEdit) {
+    throw new Error(check.message || 'Folder tidak valid atau belum memiliki akses Editor.');
+  }
+  props.setProperty(PROP_TARGET_FOLDER_ID, check.folderId);
+  // Pastikan subfolder bulan terbaru langsung siap
+  getOrCreateMonthFolder_();
+  return getAppBootstrapData('ADK');
+}
+
+function isSlikAttachmentFile_(file) {
+  const mime = String(file.getMimeType() || '').toLowerCase();
+  if (mime.indexOf('application/vnd.google-apps.') === 0) return false;
+  const name = String(file.getName() || '').toUpperCase();
+  if (/^(KTP|BERKAS_SLIK|PERMOHONAN|AKTA|KK|LAMPIRAN)_/.test(name)) return true;
+  if (mime.indexOf('image/') === 0 || mime === 'application/pdf') return true;
+  return false;
+}
+
+function getOrCreateSubfolderByName_(parentFolder, name) {
+  const clean = String(name || '').trim();
+  const iter = parentFolder.getFoldersByName(clean);
+  return iter.hasNext() ? iter.next() : parentFolder.createFolder(clean);
+}
+
+function migrateAttachmentsToFolder(folderInput) {
+  const check = checkTargetDriveFolder(folderInput);
+  if (!check.ok || !check.canEdit) {
+    throw new Error(check.message || 'Folder tujuan tidak valid atau belum memiliki akses Editor.');
+  }
+
+  const destId = check.folderId;
+  const destRoot = DriveApp.getFolderById(destId);
+  const currentMonth = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM');
+  // Pastikan subfolder bulan terbaru sudah ada di folder tujuan
+  getOrCreateSubfolderByName_(destRoot, currentMonth);
+
+  // Simpan folder tujuan baru sebagai default aktif untuk upload berikutnya
+  PropertiesService.getScriptProperties().setProperty(PROP_TARGET_FOLDER_ID, destId);
+
+  let movedCount = 0;
+  let copiedCount = 0;
+  let skippedCount = 0;
+  let failedCount = 0;
+  const errors = [];
+  const copiedMap = {};
+  const monthFolderCache = {};
+
+  function getDestMonthFolder(label) {
+    const key = /^\d{4}-\d{2}$/.test(label) ? label : currentMonth;
+    if (!monthFolderCache[key]) {
+      monthFolderCache[key] = getOrCreateSubfolderByName_(destRoot, key);
+    }
+    return monthFolderCache[key];
+  }
+
+  function processFolder(srcFolder, monthLabel) {
+    if (!srcFolder) return;
+    const srcId = srcFolder.getId();
+    if (srcId === destId) return; // Hindari loop jika folder tujuan berada di dalam folder lama
+
+    const files = srcFolder.getFiles();
+    while (files.hasNext()) {
+      const file = files.next();
+      try {
+        if (!isSlikAttachmentFile_(file)) {
+          skippedCount++;
+          continue;
+        }
+        const destSub = getDestMonthFolder(monthLabel);
+        const fName = file.getName();
+        // Hindari duplikat jika file dengan nama sama sudah pernah dimigrasi
+        const existing = destSub.getFilesByName(fName);
+        if (existing.hasNext()) {
+          skippedCount++;
+          continue;
+        }
+        try {
+          file.moveTo(destSub);
+          movedCount++;
+        } catch (moveErr) {
+          // Fallback lintas akun jika moveTo ditolak karena perbedaan pemilik (owner)
+          const oldId = file.getId();
+          const copied = file.makeCopy(fName, destSub);
+          try {
+            copied.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+          } catch (shareErr) {}
+          copiedMap[oldId] = { newId: copied.getId(), newUrl: copied.getUrl() };
+          copiedCount++;
+        }
+      } catch (fileErr) {
+        failedCount++;
+        if (errors.length < 5) {
+          errors.push(file.getName() + ': ' + fileErr.message);
+        }
+      }
+    }
+
+    const subFolders = srcFolder.getFolders();
+    while (subFolders.hasNext()) {
+      const sf = subFolders.next();
+      if (sf.getId() === destId) continue;
+      const sfName = String(sf.getName() || '').trim();
+      const nextLabel = /^\d{4}-\d{2}$/.test(sfName) ? sfName : monthLabel;
+      processFolder(sf, nextLabel);
+    }
+  }
+
   const rootIter = DriveApp.getFoldersByName(FOLDER_LAMPIRAN);
-  const root = rootIter.hasNext() ? rootIter.next() : DriveApp.createFolder(FOLDER_LAMPIRAN);
+  let foundAnyRoot = false;
+  while (rootIter.hasNext()) {
+    foundAnyRoot = true;
+    processFolder(rootIter.next(), currentMonth);
+  }
+
+  // Perbarui tautan di DB_MONITORING jika ada file yang disalin (fallback lintas akun)
+  const copiedIds = Object.keys(copiedMap);
+  if (copiedIds.length > 0) {
+    try {
+      const appSs = getOrCreateGariSlikAppSs_();
+      const db = getOrCreateDbSheet_(appSs);
+      const last = db.getLastRow();
+      if (last >= 2) {
+        const numRows = last - 1;
+        const range = db.getRange(2, 8, numRows, 9); // Col H (8) s.d. Col P (16)
+        const vals = range.getValues();
+        let changed = false;
+        for (let i = 0; i < vals.length; i++) {
+          const oldFileId = String(vals[i][1] || '').trim(); // Col I
+          if (oldFileId && copiedMap[oldFileId]) {
+            vals[i][0] = copiedMap[oldFileId].newUrl;
+            vals[i][1] = copiedMap[oldFileId].newId;
+            changed = true;
+          }
+          const pdfUrl = String(vals[i][8] || '').trim(); // Col P
+          if (pdfUrl && pdfUrl !== '-') {
+            for (let k = 0; k < copiedIds.length; k++) {
+              if (pdfUrl.indexOf(copiedIds[k]) !== -1) {
+                vals[i][8] = copiedMap[copiedIds[k]].newUrl;
+                changed = true;
+                break;
+              }
+            }
+          }
+        }
+        if (changed) range.setValues(vals);
+      }
+    } catch (dbErr) {
+      if (errors.length < 5) errors.push('Update DB_MONITORING: ' + dbErr.message);
+    }
+  }
+
+  return {
+    ok: true,
+    foundSourceFolder: foundAnyRoot,
+    folderId: destId,
+    folderName: check.folderName,
+    folderUrl: check.folderUrl,
+    currentMonth: currentMonth,
+    movedCount: movedCount,
+    copiedCount: copiedCount,
+    skippedCount: skippedCount,
+    failedCount: failedCount,
+    errors: errors,
+    bootstrap: getAppBootstrapData('ADK')
+  };
+}
+
+function getOrCreateMonthFolder_() {
+  const props = PropertiesService.getScriptProperties();
+  const customId = String(props.getProperty(PROP_TARGET_FOLDER_ID) || '').trim();
+  let root;
+  if (customId) {
+    try {
+      root = DriveApp.getFolderById(customId);
+    } catch (err) {
+      throw new Error('Folder penyimpanan tujuan tidak dapat diakses (' + err.message + '). Cek kembali link folder di menu Pengaturan.');
+    }
+  } else {
+    const rootIter = DriveApp.getFoldersByName(FOLDER_LAMPIRAN);
+    root = rootIter.hasNext() ? rootIter.next() : DriveApp.createFolder(FOLDER_LAMPIRAN);
+  }
   const monthName = Utilities.formatDate(new Date(), 'GMT+7', 'yyyy-MM');
   const subIter = root.getFoldersByName(monthName);
   return subIter.hasNext() ? subIter.next() : root.createFolder(monthName);

@@ -247,6 +247,7 @@
         maxStorageUnit: 'MB',
         appUsedMb: 0
       },
+      targetFolderInfo: null,
       driveQuota: null,
       dbRecords: [],
       localHistory: [],
@@ -538,6 +539,7 @@
       state.dbRecords = data.dbRecords || [];
       state.customAos = Array.isArray(data.customAos) ? data.customAos : [];
       state.aoUsers = Array.isArray(data.aoUsers) ? data.aoUsers : [];
+      state.targetFolderInfo = data.targetFolderInfo || null;
       state.driveQuota = data.driveQuota || null;
       state.hasServerKey = Boolean(data.hasServerKey);
       state.storageSettings = data.storageSettings || state.storageSettings;
@@ -588,6 +590,36 @@
       if (typeof renderAoChips === 'function') renderAoChips();
       if (typeof syncSheetSelectionInfo === 'function') syncSheetSelectionInfo();
       if (typeof renderSheetSelector === 'function') renderSheetSelector();
+      const tf = state.targetFolderInfo;
+      const tfInput = document.getElementById('input-target-folder');
+      const tfStatus = document.getElementById('active-folder-status');
+      const tfLink = document.getElementById('open-target-folder-link');
+      if (tf) {
+        if (tfInput && !tfInput.dataset.dirty && tf.isCustom && tf.folderUrl) {
+          tfInput.value = tf.folderUrl;
+        }
+        if (tfStatus) {
+          if (tf.ok) {
+            const label = tf.isCustom
+              ? ('Folder Aktif (Kustom): ' + tf.folderName + ' • Subfolder otomatis mengikuti bulan terbaru (yyyy-MM)')
+              : ('Folder Aktif (Default): ' + tf.folderName + ' • Subfolder otomatis mengikuti bulan terbaru (yyyy-MM)');
+            tfStatus.textContent = label;
+            tfStatus.className = 'text-[11px] font-medium ' + (tf.isCustom ? 'text-emerald-700' : 'text-slate-600');
+          } else {
+            tfStatus.textContent = 'Peringatan Folder Aktif: ' + (tf.errorMsg || 'Tidak dapat diakses');
+            tfStatus.className = 'text-[11px] font-semibold text-red-700';
+          }
+        }
+        if (tfLink) {
+          if (tf.folderUrl) {
+            tfLink.href = tf.folderUrl;
+            tfLink.classList.remove('hidden');
+          } else {
+            tfLink.classList.add('hidden');
+          }
+        }
+      }
+
       if (typeof renderAoUsersList === 'function') renderAoUsersList();
       if (typeof renderHistoryMonitor === 'function') renderHistoryMonitor();
       updateBadges();
